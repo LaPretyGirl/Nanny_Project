@@ -8,6 +8,7 @@
 
 import { leerDato, guardarDato, generarId, CLAVES } from './almacenamiento.js';
 import { obtenerUsuarioPorId } from './usuarios.js';
+import { t } from '../idiomas/idiomas.js';
 
 export function obtenerChats() {
   return leerDato(CLAVES.CHATS, []);
@@ -77,10 +78,5 @@ export function responderSiEsPerfilDeEjemplo(chatId, usuarioActualId) {
   if (!otraPersona?.esEjemplo || yaHaRespondido) {
     return null;
   }
-  return enviarMensaje(
-    chatId,
-    otraPersona.id,
-    `¡Hola! Soy ${otraPersona.nombre} 😊 Gracias por escribirme. ` +
-      '(Este es un perfil de ejemplo: con personas reales aquí te contestarían de verdad.)',
-  );
+  return enviarMensaje(chatId, otraPersona.id, t('chats.respuestaEjemplo', { nombre: otraPersona.nombre }));
 }

@@ -8,6 +8,7 @@ import { crearHtmlAvatar } from './avatar.js';
 import { crearHtmlEstrellas } from './estrellas.js';
 import { crearHtmlEtiquetas } from './grupoChips.js';
 import { escaparHtml, formatearPrecio } from '../utilidades/texto.js';
+import { t } from '../idiomas/idiomas.js';
 import { PUEBLOS_MENORCA, OPCIONES_DISPONIBILIDAD, VEHICULOS, obtenerTexto } from '../datos/constantes.js';
 
 const MAXIMO_ETIQUETAS_DISPONIBILIDAD = 3;
@@ -27,15 +28,15 @@ export function crearHtmlTarjetaCanguro({ canguro, media, total, precio }) {
         <div class="tarjeta-canguro__cabecera">
           <span class="tarjeta-canguro__nombre">${escaparHtml(canguro.nombre)}${canguro.edad ? `, ${escaparHtml(canguro.edad)}` : ''}</span>
           ${precio !== null
-            ? `<span class="tarjeta-canguro__precio"><small>desde</small> ${formatearPrecio(precio)}/h</span>`
-            : '<span class="tarjeta-canguro__precio"><small>precio a consultar</small></span>'}
+            ? `<span class="tarjeta-canguro__precio"><small>${t('tarjetaCanguro.desde')}</small> ${formatearPrecio(precio)}/h</span>`
+            : `<span class="tarjeta-canguro__precio"><small>${t('tarjetaCanguro.precioConsultar')}</small></span>`}
         </div>
         ${crearHtmlEstrellas(media, total)}
-        <span class="tarjeta-canguro__datos">📍 ${escaparHtml(zonas || 'Zonas sin indicar')}</span>
+        <span class="tarjeta-canguro__datos">📍 ${escaparHtml(zonas || t('tarjetaCanguro.zonasSinIndicar'))}</span>
         <div class="tarjeta-canguro__etiquetas">
           ${crearHtmlEtiquetas(disponibilidad)}
           ${crearHtmlEtiquetas(vehiculos, 'melocoton')}
-          ${canguro.esEjemplo ? crearHtmlEtiquetas(['Ejemplo'], 'mantequilla') : ''}
+          ${canguro.esEjemplo ? crearHtmlEtiquetas([t('comun.ejemplo')], 'mantequilla') : ''}
         </div>
       </div>
     </a>`;

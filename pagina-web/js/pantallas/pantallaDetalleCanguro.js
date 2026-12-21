@@ -15,17 +15,18 @@ import { crearHtmlSelectorEstrellas } from '../componentes/estrellas.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { escaparHtml } from '../utilidades/texto.js';
 import { navegarA } from '../utilidades/navegacion.js';
+import { t } from '../idiomas/idiomas.js';
 
 function crearHtmlFormularioResena(resenaExistente) {
   return `
     <form id="formularioResena" class="tarjeta formulario" novalidate>
-      <h2 class="titulo-seccion">${resenaExistente ? 'Tu reseña' : '¿Te ha cuidado a los niños? Deja tu reseña'}</h2>
+      <h2 class="titulo-seccion">${t(resenaExistente ? 'detalle.tuResena' : 'detalle.dejaResena')}</h2>
       ${crearHtmlSelectorEstrellas('puntuacion', resenaExistente?.puntuacion ?? 0)}
       <textarea id="campoTextoResena" name="texto" class="campo__entrada" maxlength="800"
-        placeholder="Cuenta tu experiencia: ¿fue puntual? ¿les dio la cena? ¿la recomendarías?">${escaparHtml(resenaExistente?.texto ?? '')}</textarea>
+        placeholder="${t('detalle.resenaPlaceholder')}">${escaparHtml(resenaExistente?.texto ?? '')}</textarea>
       <p id="mensajeErrorFormulario" class="formulario__error" hidden></p>
       <button type="submit" id="botonPublicarResena" class="boton boton--principal">
-        ${resenaExistente ? 'Actualizar mi reseña' : 'Publicar reseña'}
+        ${t(resenaExistente ? 'detalle.actualizarResena' : 'detalle.publicarResena')}
       </button>
     </form>`;
 }
@@ -35,7 +36,7 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
   const canguro = obtenerUsuarioPorId(canguroId);
 
   if (!canguro || canguro.rol !== ROLES.CANGURO) {
-    mostrarAviso('Este perfil ya no existe.', 'error');
+    mostrarAviso(t('detalle.perfilNoExiste'), 'error');
     navegarA('busqueda');
     return;
   }
@@ -46,15 +47,15 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
   contenedor.innerHTML = `
     <section class="pantalla pantalla-detalle-canguro">
       <header class="cabecera-pantalla">
-        <a href="#/busqueda" id="botonVolverBusqueda" class="boton-volver" aria-label="Volver a la búsqueda">←</a>
+        <a href="#/busqueda" id="botonVolverBusqueda" class="boton-volver" aria-label="${t('comun.volver')}">←</a>
       </header>
 
       ${crearHtmlCabeceraPerfil(canguro)}
 
       ${esMiPerfil ? '' : `
         <div class="acciones-perfil">
-          <button type="button" id="botonEnviarMensajeCanguro" class="boton boton--principal">💬 Enviar mensaje</button>
-          <a href="#seccionResenas" id="botonVerResenas" class="boton boton--secundario">⭐ Reseñas</a>
+          <button type="button" id="botonEnviarMensajeCanguro" class="boton boton--principal">${t('detalle.enviarMensaje')}</button>
+          <a href="#seccionResenas" id="botonVerResenas" class="boton boton--secundario">${t('detalle.verResenas')}</a>
         </div>`}
 
       ${crearHtmlFichaCanguro(canguro)}
@@ -87,12 +88,12 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
     const mensajeError = formularioResena.querySelector('#mensajeErrorFormulario');
 
     if (!puntuacion) {
-      mensajeError.textContent = 'Elige de 1 a 5 estrellas.';
+      mensajeError.textContent = t('detalle.elegirEstrellas');
       mensajeError.hidden = false;
       return;
     }
     guardarResena({ canguroId: canguro.id, autorId: usuarioActual.id, puntuacion, texto: datos.get('texto') ?? '' });
-    mostrarAviso('¡Gracias por tu reseña!', 'exito');
+    mostrarAviso(t('detalle.graciasResena'), 'exito');
     pintarPantallaDetalleCanguro(contenedor, canguroId);
     contenedor.querySelector('#seccionResenas').scrollIntoView({ behavior: 'smooth' });
   });

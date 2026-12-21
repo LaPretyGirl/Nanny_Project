@@ -10,6 +10,7 @@ import {
 } from '../componentes/formularioPerfil.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { navegarA } from '../utilidades/navegacion.js';
+import { t } from '../idiomas/idiomas.js';
 
 export function pintarPantallaEditarPerfil(contenedor) {
   const usuario = obtenerUsuarioActual();
@@ -17,8 +18,8 @@ export function pintarPantallaEditarPerfil(contenedor) {
   contenedor.innerHTML = `
     <section class="pantalla">
       <header class="cabecera-pantalla">
-        <a href="#/perfil" id="botonVolverPerfil" class="boton-volver" aria-label="Volver">←</a>
-        <h1>Editar perfil</h1>
+        <a href="#/perfil" id="botonVolverPerfil" class="boton-volver" aria-label="${t('comun.volver')}">←</a>
+        <h1>${t('editarPerfil.titulo')}</h1>
       </header>
       ${crearHtmlFormularioPerfil({ usuario, rol: usuario.rol })}
     </section>`;
@@ -35,7 +36,7 @@ export function pintarPantallaEditarPerfil(contenedor) {
     }
     // Guardar el formulario completo cuenta como pasos 2 y 3 hechos
     actualizarUsuario(usuario.id, { ...perfil, pasosPerfil: { informacion: true, extra: true } });
-    mostrarAviso('Perfil guardado', 'exito');
+    mostrarAviso(t('editarPerfil.guardado'), 'exito');
     navegarA('perfil');
   });
 }

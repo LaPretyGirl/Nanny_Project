@@ -1,19 +1,36 @@
 /* =========================================================
    CONSTANTES
    Listas fijas de la app: pueblos, idiomas, disponibilidad...
-   Para añadir una opción nueva, basta con añadirla aquí.
-   El "id" se guarda en los datos; el "texto" es lo que se ve.
+   Para añadir una opción nueva, basta con añadirla aquí (y su
+   texto en /idiomas/traducciones, salvo los pueblos).
+   El "id" se guarda en los datos; el "texto" es lo que se ve,
+   ya traducido al idioma elegido.
    ========================================================= */
 
+import { t } from '../idiomas/idiomas.js';
+
 export const NOMBRE_APP = 'Cangur';
-export const LEMA_APP = 'Canguros de confianza en Menorca';
-export const VERSION_APP = '0.1.0 (prototipo)';
+export const VERSION_APP = '0.3.0';
 
 export const ROLES = {
   CANGURO: 'canguro',
   CLIENTE: 'cliente',
 };
 
+/**
+ * Crea una opción cuyo texto se traduce cada vez que se lee.
+ * opcionTraducible('ingles', 'opciones.idioma') → { id: 'ingles', texto: t('opciones.idioma.ingles') }
+ */
+function opcionTraducible(id, grupoClave) {
+  return {
+    id,
+    get texto() {
+      return t(`${grupoClave}.${id}`);
+    },
+  };
+}
+
+/* Los nombres de los pueblos no se traducen */
 export const PUEBLOS_MENORCA = [
   { id: 'mao', texto: 'Maó / Mahón' },
   { id: 'es-castell', texto: 'Es Castell' },
@@ -26,42 +43,20 @@ export const PUEBLOS_MENORCA = [
   { id: 'ciutadella', texto: 'Ciutadella' },
 ];
 
-export const IDIOMAS = [
-  { id: 'castellano', texto: 'Castellano' },
-  { id: 'catalan', texto: 'Català / Menorquí' },
-  { id: 'ingles', texto: 'Inglés' },
-  { id: 'aleman', texto: 'Alemán' },
-  { id: 'frances', texto: 'Francés' },
-  { id: 'italiano', texto: 'Italiano' },
-];
+export const IDIOMAS = ['castellano', 'catalan', 'ingles', 'aleman', 'frances', 'italiano']
+  .map((id) => opcionTraducible(id, 'opciones.idioma'));
 
-export const OPCIONES_DISPONIBILIDAD = [
-  { id: 'entre-semana', texto: 'Entre semana' },
-  { id: 'fines-semana', texto: 'Fines de semana' },
-  { id: 'mananas', texto: 'Mañanas' },
-  { id: 'tardes', texto: 'Tardes' },
-  { id: 'noches', texto: 'Noches' },
-  { id: 'urgencias', texto: 'Urgencias / último momento' },
-  { id: 'verano', texto: 'Temporada de verano' },
-];
+export const OPCIONES_DISPONIBILIDAD = ['entre-semana', 'fines-semana', 'mananas', 'tardes', 'noches', 'urgencias', 'verano']
+  .map((id) => opcionTraducible(id, 'opciones.disponibilidad'));
 
-export const VEHICULOS = [
-  { id: 'coche', texto: '🚗 Coche' },
-  { id: 'moto', texto: '🛵 Moto' },
-];
+export const VEHICULOS = ['coche', 'moto']
+  .map((id) => opcionTraducible(id, 'opciones.vehiculo'));
 
-export const GENEROS = [
-  { id: 'mujer', texto: 'Mujer' },
-  { id: 'hombre', texto: 'Hombre' },
-  { id: 'otro', texto: 'Otro / prefiero no decirlo' },
-];
+export const GENEROS = ['mujer', 'hombre', 'otro']
+  .map((id) => opcionTraducible(id, 'opciones.genero'));
 
-export const ORDENES_BUSQUEDA = [
-  { id: 'recomendados', texto: 'Recomendados' },
-  { id: 'mejor-puntuados', texto: 'Mejor puntuados' },
-  { id: 'mas-resenas', texto: 'Con más reseñas' },
-  { id: 'precio-bajo', texto: 'Precio más bajo' },
-];
+export const ORDENES_BUSQUEDA = ['recomendados', 'mejor-puntuados', 'mas-resenas', 'precio-bajo']
+  .map((id) => opcionTraducible(id, 'opciones.orden'));
 
 /** Devuelve el texto visible de un id. Ej: obtenerTexto(PUEBLOS_MENORCA, 'mao') → "Maó / Mahón" */
 export function obtenerTexto(lista, id) {

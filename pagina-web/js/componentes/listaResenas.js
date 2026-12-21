@@ -5,14 +5,15 @@
 
 import { crearHtmlAvatar } from './avatar.js';
 import { crearHtmlEstrellas } from './estrellas.js';
-import { escaparHtml, formatearFechaCorta, pluralizar } from '../utilidades/texto.js';
+import { escaparHtml, formatearFechaCorta, formatearNumero } from '../utilidades/texto.js';
+import { t, contarConPlural } from '../idiomas/idiomas.js';
 import { obtenerResenasDeCanguro, calcularResumenPuntuacion } from '../datos/resenas.js';
 import { obtenerUsuarioPorId } from '../datos/usuarios.js';
 
 const PUNTUACION_LIMITE_NEGATIVA = 2;
 
 function crearHtmlResena(resena) {
-  const autor = obtenerUsuarioPorId(resena.autorId) ?? { nombre: 'Usuario eliminado' };
+  const autor = obtenerUsuarioPorId(resena.autorId) ?? { nombre: t('comun.usuarioEliminado') };
   const esNegativa = resena.puntuacion <= PUNTUACION_LIMITE_NEGATIVA;
   return `
     <article class="resena ${esNegativa ? 'resena--negativa' : ''}">
@@ -28,20 +29,20 @@ function crearHtmlResena(resena) {
     </article>`;
 }
 
-export function crearHtmlSeccionResenas(canguroId, titulo = 'Reseñas') {
+export function crearHtmlSeccionResenas(canguroId, titulo = t('resenas.titulo')) {
   const resenas = obtenerResenasDeCanguro(canguroId);
   const { media, total } = calcularResumenPuntuacion(canguroId);
 
   const resumen = total > 0
     ? `<div class="resumen-puntuacion">
-         <span class="resumen-puntuacion__numero">${media.toLocaleString('es-ES', { maximumFractionDigits: 1 })}</span>
-         <div>${crearHtmlEstrellas(media)}<div class="texto-suave">${pluralizar(total, 'reseña', 'reseñas')}</div></div>
+         <span class="resumen-puntuacion__numero">${formatearNumero(media)}</span>
+         <div>${crearHtmlEstrellas(media)}<div class="texto-suave">${contarConPlural(total, 'plural.resenas')}</div></div>
        </div>`
     : '';
 
   const lista = resenas.length
     ? `<div class="lista-resenas">${resenas.map(crearHtmlResena).join('')}</div>`
-    : `<div class="estado-vacio"><div class="estado-vacio__emoji">💬</div>Todavía no hay reseñas.</div>`;
+    : `<div class="estado-vacio"><div class="estado-vacio__emoji">💬</div>${t('resenas.vacio')}</div>`;
 
   return `
     <section class="seccion" id="seccionResenas">

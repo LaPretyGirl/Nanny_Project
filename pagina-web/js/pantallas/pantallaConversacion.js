@@ -10,6 +10,7 @@ import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { ICONOS } from '../componentes/iconos.js';
 import { ROLES } from '../datos/constantes.js';
 import { escaparHtml, formatearHoraMensaje } from '../utilidades/texto.js';
+import { t } from '../idiomas/idiomas.js';
 import { navegarA } from '../utilidades/navegacion.js';
 
 const RETRASO_RESPUESTA_EJEMPLO_MS = 1200;
@@ -26,7 +27,7 @@ function pintarMensajes(contenedor, chatId, usuarioActualId) {
   const listaMensajes = contenedor.querySelector('#listaMensajes');
   listaMensajes.innerHTML = chat.mensajes.length
     ? chat.mensajes.map((mensaje) => crearHtmlMensaje(mensaje, usuarioActualId)).join('')
-    : '<p class="texto-suave mensaje-vacio">Escribe el primer mensaje 👋</p>';
+    : `<p class="texto-suave mensaje-vacio">${t('conversacion.primerMensaje')}</p>`;
   window.scrollTo(0, document.body.scrollHeight);
 }
 
@@ -40,13 +41,13 @@ export function pintarPantallaConversacion(contenedor, chatId) {
     return;
   }
 
-  const otraPersona = obtenerOtroParticipante(chat, usuarioActual.id) ?? { nombre: 'Usuario eliminado' };
+  const otraPersona = obtenerOtroParticipante(chat, usuarioActual.id) ?? { nombre: t('comun.usuarioEliminado') };
   const enlacePerfil = otraPersona.rol === ROLES.CANGURO ? `href="#/canguro/${encodeURIComponent(otraPersona.id)}"` : '';
 
   contenedor.innerHTML = `
     <section class="pantalla pantalla-conversacion">
       <header class="cabecera-pantalla cabecera-conversacion">
-        <a href="#/chats" id="botonVolverChats" class="boton-volver" aria-label="Volver a chats">←</a>
+        <a href="#/chats" id="botonVolverChats" class="boton-volver" aria-label="${t('comun.volver')}">←</a>
         <a ${enlacePerfil} class="cabecera-conversacion__persona">
           ${crearHtmlAvatar(otraPersona, 'pequeno')}
           <span>${escaparHtml(otraPersona.nombre)}</span>
@@ -56,9 +57,9 @@ export function pintarPantallaConversacion(contenedor, chatId) {
       <div id="listaMensajes" class="lista-mensajes"></div>
 
       <form id="formularioMensaje" class="formulario-mensaje">
-        <input id="campoMensaje" class="campo__entrada" type="text" placeholder="Escribe un mensaje…"
-               autocomplete="off" maxlength="1000" aria-label="Mensaje">
-        <button type="submit" id="botonEnviarMensaje" class="boton boton--principal" aria-label="Enviar">${ICONOS.enviar}</button>
+        <input id="campoMensaje" class="campo__entrada" type="text" placeholder="${t('conversacion.placeholder')}"
+               autocomplete="off" maxlength="1000" aria-label="${t('conversacion.mensaje')}">
+        <button type="submit" id="botonEnviarMensaje" class="boton boton--principal" aria-label="${t('conversacion.enviar')}">${ICONOS.enviar}</button>
       </form>
     </section>`;
 

@@ -88,8 +88,14 @@ La primera vez se usa el idioma del navegador.
 
 - Textos traducidos: en `js/idiomas/traducciones/<idioma>.js`. Se usan con `t('clave')`.
 - Si una clave no existe en un idioma, sale en castellano (`es.js` es la referencia).
-- **Ya traducido**: entrada (elegir rol, crear cuenta, iniciar sesión), errores de cuenta y barra de navegación.
-- **Pendiente**: el resto de pantallas siguen con el texto en castellano escrito en el código.
+- **Todo traducido** a los 6 idiomas (es, ca, en, fr, it, de): todas las pantallas, avisos, errores,
+  opciones de las listas (idiomas, disponibilidad, vehículo, género, orden) y plurales.
+- Las listas de opciones (`datos/constantes.js`) se crean con `opcionTraducible(id, grupo)`: el texto
+  sale de la clave `opciones.<grupo>.<id>`. Los nombres de los pueblos no se traducen.
+- Plurales: `contarConPlural(numero, 'plural.resenas')` usa las claves `.uno` y `.varios`.
+- Fechas y precios se escriben al estilo del idioma elegido (`obtenerLocaleActual()`).
+- **No se traduce** lo que escribe cada persona (presentaciones, reseñas, mensajes) ni los perfiles de ejemplo.
+- Al añadir un texto nuevo: ponlo en `es.js` **y en los otros 5 archivos** con la misma clave.
 
 ## Convenciones de nombres
 

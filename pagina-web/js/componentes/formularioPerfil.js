@@ -26,6 +26,7 @@ import {
   marcarCampoConError, limpiarErrorCampo, limpiarErroresFormulario, enfocarPrimerError,
 } from './validacionCampos.js';
 import { escaparHtml } from '../utilidades/texto.js';
+import { t } from '../idiomas/idiomas.js';
 import { redimensionarFoto } from '../utilidades/imagen.js';
 import {
   ROLES, PUEBLOS_MENORCA, IDIOMAS, OPCIONES_DISPONIBILIDAD, VEHICULOS, GENEROS,
@@ -55,10 +56,10 @@ function crearHtmlOpcionesSelect(lista, valorSeleccionado, textoVacio) {
 export function crearHtmlFilaTarifa(tarifa = TARIFA_VACIA) {
   return `
     <div class="fila-tarifa">
-      <label>De <input type="number" name="tarifaEdadMinima" min="0" max="17" value="${escaparHtml(tarifa.edadMinima)}" aria-label="Edad mínima"></label>
-      <label>a <input type="number" name="tarifaEdadMaxima" min="0" max="17" value="${escaparHtml(tarifa.edadMaxima)}" aria-label="Edad máxima"> años</label>
-      <label><input type="number" name="tarifaPrecioHora" min="0" step="0.5" value="${escaparHtml(tarifa.precioHora)}" aria-label="Precio por hora"> €/h</label>
-      <button type="button" class="boton-icono" data-accion="quitarTarifa" aria-label="Quitar esta franja">✕</button>
+      <label>${t('formulario.precios.de')} <input type="number" name="tarifaEdadMinima" min="0" max="17" value="${escaparHtml(tarifa.edadMinima)}" aria-label="${t('formulario.precios.edadMinima')}"></label>
+      <label>${t('formulario.precios.a')} <input type="number" name="tarifaEdadMaxima" min="0" max="17" value="${escaparHtml(tarifa.edadMaxima)}" aria-label="${t('formulario.precios.edadMaxima')}"> ${t('formulario.precios.anos')}</label>
+      <label><input type="number" name="tarifaPrecioHora" min="0" step="0.5" value="${escaparHtml(tarifa.precioHora)}" aria-label="${t('formulario.precios.precioHora')}"> €/h</label>
+      <button type="button" class="boton-icono" data-accion="quitarTarifa" aria-label="${t('formulario.precios.quitar')}">✕</button>
     </div>`;
 }
 
@@ -69,45 +70,45 @@ function crearHtmlSeccionInformacion(usuario, esCanguro) {
     <div class="campo-foto">
       <div id="vistaPreviaFoto">${crearHtmlAvatar(usuario, 'grande')}</div>
       <label class="boton boton--secundario boton--pequeno">
-        📷 ${usuario.foto ? 'Cambiar foto' : 'Subir foto'}
+        ${t(usuario.foto ? 'formulario.cambiarFoto' : 'formulario.subirFoto')}
         <input type="file" id="campoFoto" accept="image/*" hidden>
       </label>
       <input type="hidden" name="foto" id="campoFotoDatos" value="${escaparHtml(usuario.foto ?? '')}">
     </div>
 
     <fieldset class="formulario__grupo">
-      <legend>Sobre ti</legend>
+      <legend>${t('formulario.sobreTi')}</legend>
       <label class="campo">
-        <span class="campo__etiqueta">Nombre</span>
+        <span class="campo__etiqueta">${t('formulario.nombre')}</span>
         <input class="campo__entrada" type="text" name="nombre" id="campoNombre" autocomplete="given-name"
                value="${escaparHtml(usuario.nombre ?? '')}">
       </label>
       <div class="formulario__fila">
         <label class="campo">
-          <span class="campo__etiqueta">Edad</span>
+          <span class="campo__etiqueta">${t('formulario.edad')}</span>
           <input class="campo__entrada" type="number" name="edad" id="campoEdad" min="${esCanguro ? EDAD_MINIMA_CANGURO : EDAD_MINIMA_FAMILIA}" max="99"
                  value="${escaparHtml(usuario.edad ?? '')}">
         </label>
         <label class="campo">
-          <span class="campo__etiqueta">Género</span>
+          <span class="campo__etiqueta">${t('formulario.genero')}</span>
           <select class="campo__entrada" name="genero" id="campoGenero">
-            ${crearHtmlOpcionesSelect(GENEROS, usuario.genero, 'Elegir…')}
+            ${crearHtmlOpcionesSelect(GENEROS, usuario.genero, t('formulario.elegir'))}
           </select>
         </label>
       </div>
       <label class="campo">
-        <span class="campo__etiqueta">¿Dónde vives?</span>
+        <span class="campo__etiqueta">${t('formulario.dondeVives')}</span>
         <select class="campo__entrada" name="pueblo" id="campoPueblo">
-          ${crearHtmlOpcionesSelect(PUEBLOS_MENORCA, usuario.pueblo, 'Elegir pueblo…')}
+          ${crearHtmlOpcionesSelect(PUEBLOS_MENORCA, usuario.pueblo, t('formulario.elegirPueblo'))}
         </select>
       </label>
       <label class="campo">
-        <span class="campo__etiqueta">${esCanguro ? 'Preséntate' : 'Cuéntanos sobre tu familia'}</span>
+        <span class="campo__etiqueta">${t(esCanguro ? 'formulario.presentate' : 'formulario.sobreFamilia')}</span>
         <textarea class="campo__entrada" name="descripcion" id="campoDescripcion" maxlength="600"
-          placeholder="${esCanguro ? 'Ej: Tengo 30 años, estudio Magisterio, me encantan las manualidades…' : 'Ej: Somos una familia de Maó con dos peques muy movidos…'}">${escaparHtml(usuario.descripcion ?? '')}</textarea>
+          placeholder="${t(esCanguro ? 'formulario.presentateEjemplo' : 'formulario.sobreFamiliaEjemplo')}">${escaparHtml(usuario.descripcion ?? '')}</textarea>
       </label>
       <div class="campo">
-        <span class="campo__etiqueta">Idiomas</span>
+        <span class="campo__etiqueta">${t('formulario.idiomas')}</span>
         ${crearHtmlGrupoChips({ nombre: 'idiomas', lista: IDIOMAS, seleccion: usuario.idiomas ?? [], idContenedor: 'campoIdiomas' })}
       </div>
     </fieldset>`;
@@ -119,30 +120,30 @@ function crearHtmlSeccionExtraCanguro(usuario) {
   const tarifas = usuario.tarifas?.length ? usuario.tarifas : [TARIFA_VACIA];
   return `
     <fieldset class="formulario__grupo">
-      <legend>Precios por edad del niño</legend>
-      <p class="campo__ayuda">Pon una franja por cada precio. Ej: de 0 a 2 años, 12 €/h. Si lo dejas vacío, saldrá "precio a consultar".</p>
+      <legend>${t('formulario.precios.titulo')}</legend>
+      <p class="campo__ayuda">${t('formulario.precios.ayuda')}</p>
       <div id="listaTarifas" class="lista-tarifas">
         ${tarifas.map(crearHtmlFilaTarifa).join('')}
       </div>
-      <button type="button" id="botonAnadirTarifa" class="boton boton--suave boton--pequeno">+ Añadir otra franja</button>
+      <button type="button" id="botonAnadirTarifa" class="boton boton--suave boton--pequeno">${t('formulario.precios.anadir')}</button>
     </fieldset>
 
     <fieldset class="formulario__grupo">
-      <legend>¿Dónde haces de canguro?</legend>
-      <p class="campo__ayuda">Te recomendaremos sobre todo a familias de estos pueblos.</p>
+      <legend>${t('formulario.zonas.titulo')}</legend>
+      <p class="campo__ayuda">${t('formulario.zonas.ayuda')}</p>
       ${crearHtmlGrupoChips({ nombre: 'zonas', lista: PUEBLOS_MENORCA, seleccion: usuario.zonas ?? [], idContenedor: 'campoZonas' })}
     </fieldset>
 
     <fieldset class="formulario__grupo">
-      <legend>¿Cuándo estás disponible?</legend>
+      <legend>${t('formulario.disponibilidad.titulo')}</legend>
       ${crearHtmlGrupoChips({ nombre: 'disponibilidad', lista: OPCIONES_DISPONIBILIDAD, seleccion: usuario.disponibilidad ?? [], idContenedor: 'campoDisponibilidad' })}
     </fieldset>
 
     <fieldset class="formulario__grupo">
-      <legend>Transporte y experiencia</legend>
+      <legend>${t('formulario.transporte.titulo')}</legend>
       ${crearHtmlGrupoChips({ nombre: 'vehiculos', lista: VEHICULOS, seleccion: usuario.vehiculos ?? [], idContenedor: 'campoVehiculos' })}
       <label class="campo">
-        <span class="campo__etiqueta">Años de experiencia cuidando niños</span>
+        <span class="campo__etiqueta">${t('formulario.experiencia')}</span>
         <input class="campo__entrada" type="number" name="experienciaAnos" id="campoExperiencia" min="0" max="60"
                value="${escaparHtml(usuario.experienciaAnos ?? '')}">
       </label>
@@ -152,11 +153,11 @@ function crearHtmlSeccionExtraCanguro(usuario) {
 function crearHtmlSeccionExtraCliente(usuario) {
   return `
     <fieldset class="formulario__grupo">
-      <legend>Tu familia</legend>
+      <legend>${t('formulario.familia.titulo')}</legend>
       <label class="campo">
-        <span class="campo__etiqueta">Edades de los niños</span>
+        <span class="campo__etiqueta">${t('formulario.edadesNinos')}</span>
         <input class="campo__entrada" type="text" name="edadesNinos" id="campoEdadesNinos"
-               placeholder="Ej: 3 y 6 años" value="${escaparHtml(usuario.edadesNinos ?? '')}">
+               placeholder="${t('formulario.edadesNinosEjemplo')}" value="${escaparHtml(usuario.edadesNinos ?? '')}">
       </label>
     </fieldset>`;
 }
@@ -172,7 +173,7 @@ export function crearHtmlFormularioPerfil({
   usuario = {},
   rol,
   secciones = [SECCIONES_PERFIL.INFORMACION, SECCIONES_PERFIL.EXTRA],
-  textoBoton = 'Guardar cambios',
+  textoBoton = t('formulario.guardarCambios'),
 }) {
   const esCanguro = rol === ROLES.CANGURO;
   const mostrarInformacion = secciones.includes(SECCIONES_PERFIL.INFORMACION);
@@ -287,19 +288,19 @@ function tarifaEstaIncompleta(tarifa) {
  */
 export function validarPerfil(perfil, rol) {
   if ('nombre' in perfil && !perfil.nombre) {
-    return { idCampo: 'campoNombre', mensaje: 'Escribe tu nombre: es lo único obligatorio.' };
+    return { idCampo: 'campoNombre', mensaje: t('error.nombreVacio') };
   }
   if (perfil.edad !== null && perfil.edad !== undefined) {
     const edadMinima = rol === ROLES.CANGURO ? EDAD_MINIMA_CANGURO : EDAD_MINIMA_FAMILIA;
     if (perfil.edad < edadMinima || perfil.edad > 99) {
-      return { idCampo: 'campoEdad', mensaje: `La edad tiene que ser de ${edadMinima} años o más.` };
+      return { idCampo: 'campoEdad', mensaje: t('error.edadMinima', { edad: edadMinima }) };
     }
   }
   if (perfil.tarifas?.some(tarifaEstaIncompleta)) {
-    return { tipo: 'tarifas', mensaje: 'Completa la franja de precio marcada (edad desde, hasta y €/h), o quítala con la ✕.' };
+    return { tipo: 'tarifas', mensaje: t('error.tarifaIncompleta') };
   }
   if (perfil.tarifas?.some((tarifa) => tarifa.edadMinima > tarifa.edadMaxima)) {
-    return { tipo: 'tarifas', mensaje: 'En la franja marcada, la edad "de" es mayor que la edad "a".' };
+    return { tipo: 'tarifas', mensaje: t('error.tarifaAlReves') };
   }
   return null;
 }

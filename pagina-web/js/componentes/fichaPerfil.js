@@ -9,6 +9,7 @@ import { crearHtmlEstrellas } from './estrellas.js';
 import { crearHtmlEtiquetas } from './grupoChips.js';
 import { escaparHtml, formatearPrecio } from '../utilidades/texto.js';
 import { calcularResumenPuntuacion } from '../datos/resenas.js';
+import { t } from '../idiomas/idiomas.js';
 import {
   ROLES, PUEBLOS_MENORCA, IDIOMAS, OPCIONES_DISPONIBILIDAD, VEHICULOS, GENEROS, obtenerTexto,
 } from '../datos/constantes.js';
@@ -28,7 +29,7 @@ function crearHtmlDato(titulo, contenidoHtml) {
 
 /** Etiquetas de una lista, o "Sin indicar" si está vacía */
 function crearHtmlEtiquetasOSinIndicar(textos, variante = '') {
-  return textos.length ? crearHtmlEtiquetas(textos, variante) : '<span class="texto-suave">Sin indicar</span>';
+  return textos.length ? crearHtmlEtiquetas(textos, variante) : `<span class="texto-suave">${t('ficha.sinIndicar')}</span>`;
 }
 
 /* ---------- Cabecera: foto, nombre, datos básicos ---------- */
@@ -36,7 +37,7 @@ function crearHtmlEtiquetasOSinIndicar(textos, variante = '') {
 export function crearHtmlCabeceraPerfil(usuario) {
   const esCanguro = usuario.rol === ROLES.CANGURO;
   const datosBasicos = [
-    usuario.edad ? `${usuario.edad} años` : null,
+    usuario.edad ? t('perfil.edadAnos', { edad: usuario.edad }) : null,
     usuario.genero ? obtenerTexto(GENEROS, usuario.genero) : null,
     usuario.pueblo ? `📍 ${obtenerTexto(PUEBLOS_MENORCA, usuario.pueblo)}` : null,
   ].filter(Boolean).join(' · ');
@@ -46,14 +47,14 @@ export function crearHtmlCabeceraPerfil(usuario) {
   return `
     <header class="cabecera-perfil">
       ${crearHtmlAvatar(usuario, 'grande')}
-      <h1 class="cabecera-perfil__nombre">${escaparHtml(usuario.nombre || 'Sin nombre')}</h1>
+      <h1 class="cabecera-perfil__nombre">${escaparHtml(usuario.nombre || t('perfil.sinNombre'))}</h1>
       ${datosBasicos ? `<p class="cabecera-perfil__datos">${escaparHtml(datosBasicos)}</p>` : ''}
       <div class="cabecera-perfil__etiquetas">
-        ${crearHtmlEtiquetas([esCanguro ? '🧸 Canguro' : '👨‍👩‍👧 Familia'], esCanguro ? 'melocoton' : 'lila')}
-        ${esCanguro && usuario.experienciaAnos ? crearHtmlEtiquetas([`${usuario.experienciaAnos} años de experiencia`], 'cielo') : ''}
+        ${crearHtmlEtiquetas([t(esCanguro ? 'perfil.rolCanguro' : 'perfil.rolFamilia')], esCanguro ? 'melocoton' : 'lila')}
+        ${esCanguro && usuario.experienciaAnos ? crearHtmlEtiquetas([t('perfil.experiencia', { anos: usuario.experienciaAnos })], 'cielo') : ''}
       </div>
       ${esCanguro ? crearHtmlEstrellas(resumen.media, resumen.total) : ''}
-      ${usuario.esEjemplo ? '<p class="aviso-ejemplo">Perfil de ejemplo para probar la app</p>' : ''}
+      ${usuario.esEjemplo ? `<p class="aviso-ejemplo">${t('perfil.avisoEjemplo')}</p>` : ''}
     </header>`;
 }
 
@@ -62,20 +63,20 @@ export function crearHtmlCabeceraPerfil(usuario) {
 export function crearHtmlFichaCanguro(canguro) {
   const filasPrecios = (canguro.tarifas ?? []).map((tarifa) => `
       <div class="tabla-precios__fila">
-        <span>De ${escaparHtml(tarifa.edadMinima)} a ${escaparHtml(tarifa.edadMaxima)} años</span>
-        <span>${formatearPrecio(tarifa.precioHora)}/hora</span>
+        <span>${t('ficha.franjaEdad', { minima: escaparHtml(tarifa.edadMinima), maxima: escaparHtml(tarifa.edadMaxima) })}</span>
+        <span>${t('ficha.precioHora', { precio: formatearPrecio(tarifa.precioHora) })}</span>
       </div>`).join('');
 
   const vehiculos = traducirLista(canguro.vehiculos, VEHICULOS);
 
   return `
     <section class="tarjeta seccion">
-      ${canguro.descripcion ? crearHtmlDato('Sobre mí', `<p class="ficha-descripcion">${escaparHtml(canguro.descripcion)}</p>`) : ''}
-      ${crearHtmlDato('Precios', `<div class="tabla-precios">${filasPrecios || '<span class="texto-suave">Precio a consultar</span>'}</div>`)}
-      ${crearHtmlDato('Zonas donde trabaja', crearHtmlEtiquetasOSinIndicar(traducirLista(canguro.zonas, PUEBLOS_MENORCA)))}
-      ${crearHtmlDato('Disponibilidad', crearHtmlEtiquetasOSinIndicar(traducirLista(canguro.disponibilidad, OPCIONES_DISPONIBILIDAD), 'lila'))}
-      ${crearHtmlDato('Idiomas', crearHtmlEtiquetasOSinIndicar(traducirLista(canguro.idiomas, IDIOMAS), 'cielo'))}
-      ${crearHtmlDato('Transporte', vehiculos.length ? crearHtmlEtiquetas(vehiculos, 'melocoton') : '<span class="texto-suave">Sin vehículo propio</span>')}
+      ${canguro.descripcion ? crearHtmlDato(t('ficha.sobreMi'), `<p class="ficha-descripcion">${escaparHtml(canguro.descripcion)}</p>`) : ''}
+      ${crearHtmlDato(t('ficha.precios'), `<div class="tabla-precios">${filasPrecios || `<span class="texto-suave">${t('ficha.precioConsultar')}</span>`}</div>`)}
+      ${crearHtmlDato(t('ficha.zonas'), crearHtmlEtiquetasOSinIndicar(traducirLista(canguro.zonas, PUEBLOS_MENORCA)))}
+      ${crearHtmlDato(t('ficha.disponibilidad'), crearHtmlEtiquetasOSinIndicar(traducirLista(canguro.disponibilidad, OPCIONES_DISPONIBILIDAD), 'lila'))}
+      ${crearHtmlDato(t('ficha.idiomas'), crearHtmlEtiquetasOSinIndicar(traducirLista(canguro.idiomas, IDIOMAS), 'cielo'))}
+      ${crearHtmlDato(t('ficha.transporte'), vehiculos.length ? crearHtmlEtiquetas(vehiculos, 'melocoton') : `<span class="texto-suave">${t('ficha.sinVehiculo')}</span>`)}
     </section>`;
 }
 
@@ -85,10 +86,10 @@ export function crearHtmlFichaCliente(cliente) {
   const idiomas = traducirLista(cliente.idiomas, IDIOMAS);
   return `
     <section class="tarjeta seccion">
-      ${crearHtmlDato('Sobre nosotros', cliente.descripcion
+      ${crearHtmlDato(t('ficha.sobreNosotros'), cliente.descripcion
         ? `<p class="ficha-descripcion">${escaparHtml(cliente.descripcion)}</p>`
-        : '<span class="texto-suave">Todavía no has escrito nada sobre tu familia.</span>')}
-      ${cliente.edadesNinos ? crearHtmlDato('Edades de los niños', `<span>${escaparHtml(cliente.edadesNinos)}</span>`) : ''}
-      ${idiomas.length ? crearHtmlDato('Idiomas en casa', crearHtmlEtiquetas(idiomas, 'cielo')) : ''}
+        : `<span class="texto-suave">${t('ficha.sinDescripcionFamilia')}</span>`)}
+      ${cliente.edadesNinos ? crearHtmlDato(t('ficha.edadesNinos'), `<span>${escaparHtml(cliente.edadesNinos)}</span>`) : ''}
+      ${idiomas.length ? crearHtmlDato(t('ficha.idiomasCasa'), crearHtmlEtiquetas(idiomas, 'cielo')) : ''}
     </section>`;
 }

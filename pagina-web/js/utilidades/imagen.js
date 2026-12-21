@@ -2,6 +2,8 @@
    UTILIDADES DE IMAGEN
    ========================================================= */
 
+import { t } from '../idiomas/idiomas.js';
+
 /**
  * Lee una foto elegida por la persona y la reduce de tamaño
  * (para que no ocupe demasiado al guardarla).
@@ -10,15 +12,15 @@
 export function redimensionarFoto(archivo, ladoMaximo = 320) {
   return new Promise((resolver, rechazar) => {
     if (!archivo || !archivo.type.startsWith('image/')) {
-      rechazar(new Error('El archivo elegido no es una imagen.'));
+      rechazar(new Error(t('error.imagenNoValida')));
       return;
     }
 
     const lector = new FileReader();
-    lector.onerror = () => rechazar(new Error('No se ha podido leer la imagen.'));
+    lector.onerror = () => rechazar(new Error(t('error.imagenNoLeida')));
     lector.onload = () => {
       const imagen = new Image();
-      imagen.onerror = () => rechazar(new Error('No se ha podido abrir la imagen.'));
+      imagen.onerror = () => rechazar(new Error(t('error.imagenNoLeida')));
       imagen.onload = () => {
         const escala = Math.min(1, ladoMaximo / Math.max(imagen.width, imagen.height));
         const lienzo = document.createElement('canvas');

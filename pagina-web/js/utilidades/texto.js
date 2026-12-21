@@ -1,7 +1,10 @@
 /* =========================================================
    UTILIDADES DE TEXTO
-   Escapar HTML, iniciales, fechas y precios.
+   Escapar HTML, iniciales, fechas, números y precios.
+   Fechas y números salen con el formato del idioma elegido.
    ========================================================= */
+
+import { obtenerLocaleActual } from '../idiomas/idiomas.js';
 
 /**
  * Convierte texto escrito por usuarios en texto seguro para meter en HTML.
@@ -27,14 +30,19 @@ export function obtenerIniciales(nombre = '') {
   return iniciales || '?';
 }
 
+/** 4.666 → "4,7" (con 1 decimal como máximo, en el formato del idioma) */
+export function formatearNumero(numero, decimales = 1) {
+  return Number(numero).toLocaleString(obtenerLocaleActual(), { maximumFractionDigits: decimales });
+}
+
 /** 10 → "10 €", 9.5 → "9,5 €" */
 export function formatearPrecio(euros) {
-  return `${Number(euros).toLocaleString('es-ES', { maximumFractionDigits: 2 })} €`;
+  return `${formatearNumero(euros, 2)} €`;
 }
 
 /** "2026-12-21T..." → "21 dic 2026" */
 export function formatearFechaCorta(fechaIso) {
-  return new Date(fechaIso).toLocaleDateString('es-ES', {
+  return new Date(fechaIso).toLocaleDateString(obtenerLocaleActual(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -46,15 +54,11 @@ export function formatearHoraMensaje(fechaIso) {
   const fecha = new Date(fechaIso);
   const esHoy = fecha.toDateString() === new Date().toDateString();
   if (esHoy) {
-    return fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    return fecha.toLocaleTimeString(obtenerLocaleActual(), { hour: '2-digit', minute: '2-digit' });
   }
-  return fecha.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  return fecha.toLocaleDateString(obtenerLocaleActual(), { day: 'numeric', month: 'short' });
 }
 
-/** (1, 'reseña', 'reseñas') → "1 reseña"; (3, ...) → "3 reseñas" */
-export function pluralizar(cantidad, singular, plural) {
-  return `${cantidad} ${cantidad === 1 ? singular : plural}`;
-}
 
 /**
  * Saca un nombre provisional del email, para no empezar con el perfil vacío.

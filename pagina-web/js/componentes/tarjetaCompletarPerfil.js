@@ -9,6 +9,7 @@
    ========================================================= */
 
 import { ROLES } from '../datos/constantes.js';
+import { t } from '../idiomas/idiomas.js';
 
 const TOTAL_PASOS = 3;
 
@@ -27,13 +28,11 @@ export function obtenerSiguientePaso(usuario) {
 
 function crearListaPasos(usuario) {
   const pasos = obtenerPasosPerfil(usuario);
-  const detalleExtra = usuario.rol === ROLES.CANGURO
-    ? 'Precios, zonas, horarios, transporte y experiencia. Opcional.'
-    : 'Edades de los niños. Opcional.';
+  const claveDetalleExtra = usuario.rol === ROLES.CANGURO ? 'pasos.extra.detalleCanguro' : 'pasos.extra.detalleCliente';
   return [
-    { numero: 1, titulo: 'Crear tu cuenta', detalle: 'Email y contraseña', hecho: true },
-    { numero: 2, titulo: 'Tu información', detalle: 'Foto, nombre, edad, pueblo, presentación e idiomas', hecho: pasos.informacion },
-    { numero: 3, titulo: 'Más información', detalle: detalleExtra, hecho: pasos.extra },
+    { numero: 1, titulo: t('pasos.cuenta.titulo'), detalle: t('pasos.cuenta.detalle'), hecho: true },
+    { numero: 2, titulo: t('pasos.informacion.titulo'), detalle: t('pasos.informacion.detalle'), hecho: pasos.informacion },
+    { numero: 3, titulo: t('pasos.extra.titulo'), detalle: t(claveDetalleExtra), hecho: pasos.extra },
   ];
 }
 
@@ -58,16 +57,16 @@ export function crearHtmlTarjetaCompletarPerfil(usuario) {
   return `
     <section class="tarjeta-completar-perfil" id="tarjetaCompletarPerfil">
       <div class="tarjeta-completar-perfil__cabecera">
-        <h2 class="titulo-seccion">Completa tu perfil</h2>
-        <span class="tarjeta-completar-perfil__contador">${pasosHechos} de ${TOTAL_PASOS}</span>
+        <h2 class="titulo-seccion">${t('pasos.titulo')}</h2>
+        <span class="tarjeta-completar-perfil__contador">${t('pasos.contador', { hechos: pasosHechos, total: TOTAL_PASOS })}</span>
       </div>
       <div class="barra-progreso" role="progressbar" aria-valuenow="${porcentaje}" aria-valuemin="0" aria-valuemax="100">
         <div class="barra-progreso__relleno" style="width: ${porcentaje}%"></div>
       </div>
-      <p class="texto-suave">Un perfil completo da más confianza y sale mejor en las búsquedas.</p>
+      <p class="texto-suave">${t('pasos.explicacion')}</p>
       <ol class="lista-pasos">${filasPasos}</ol>
       <a href="#/completar-perfil/${siguientePaso}" id="botonCompletarPerfil" class="boton boton--principal boton--ancho">
-        Ir al paso ${siguientePaso} →
+        ${t('pasos.irAlPaso', { numero: siguientePaso })}
       </a>
     </section>`;
 }

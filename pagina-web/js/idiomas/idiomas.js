@@ -16,13 +16,14 @@ import fr from './traducciones/fr.js';
 import it from './traducciones/it.js';
 import de from './traducciones/de.js';
 
+/* locale: formato de fechas, números y precios en ese idioma */
 export const IDIOMAS_APP = [
-  { id: 'es', nombre: 'Castellano', traducciones: es },
-  { id: 'ca', nombre: 'Català', traducciones: ca },
-  { id: 'en', nombre: 'English', traducciones: en },
-  { id: 'fr', nombre: 'Français', traducciones: fr },
-  { id: 'it', nombre: 'Italiano', traducciones: it },
-  { id: 'de', nombre: 'Deutsch', traducciones: de },
+  { id: 'es', nombre: 'Castellano', locale: 'es-ES', traducciones: es },
+  { id: 'ca', nombre: 'Català', locale: 'ca-ES', traducciones: ca },
+  { id: 'en', nombre: 'English', locale: 'en-GB', traducciones: en },
+  { id: 'fr', nombre: 'Français', locale: 'fr-FR', traducciones: fr },
+  { id: 'it', nombre: 'Italiano', locale: 'it-IT', traducciones: it },
+  { id: 'de', nombre: 'Deutsch', locale: 'de-DE', traducciones: de },
 ];
 
 const IDIOMA_POR_DEFECTO = 'es';
@@ -56,9 +57,24 @@ export function cambiarIdioma(idiomaId) {
   window.dispatchEvent(new Event(EVENTO_CAMBIO_IDIOMA));
 }
 
-/** Pone <html lang="..."> según el idioma (ayuda a lectores de pantalla y al navegador) */
+function obtenerDatosIdiomaActual() {
+  return IDIOMAS_APP.find((idioma) => idioma.id === obtenerIdiomaActual());
+}
+
+/** 'es-ES', 'en-GB'… para toLocaleString / toLocaleDateString */
+export function obtenerLocaleActual() {
+  return obtenerDatosIdiomaActual().locale;
+}
+
+/** Pone <html lang="..."> y el título de la pestaña según el idioma */
 export function aplicarIdiomaAlDocumento() {
   document.documentElement.lang = obtenerIdiomaActual();
+  document.title = `Cangur · ${t('app.lema')}`;
+}
+
+/** Elige la clave ".uno" o ".varios" según la cantidad: contarConPlural(3, 'plural.resenas') → "3 reseñas" */
+export function contarConPlural(cantidad, claveBase) {
+  return t(`${claveBase}.${cantidad === 1 ? 'uno' : 'varios'}`, { numero: cantidad });
 }
 
 /**
@@ -68,7 +84,6 @@ export function aplicarIdiomaAlDocumento() {
  * una persona y va dentro de HTML, escápala antes con escaparHtml.
  */
 export function t(clave, variables = {}) {
-  const idiomaActual = IDIOMAS_APP.find((idioma) => idioma.id === obtenerIdiomaActual());
-  const texto = idiomaActual.traducciones[clave] ?? es[clave] ?? clave;
+  const texto = obtenerDatosIdiomaActual().traducciones[clave] ?? es[clave] ?? clave;
   return texto.replace(/\{(\w+)\}/g, (marcador, nombre) => String(variables[nombre] ?? marcador));
 }

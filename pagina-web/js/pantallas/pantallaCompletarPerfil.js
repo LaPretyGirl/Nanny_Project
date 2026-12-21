@@ -16,22 +16,24 @@ import {
 import { obtenerPasosPerfil } from '../componentes/tarjetaCompletarPerfil.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { navegarA } from '../utilidades/navegacion.js';
+import { t } from '../idiomas/idiomas.js';
 
 const TOTAL_PASOS = 3;
 
+/* Los textos son claves de traducción (ver /idiomas/traducciones) */
 const CONFIGURACION_PASOS = {
   2: {
     seccion: SECCIONES_PERFIL.INFORMACION,
-    titulo: 'Tu información',
-    explicacion: 'Tu foto, cómo te llamas, de dónde eres y qué idiomas hablas. Solo el nombre es obligatorio.',
-    textoBoton: 'Guardar y seguir al paso 3 →',
+    claveTitulo: 'pasos.informacion.titulo',
+    claveExplicacion: 'pasos.informacion.explicacion',
+    claveBoton: 'pasos.informacion.boton',
     rutaSiguiente: 'completar-perfil/3',
   },
   3: {
     seccion: SECCIONES_PERFIL.EXTRA,
-    titulo: 'Más información',
-    explicacion: 'Todo esto es opcional. Rellena lo que quieras: lo puedes cambiar cuando quieras desde "Editar mi perfil".',
-    textoBoton: 'Guardar y terminar ✓',
+    claveTitulo: 'pasos.extra.titulo',
+    claveExplicacion: 'pasos.extra.explicacion',
+    claveBoton: 'pasos.extra.boton',
     rutaSiguiente: 'perfil',
   },
 };
@@ -43,7 +45,7 @@ function crearHtmlIndicadorPasos(pasoActual) {
     return `<span class="indicador-pasos__punto indicador-pasos__punto--${estado}">${numero < pasoActual ? '✓' : numero}</span>`;
   }).join('<span class="indicador-pasos__linea"></span>');
   return `
-    <div class="indicador-pasos" aria-label="Paso ${pasoActual} de ${TOTAL_PASOS}">
+    <div class="indicador-pasos" aria-label="${t('pasos.pasoDe', { numero: pasoActual, total: TOTAL_PASOS })}">
       ${puntos}
     </div>`;
 }
@@ -56,21 +58,21 @@ export function pintarPantallaCompletarPerfil(contenedor, textoPaso) {
   contenedor.innerHTML = `
     <section class="pantalla pantalla-completar-perfil">
       <header class="cabecera-pantalla">
-        <a href="#/perfil" id="botonVolverPerfil" class="boton-volver" aria-label="Volver al perfil">←</a>
-        <h1>${configuracion.titulo}</h1>
+        <a href="#/perfil" id="botonVolverPerfil" class="boton-volver" aria-label="${t('comun.volver')}">←</a>
+        <h1>${t(configuracion.claveTitulo)}</h1>
       </header>
       ${crearHtmlIndicadorPasos(numeroPaso)}
-      <p class="texto-suave">Paso ${numeroPaso} de ${TOTAL_PASOS}. ${configuracion.explicacion}</p>
+      <p class="texto-suave">${t('pasos.pasoDe', { numero: numeroPaso, total: TOTAL_PASOS })} ${t(configuracion.claveExplicacion)}</p>
 
       ${crearHtmlFormularioPerfil({
         usuario,
         rol: usuario.rol,
         secciones: [configuracion.seccion],
-        textoBoton: configuracion.textoBoton,
+        textoBoton: t(configuracion.claveBoton),
       })}
 
       <a href="#/${configuracion.rutaSiguiente}" id="botonSaltarPaso" class="boton boton--secundario boton--ancho">
-        Saltar por ahora
+        ${t('pasos.saltar')}
       </a>
     </section>`;
 
@@ -89,7 +91,7 @@ export function pintarPantallaCompletarPerfil(contenedor, textoPaso) {
     actualizarUsuario(usuario.id, { ...perfil, pasosPerfil });
 
     if (numeroPaso === TOTAL_PASOS) {
-      mostrarAviso('¡Perfil completado! 🎉', 'exito');
+      mostrarAviso(t('pasos.completado'), 'exito');
     }
     navegarA(configuracion.rutaSiguiente);
   });

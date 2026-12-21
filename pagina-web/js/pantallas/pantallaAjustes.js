@@ -14,6 +14,7 @@ import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/s
 import { mostrarAviso } from '../componentes/aviso.js';
 import { escaparHtml } from '../utilidades/texto.js';
 import { navegarA } from '../utilidades/navegacion.js';
+import { t } from '../idiomas/idiomas.js';
 
 function crearHtmlOpcionAjuste({ id, icono, texto, detalle = '', esPeligro = false, href = '' }) {
   const etiqueta = href ? 'a' : 'button';
@@ -27,11 +28,11 @@ function crearHtmlOpcionAjuste({ id, icono, texto, detalle = '', esPeligro = fal
 
 export function pintarPantallaAjustes(contenedor) {
   const usuario = obtenerUsuarioActual();
-  const textoRol = usuario.rol === ROLES.CANGURO ? 'Cuenta de canguro' : 'Cuenta de familia';
+  const textoRol = t(usuario.rol === ROLES.CANGURO ? 'ajustes.cuentaCanguro' : 'ajustes.cuentaFamilia');
 
   contenedor.innerHTML = `
     <section class="pantalla pantalla-ajustes">
-      <header class="cabecera-pantalla"><h1>Ajustes</h1></header>
+      <header class="cabecera-pantalla"><h1>${t('ajustes.titulo')}</h1></header>
 
       <div class="tarjeta resumen-cuenta">
         ${crearHtmlAvatar(usuario, 'mediano')}
@@ -42,61 +43,61 @@ export function pintarPantallaAjustes(contenedor) {
       </div>
 
       <section class="seccion">
-        <h2 class="titulo-seccion">Cuenta</h2>
+        <h2 class="titulo-seccion">${t('ajustes.seccionCuenta')}</h2>
         <div class="lista-ajustes">
-          ${crearHtmlOpcionAjuste({ id: 'botonAjustesEditarPerfil', icono: '✏️', texto: 'Editar mi perfil', href: '#/perfil/editar' })}
-          ${crearHtmlOpcionAjuste({ id: 'botonCerrarSesion', icono: '🚪', texto: 'Cerrar sesión' })}
-          ${crearHtmlOpcionAjuste({ id: 'botonEliminarCuenta', icono: '🗑️', texto: 'Eliminar mi cuenta', detalle: 'Borra tu perfil, tus reseñas y tus chats', esPeligro: true })}
+          ${crearHtmlOpcionAjuste({ id: 'botonAjustesEditarPerfil', icono: '✏️', texto: t('ajustes.editarPerfil'), href: '#/perfil/editar' })}
+          ${crearHtmlOpcionAjuste({ id: 'botonCerrarSesion', icono: '🚪', texto: t('ajustes.cerrarSesion') })}
+          ${crearHtmlOpcionAjuste({ id: 'botonEliminarCuenta', icono: '🗑️', texto: t('ajustes.eliminarCuenta'), detalle: t('ajustes.eliminarCuentaDetalle'), esPeligro: true })}
         </div>
       </section>
 
       <section class="seccion">
-        <h2 class="titulo-seccion">Idioma</h2>
+        <h2 class="titulo-seccion">${t('ajustes.seccionIdioma')}</h2>
         <div class="tarjeta">${crearHtmlSelectorIdioma()}</div>
       </section>
 
       <section class="seccion">
-        <h2 class="titulo-seccion">Pruebas (prototipo)</h2>
+        <h2 class="titulo-seccion">${t('ajustes.seccionPruebas')}</h2>
         <div class="lista-ajustes">
-          ${crearHtmlOpcionAjuste({ id: 'botonRecargarDatosEjemplo', icono: '🧸', texto: 'Recargar perfiles de ejemplo', detalle: 'Vuelve a poner las canguros inventadas' })}
-          ${crearHtmlOpcionAjuste({ id: 'botonQuitarDatosEjemplo', icono: '🧹', texto: 'Quitar perfiles de ejemplo' })}
-          ${crearHtmlOpcionAjuste({ id: 'botonBorrarTodosLosDatos', icono: '💣', texto: 'Borrar todos los datos', detalle: 'Todas las cuentas de este navegador', esPeligro: true })}
+          ${crearHtmlOpcionAjuste({ id: 'botonRecargarDatosEjemplo', icono: '🧸', texto: t('ajustes.recargarEjemplos'), detalle: t('ajustes.recargarEjemplosDetalle') })}
+          ${crearHtmlOpcionAjuste({ id: 'botonQuitarDatosEjemplo', icono: '🧹', texto: t('ajustes.quitarEjemplos') })}
+          ${crearHtmlOpcionAjuste({ id: 'botonBorrarTodosLosDatos', icono: '💣', texto: t('ajustes.borrarTodo'), detalle: t('ajustes.borrarTodoDetalle'), esPeligro: true })}
         </div>
       </section>
 
-      <p class="ajustes__version">${NOMBRE_APP} · versión ${VERSION_APP}<br>Hecho con cariño en Menorca 🌊</p>
+      <p class="ajustes__version">${t('ajustes.version', { app: NOMBRE_APP, version: VERSION_APP })}<br>${t('ajustes.hechoEnMenorca')}</p>
     </section>`;
 
   activarSelectorIdioma(contenedor);
 
   contenedor.querySelector('#botonCerrarSesion').addEventListener('click', () => {
     cerrarSesion();
-    mostrarAviso('Sesión cerrada');
+    mostrarAviso(t('ajustes.sesionCerrada'));
     navegarA('iniciar-sesion');
   });
 
   contenedor.querySelector('#botonEliminarCuenta').addEventListener('click', () => {
-    if (!confirm('¿Seguro que quieres eliminar tu cuenta? No se puede deshacer.')) return;
+    if (!confirm(t('ajustes.confirmarEliminarCuenta'))) return;
     eliminarResenasDeUsuario(usuario.id);
     eliminarChatsDeUsuario(usuario.id);
     eliminarUsuario(usuario.id);
     cerrarSesion();
-    mostrarAviso('Cuenta eliminada');
+    mostrarAviso(t('ajustes.cuentaEliminada'));
     navegarA('registro');
   });
 
   contenedor.querySelector('#botonRecargarDatosEjemplo').addEventListener('click', () => {
     recargarDatosEjemplo();
-    mostrarAviso('Perfiles de ejemplo recargados', 'exito');
+    mostrarAviso(t('ajustes.ejemplosRecargados'), 'exito');
   });
 
   contenedor.querySelector('#botonQuitarDatosEjemplo').addEventListener('click', () => {
     quitarDatosEjemplo();
-    mostrarAviso('Perfiles de ejemplo quitados');
+    mostrarAviso(t('ajustes.ejemplosQuitados'));
   });
 
   contenedor.querySelector('#botonBorrarTodosLosDatos').addEventListener('click', () => {
-    if (!confirm('Esto borra TODAS las cuentas, chats y reseñas guardadas en este navegador. ¿Seguir?')) return;
+    if (!confirm(t('ajustes.confirmarBorrarTodo'))) return;
     borrarTodosLosDatos();
     navegarA('registro');
     window.location.reload();

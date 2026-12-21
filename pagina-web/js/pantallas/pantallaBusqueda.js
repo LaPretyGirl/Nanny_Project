@@ -12,20 +12,25 @@ import { buscarCanguros, contarFiltrosActivos, FILTROS_INICIALES } from '../logi
 import { crearHtmlTarjetaCanguro } from '../componentes/tarjetaCanguro.js';
 import { crearHtmlGrupoChips } from '../componentes/grupoChips.js';
 import { ICONOS } from '../componentes/iconos.js';
-import { pluralizar } from '../utilidades/texto.js';
+import { t, contarConPlural } from '../idiomas/idiomas.js';
 
 /* Se guardan aquí para que, al volver de un perfil, sigan los mismos filtros */
 let filtrosActuales = { ...FILTROS_INICIALES };
 let panelFiltrajeAbierto = false;
 
-const OPCIONES_VEHICULO_FILTRO = [
-  { id: '', texto: 'Me da igual' },
-  { id: 'cualquiera', texto: 'Con coche o moto' },
-  { id: 'coche', texto: 'Con coche' },
-  { id: 'moto', texto: 'Con moto' },
-];
+/* Funciones (y no listas fijas) para que el texto salga en el idioma elegido en cada momento */
+function obtenerOpcionesVehiculoFiltro() {
+  return [
+    { id: '', texto: t('busqueda.vehiculo.igual') },
+    { id: 'cualquiera', texto: t('busqueda.vehiculo.cualquiera') },
+    { id: 'coche', texto: t('busqueda.vehiculo.coche') },
+    { id: 'moto', texto: t('busqueda.vehiculo.moto') },
+  ];
+}
 
-const GENEROS_FILTRO = [{ id: '', texto: 'Cualquiera' }, ...GENEROS.filter((genero) => genero.id !== 'otro')];
+function obtenerGenerosFiltro() {
+  return [{ id: '', texto: t('busqueda.cualquiera') }, ...GENEROS.filter((genero) => genero.id !== 'otro')];
+}
 
 /* ---------- HTML ---------- */
 
@@ -39,18 +44,18 @@ function crearHtmlFormularioFiltraje(filtros) {
   return `
     <form id="formularioFiltraje" class="formulario-filtraje" novalidate>
       <div class="busqueda__barra-rapida">
-        <select id="filtrajeLocalizacion" name="pueblo" class="campo__entrada" aria-label="Pueblo">
-          ${crearHtmlOpciones([{ id: '', texto: '📍 Toda Menorca' }, ...PUEBLOS_MENORCA], filtros.pueblo)}
+        <select id="filtrajeLocalizacion" name="pueblo" class="campo__entrada" aria-label="${t('busqueda.pueblo')}">
+          ${crearHtmlOpciones([{ id: '', texto: t('busqueda.todaMenorca') }, ...PUEBLOS_MENORCA], filtros.pueblo)}
         </select>
         <button type="button" id="botonFiltraje" class="boton boton--suave" aria-expanded="${panelFiltrajeAbierto}"
                 aria-controls="panelFiltraje">
-          ${ICONOS.filtros} Filtros
+          ${ICONOS.filtros} ${t('busqueda.filtros')}
           <span id="contadorFiltrosActivos" class="insignia"></span>
         </button>
       </div>
 
       <label class="busqueda__orden">
-        Ordenar por
+        ${t('busqueda.ordenarPor')}
         <select id="filtrajeOrden" name="orden" class="campo__entrada">
           ${crearHtmlOpciones(ORDENES_BUSQUEDA, filtros.orden)}
         </select>
@@ -58,51 +63,51 @@ function crearHtmlFormularioFiltraje(filtros) {
 
       <div id="panelFiltraje" class="panel-filtraje" ${panelFiltrajeAbierto ? '' : 'hidden'}>
         <div class="campo">
-          <span class="campo__etiqueta">Disponibilidad</span>
+          <span class="campo__etiqueta">${t('busqueda.disponibilidad')}</span>
           ${crearHtmlGrupoChips({ nombre: 'disponibilidad', lista: OPCIONES_DISPONIBILIDAD, seleccion: filtros.disponibilidad, idContenedor: 'filtrajeDisponibilidad' })}
         </div>
 
         <div class="formulario__fila">
           <label class="campo">
-            <span class="campo__etiqueta">Edad de tu hijo/a</span>
+            <span class="campo__etiqueta">${t('busqueda.edadNino')}</span>
             <input id="filtrajeEdadNino" name="edadNino" type="number" min="0" max="17" class="campo__entrada"
-                   placeholder="Ej: 3" value="${filtros.edadNino}">
+                   placeholder="${t('busqueda.edadNinoEjemplo')}" value="${filtros.edadNino}">
           </label>
           <label class="campo">
-            <span class="campo__etiqueta">Precio máx. (€/h)</span>
+            <span class="campo__etiqueta">${t('busqueda.precioMaximo')}</span>
             <input id="filtrajePrecioMaximo" name="precioMaximo" type="number" min="0" step="0.5" class="campo__entrada"
-                   placeholder="Ej: 12" value="${filtros.precioMaximo}">
+                   placeholder="${t('busqueda.precioMaximoEjemplo')}" value="${filtros.precioMaximo}">
           </label>
         </div>
 
         <div class="campo">
-          <span class="campo__etiqueta">Edad de la canguro</span>
+          <span class="campo__etiqueta">${t('busqueda.edadCanguro')}</span>
           <div class="formulario__fila">
             <input id="filtrajeEdadCanguroMinima" name="edadCanguroMinima" type="number" min="16" max="99"
-                   class="campo__entrada" placeholder="Desde" value="${filtros.edadCanguroMinima}" aria-label="Edad mínima de la canguro">
+                   class="campo__entrada" placeholder="${t('busqueda.desde')}" value="${filtros.edadCanguroMinima}" aria-label="${t('busqueda.edadCanguroMinima')}">
             <input id="filtrajeEdadCanguroMaxima" name="edadCanguroMaxima" type="number" min="16" max="99"
-                   class="campo__entrada" placeholder="Hasta" value="${filtros.edadCanguroMaxima}" aria-label="Edad máxima de la canguro">
+                   class="campo__entrada" placeholder="${t('busqueda.hasta')}" value="${filtros.edadCanguroMaxima}" aria-label="${t('busqueda.edadCanguroMaxima')}">
           </div>
         </div>
 
         <div class="campo">
-          <span class="campo__etiqueta">Género</span>
-          ${crearHtmlGrupoChips({ nombre: 'genero', lista: GENEROS_FILTRO, seleccion: filtros.genero, tipo: 'radio', idContenedor: 'filtrajeGenero' })}
+          <span class="campo__etiqueta">${t('busqueda.genero')}</span>
+          ${crearHtmlGrupoChips({ nombre: 'genero', lista: obtenerGenerosFiltro(), seleccion: filtros.genero, tipo: 'radio', idContenedor: 'filtrajeGenero' })}
         </div>
 
         <div class="campo">
-          <span class="campo__etiqueta">Idiomas</span>
+          <span class="campo__etiqueta">${t('busqueda.idiomas')}</span>
           ${crearHtmlGrupoChips({ nombre: 'idiomas', lista: IDIOMAS, seleccion: filtros.idiomas, idContenedor: 'filtrajeIdiomas' })}
         </div>
 
         <label class="campo">
-          <span class="campo__etiqueta">Transporte</span>
+          <span class="campo__etiqueta">${t('busqueda.transporte')}</span>
           <select id="filtrajeVehiculo" name="vehiculo" class="campo__entrada">
-            ${crearHtmlOpciones(OPCIONES_VEHICULO_FILTRO, filtros.vehiculo)}
+            ${crearHtmlOpciones(obtenerOpcionesVehiculoFiltro(), filtros.vehiculo)}
           </select>
         </label>
 
-        <button type="button" id="botonLimpiarFiltraje" class="boton boton--secundario boton--ancho">Quitar filtros</button>
+        <button type="button" id="botonLimpiarFiltraje" class="boton boton--secundario boton--ancho">${t('busqueda.quitarFiltros')}</button>
       </div>
     </form>`;
 }
@@ -134,14 +139,16 @@ function pintarResultados(contenedor, usuarioActual) {
   const numeroFiltros = contarFiltrosActivos(filtrosActuales);
   contadorFiltrosActivos.textContent = numeroFiltros > 0 ? numeroFiltros : '';
 
-  const lugar = filtrosActuales.pueblo ? `en ${obtenerTexto(PUEBLOS_MENORCA, filtrosActuales.pueblo)}` : 'en Menorca';
-  resumenResultados.textContent = `${pluralizar(resultados.length, 'canguro', 'canguros')} ${lugar}`;
+  const cantidad = contarConPlural(resultados.length, 'plural.canguros');
+  resumenResultados.textContent = filtrosActuales.pueblo
+    ? t('busqueda.resumenPueblo', { cantidad, pueblo: obtenerTexto(PUEBLOS_MENORCA, filtrosActuales.pueblo) })
+    : t('busqueda.resumenMenorca', { cantidad });
 
   if (resultados.length === 0) {
     listaResultados.innerHTML = `
       <div class="estado-vacio">
         <div class="estado-vacio__emoji">🔍</div>
-        No hay canguros con estos filtros. Prueba a quitar alguno.
+        ${t('busqueda.sinResultados')}
       </div>`;
     return;
   }
@@ -152,10 +159,10 @@ function pintarResultados(contenedor, usuarioActual) {
   resultados.forEach((resultado, indice) => {
     const anterior = resultados[indice - 1];
     if (separarPorZona && indice === 0 && resultado.trabajaEnTuZona) {
-      html += `<p class="separador-resultados">✨ Trabajan en ${obtenerTexto(PUEBLOS_MENORCA, usuarioActual.pueblo)}</p>`;
+      html += `<p class="separador-resultados">${t('busqueda.trabajanEn', { pueblo: obtenerTexto(PUEBLOS_MENORCA, usuarioActual.pueblo) })}</p>`;
     }
     if (separarPorZona && !resultado.trabajaEnTuZona && (indice === 0 || anterior.trabajaEnTuZona)) {
-      html += '<p class="separador-resultados">Resto de Menorca</p>';
+      html += `<p class="separador-resultados">${t('busqueda.restoMenorca')}</p>`;
     }
     html += crearHtmlTarjetaCanguro(resultado);
   });
@@ -167,7 +174,7 @@ export function pintarPantallaBusqueda(contenedor) {
 
   contenedor.innerHTML = `
     <section class="pantalla pantalla-busqueda">
-      <header class="cabecera-pantalla"><h1>Buscar canguro</h1></header>
+      <header class="cabecera-pantalla"><h1>${t('busqueda.titulo')}</h1></header>
       ${crearHtmlFormularioFiltraje(filtrosActuales)}
       <p id="resumenResultados" class="busqueda__resumen"></p>
       <div id="listaResultados" class="lista-resultados"></div>

@@ -12,6 +12,7 @@ import {
 } from '../componentes/fichaPerfil.js';
 import { crearHtmlSeccionResenas } from '../componentes/listaResenas.js';
 import { crearHtmlTarjetaCompletarPerfil } from '../componentes/tarjetaCompletarPerfil.js';
+import { t } from '../idiomas/idiomas.js';
 
 export function pintarPantallaPerfil(contenedor) {
   const usuario = obtenerUsuarioActual();
@@ -23,10 +24,10 @@ export function pintarPantallaPerfil(contenedor) {
       ${crearHtmlTarjetaCompletarPerfil(usuario)}
 
       <div class="acciones-perfil">
-        <a href="#/perfil/editar" id="botonEditarPerfil" class="boton boton--secundario">✏️ Editar mi perfil</a>
+        <a href="#/perfil/editar" id="botonEditarPerfil" class="boton boton--secundario">${t('perfil.editar')}</a>
       </div>
 
       ${esCanguro ? crearHtmlFichaCanguro(usuario) : crearHtmlFichaCliente(usuario)}
-      ${esCanguro ? crearHtmlSeccionResenas(usuario.id, 'Lo que dicen de ti') : ''}
+      ${esCanguro ? crearHtmlSeccionResenas(usuario.id, t('perfil.loQueDicenDeTi')) : ''}
     </section>`;
 }
