@@ -1,0 +1,40 @@
+/* =========================================================
+   PANTALLA: EDITAR PERFIL
+   ========================================================= */
+
+import { obtenerUsuarioActual } from '../datos/sesion.js';
+import { actualizarUsuario } from '../datos/usuarios.js';
+import {
+  crearHtmlFormularioPerfil, activarFormularioPerfil, leerDatosFormularioPerfil,
+  validarPerfil, mostrarErrorFormulario,
+} from '../componentes/formularioPerfil.js';
+import { mostrarAviso } from '../componentes/aviso.js';
+import { navegarA } from '../utilidades/navegacion.js';
+
+export function pintarPantallaEditarPerfil(contenedor) {
+  const usuario = obtenerUsuarioActual();
+
+  contenedor.innerHTML = `
+    <section class="pantalla">
+      <header class="cabecera-pantalla">
+        <a href="#/perfil" id="botonVolverPerfil" class="boton-volver" aria-label="Volver">←</a>
+        <h1>Editar perfil</h1>
+      </header>
+      ${crearHtmlFormularioPerfil({ usuario, rol: usuario.rol })}
+    </section>`;
+
+  const formulario = contenedor.querySelector('#formularioPerfil');
+  activarFormularioPerfil(formulario);
+  formulario.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const perfil = leerDatosFormularioPerfil(formulario, usuario.rol);
+    const error = validarPerfil(perfil, usuario.rol);
+    if (error) {
+      mostrarErrorFormulario(formulario, error);
+      return;
+    }
+    actualizarUsuario(usuario.id, perfil);
+    mostrarAviso('Perfil guardado', 'exito');
+    navegarA('perfil');
+  });
+}

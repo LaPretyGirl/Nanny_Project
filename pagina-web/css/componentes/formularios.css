@@ -1,0 +1,133 @@
+/* =========================================================
+   FORMULARIOS
+   Campos de texto, selects, grupos, foto de perfil y tarifas.
+   ========================================================= */
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.formulario__grupo {
+  border: none;
+  padding: var(--espacio-4);
+  background: var(--color-crema);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra-suave);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.formulario__grupo legend {
+  float: left; /* hace que la leyenda quede dentro de la tarjeta */
+  width: 100%;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--color-marron-oscuro);
+  margin-bottom: var(--espacio-1);
+}
+
+.formulario__fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-3);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.campo__etiqueta {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-marron);
+}
+
+.campo__ayuda {
+  font-size: 0.82rem;
+  color: var(--color-texto-suave);
+}
+
+.campo__entrada {
+  width: 100%;
+  padding: 11px 14px;
+  border: 2px solid var(--color-arena);
+  border-radius: var(--radio-mediano);
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.campo__entrada:focus {
+  border-color: var(--color-aguamarina);
+  box-shadow: 0 0 0 4px var(--color-aguamarina-claro);
+}
+
+textarea.campo__entrada {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.formulario__error {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-mediano);
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+/* ---------- Foto de perfil ---------- */
+
+.campo-foto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+/* ---------- Tarifas por edad (solo canguros) ---------- */
+
+.lista-tarifas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.fila-tarifa {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  flex-wrap: wrap;
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-mantequilla);
+  border-radius: var(--radio-mediano);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.fila-tarifa label {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-1);
+}
+
+.fila-tarifa input {
+  width: 64px;
+  padding: 6px 8px;
+  border: 2px solid transparent;
+  border-radius: var(--radio-pequeno);
+  background: #fff;
+  outline: none;
+}
+
+.fila-tarifa input:focus {
+  border-color: var(--color-aguamarina);
+}
+
+.fila-tarifa .boton-icono {
+  margin-left: auto;
+}

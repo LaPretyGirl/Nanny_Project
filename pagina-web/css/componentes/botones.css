@@ -1,0 +1,96 @@
+/* =========================================================
+   BOTONES
+   .boton + modificador: --principal, --secundario, --suave, --peligro
+   Tamaños: --pequeno, --ancho (ocupa todo el ancho)
+   ========================================================= */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  padding: 12px 20px;
+  border: 2px solid transparent;
+  border-radius: var(--radio-redondo);
+  font-weight: 800;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.boton svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.boton:active {
+  transform: scale(0.97);
+}
+
+.boton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.boton--principal {
+  background: var(--color-aguamarina);
+  color: var(--color-marron-oscuro);
+  box-shadow: 0 4px 0 var(--color-aguamarina-oscuro);
+}
+
+.boton--principal:hover {
+  background: #82d9ca;
+}
+
+.boton--secundario {
+  background: var(--color-crema);
+  color: var(--color-marron-oscuro);
+  border-color: var(--color-arena);
+}
+
+.boton--secundario:hover {
+  border-color: var(--color-aguamarina);
+}
+
+.boton--suave {
+  background: var(--color-aguamarina-claro);
+  color: var(--color-aguamarina-oscuro);
+}
+
+.boton--suave:hover {
+  background: #c0ebe1;
+}
+
+.boton--peligro {
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+}
+
+.boton--pequeno {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+.boton--ancho {
+  width: 100%;
+}
+
+/* Botón redondo que solo lleva un icono (ej: quitar tarifa) */
+.boton-icono {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radio-redondo);
+  background: var(--color-arena);
+  color: var(--color-marron-oscuro);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.boton-icono:hover {
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+}

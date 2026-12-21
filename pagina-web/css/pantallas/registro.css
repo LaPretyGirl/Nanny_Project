@@ -1,0 +1,91 @@
+/* =========================================================
+   PANTALLA: REGISTRO E INICIO DE SESIÓN
+   ========================================================= */
+
+.registro__cabecera {
+  text-align: center;
+  padding: var(--espacio-5) 0 var(--espacio-2);
+}
+
+.registro__logo {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto var(--espacio-3);
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  border-radius: 30px;
+  background: var(--color-aguamarina);
+  box-shadow: 0 6px 0 var(--color-aguamarina-oscuro);
+  transform: rotate(-6deg);
+}
+
+.registro__titulo {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--color-marron-oscuro);
+  letter-spacing: -0.5px;
+}
+
+.registro__lema {
+  color: var(--color-marron);
+  font-weight: 600;
+}
+
+.registro__pregunta {
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-marron-oscuro);
+}
+
+.registro__opciones-rol {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.tarjeta-rol {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-5);
+  border: 3px solid transparent;
+  border-radius: var(--radio-grande);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--sombra-suave);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.tarjeta-rol:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-marron-oscuro);
+}
+
+.tarjeta-rol--canguro { background: var(--color-melocoton); }
+.tarjeta-rol--cliente { background: var(--color-lila); }
+
+.tarjeta-rol__emoji {
+  font-size: 2.4rem;
+}
+
+.tarjeta-rol__texto {
+  display: flex;
+  flex-direction: column;
+}
+
+.tarjeta-rol__texto strong {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--color-marron-oscuro);
+}
+
+.tarjeta-rol__texto span {
+  font-size: 0.9rem;
+  color: var(--color-marron);
+}
+
+.registro__pie {
+  text-align: center;
+  color: var(--color-texto-suave);
+}

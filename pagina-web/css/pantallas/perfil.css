@@ -1,0 +1,164 @@
+/* =========================================================
+   PANTALLA: PERFIL (propio y de otra canguro)
+   Incluye cabecera de perfil, ficha de datos y reseñas.
+   ========================================================= */
+
+/* ---------- Cabecera con foto y nombre ---------- */
+
+.cabecera-perfil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-5) var(--espacio-4);
+  border-radius: var(--radio-grande);
+  background:
+    radial-gradient(circle at 85% 15%, var(--color-mantequilla) 0, transparent 35%),
+    linear-gradient(160deg, var(--color-aguamarina-claro), var(--color-crema));
+  box-shadow: var(--sombra-suave);
+}
+
+.cabecera-perfil__nombre {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-marron-oscuro);
+}
+
+.cabecera-perfil__datos {
+  color: var(--color-marron);
+  font-weight: 600;
+}
+
+.cabecera-perfil__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.aviso-ejemplo {
+  font-size: 0.82rem;
+  padding: 6px 12px;
+  border-radius: var(--radio-mediano);
+  background: var(--color-mantequilla);
+  color: var(--color-marron-oscuro);
+  font-weight: 700;
+}
+
+/* ---------- Acciones bajo la cabecera ---------- */
+
+.acciones-perfil {
+  display: flex;
+  gap: var(--espacio-2);
+}
+
+.acciones-perfil .boton {
+  flex: 1;
+  padding-left: var(--espacio-3);
+  padding-right: var(--espacio-3);
+  white-space: nowrap;
+}
+
+/* ---------- Ficha de datos ---------- */
+
+.ficha-dato {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.ficha-dato__titulo {
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-marron);
+}
+
+.ficha-dato__contenido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ficha-descripcion {
+  white-space: pre-line;
+}
+
+/* ---------- Tabla de precios ---------- */
+
+.tabla-precios {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tabla-precios__fila {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-radius: var(--radio-mediano);
+  background: var(--color-mantequilla);
+  font-weight: 700;
+}
+
+.tabla-precios__fila:nth-child(even) {
+  background: var(--color-melocoton);
+}
+
+/* ---------- Reseñas ---------- */
+
+.resumen-puntuacion {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.resumen-puntuacion__numero {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--color-marron-oscuro);
+  line-height: 1;
+}
+
+.lista-resenas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.resena {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+  background: #fff;
+  border-radius: var(--radio-mediano);
+  border-left: 5px solid var(--color-aguamarina);
+}
+
+.resena--negativa {
+  border-left-color: var(--color-melocoton);
+}
+
+.resena__cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.resena__autor {
+  font-weight: 800;
+}
+
+.resena__fecha {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--color-texto-suave);
+}
+
+.resena__texto {
+  white-space: pre-line;
+}

@@ -1,0 +1,64 @@
+/* =========================================================
+   PANTALLA: BÚSQUEDA (filtraje + resultados)
+   ========================================================= */
+
+.formulario-filtraje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.busqueda__barra-rapida {
+  display: flex;
+  gap: var(--espacio-2);
+}
+
+.busqueda__barra-rapida .campo__entrada {
+  flex: 1;
+}
+
+.busqueda__orden {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-marron);
+}
+
+.busqueda__orden .campo__entrada {
+  width: auto;
+  flex: 1;
+  padding: 8px 12px;
+}
+
+.panel-filtraje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4);
+  background: var(--color-crema);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra-suave);
+  border: 2px solid var(--color-aguamarina-claro);
+}
+
+.busqueda__resumen {
+  font-weight: 700;
+  color: var(--color-marron);
+}
+
+.lista-resultados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.separador-resultados {
+  margin-top: var(--espacio-2);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-marron);
+}

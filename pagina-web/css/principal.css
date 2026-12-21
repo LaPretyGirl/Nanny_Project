@@ -1,0 +1,25 @@
+/* =========================================================
+   PRINCIPAL.CSS
+   Único CSS que carga index.html. Importa el resto en orden:
+   1. Variables (colores, tamaños)  2. Base  3. Componentes  4. Pantallas
+   ========================================================= */
+
+@import url('variables.css');
+@import url('base.css');
+
+/* Componentes reutilizables */
+@import url('componentes/botones.css');
+@import url('componentes/formularios.css');
+@import url('componentes/chips.css');
+@import url('componentes/tarjetas.css');
+@import url('componentes/avatar.css');
+@import url('componentes/estrellas.css');
+@import url('componentes/barraNavegacion.css');
+@import url('componentes/avisos.css');
+
+/* Pantallas */
+@import url('pantallas/registro.css');
+@import url('pantallas/perfil.css');
+@import url('pantallas/chats.css');
+@import url('pantallas/busqueda.css');
+@import url('pantallas/ajustes.css');

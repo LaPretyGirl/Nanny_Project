@@ -1,0 +1,164 @@
+/* =========================================================
+   BASE
+   Reset, cuerpo de la página, contenedor de la app y
+   estilos comunes a todas las pantallas.
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--fuente-principal);
+  color: var(--color-texto);
+  line-height: 1.5;
+  min-height: 100dvh;
+  /* Fondo beige con "manchas" pastel para que no sea plano */
+  background:
+    radial-gradient(circle at 10% 8%, var(--color-aguamarina-claro) 0, transparent 32%),
+    radial-gradient(circle at 92% 30%, var(--color-melocoton) 0, transparent 26%),
+    radial-gradient(circle at 15% 85%, var(--color-lila) 0, transparent 28%),
+    var(--color-beige);
+  background-attachment: fixed;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--color-aguamarina-oscuro);
+  font-weight: 700;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Contenedor de la app (aspecto de móvil) ---------- */
+
+.aplicacion {
+  max-width: var(--ancho-maximo-app);
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: rgba(255, 250, 242, 0.75);
+  box-shadow: var(--sombra-media);
+}
+
+.contenido-pantalla {
+  padding-bottom: calc(var(--altura-barra-navegacion) + var(--espacio-5));
+}
+
+.aplicacion--sin-barra .contenido-pantalla {
+  padding-bottom: var(--espacio-5);
+}
+
+/* ---------- Pantalla genérica ---------- */
+
+.pantalla {
+  padding: var(--espacio-5) var(--espacio-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.cabecera-pantalla {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.cabecera-pantalla h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-marron-oscuro);
+}
+
+.boton-volver {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radio-redondo);
+  background: var(--color-arena);
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  color: var(--color-marron-oscuro);
+  flex-shrink: 0;
+}
+
+.boton-volver:hover {
+  background: var(--color-aguamarina-claro);
+}
+
+/* ---------- Secciones dentro de una pantalla ---------- */
+
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.titulo-seccion {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--color-marron-oscuro);
+}
+
+.texto-suave {
+  color: var(--color-texto-suave);
+  font-size: 0.92rem;
+}
+
+.estado-vacio {
+  text-align: center;
+  padding: var(--espacio-6) var(--espacio-4);
+  color: var(--color-texto-suave);
+  background: var(--color-crema);
+  border: 2px dashed var(--color-arena);
+  border-radius: var(--radio-grande);
+}
+
+.estado-vacio__emoji {
+  font-size: 2.4rem;
+  margin-bottom: var(--espacio-2);
+}
+
+.insignia {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radio-redondo);
+  background: var(--color-melocoton);
+  color: var(--color-marron-oscuro);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.insignia:empty {
+  display: none;
+}

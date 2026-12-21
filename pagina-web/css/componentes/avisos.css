@@ -1,0 +1,42 @@
+/* =========================================================
+   AVISOS FLOTANTES
+   Mensajes cortos que aparecen arriba y desaparecen solos.
+   ========================================================= */
+
+.contenedor-avisos {
+  position: fixed;
+  top: var(--espacio-4);
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  z-index: 100;
+  pointer-events: none;
+}
+
+.aviso {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-mediano);
+  background: var(--color-marron-oscuro);
+  color: var(--color-crema);
+  font-weight: 700;
+  box-shadow: var(--sombra-media);
+  animation: aviso-entrar 0.25s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.aviso--exito { background: var(--color-exito); }
+.aviso--error { background: var(--color-error); }
+
+.aviso--saliendo {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@keyframes aviso-entrar {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,66 @@
+/* =========================================================
+   ESTRELLAS
+   .estrellas: puntuación de solo lectura
+   .selector-estrellas: para elegir puntuación al escribir reseña
+   ========================================================= */
+
+.estrellas {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.estrellas__iconos {
+  color: var(--color-estrella);
+  letter-spacing: 1px;
+}
+
+.estrellas__iconos .estrella--vacia {
+  color: var(--color-arena);
+}
+
+.estrellas__texto {
+  color: var(--color-texto-suave);
+}
+
+/* ---------- Selector (de 1 a 5) ---------- */
+/* Las estrellas van en orden inverso en el HTML para poder
+   colorear "esta y las anteriores" solo con CSS. */
+
+.selector-estrellas {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.selector-estrellas input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.selector-estrellas label {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--color-arena);
+  cursor: pointer;
+  transition: transform 0.1s ease, color 0.1s ease;
+}
+
+.selector-estrellas label:hover,
+.selector-estrellas label:hover ~ label,
+.selector-estrellas input:checked ~ label {
+  color: var(--color-estrella);
+}
+
+.selector-estrellas label:hover {
+  transform: scale(1.15);
+}
+
+.selector-estrellas input:focus-visible + label {
+  outline: 3px solid var(--color-aguamarina-claro);
+  border-radius: 6px;
+}

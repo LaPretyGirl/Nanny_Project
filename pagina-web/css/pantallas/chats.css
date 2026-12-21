@@ -1,0 +1,134 @@
+/* =========================================================
+   PANTALLA: CHATS (lista) y CONVERSACIÓN
+   ========================================================= */
+
+/* ---------- Lista de chats ---------- */
+
+.lista-chats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.fila-chat {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3);
+  background: var(--color-crema);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra-suave);
+  text-decoration: none;
+  color: inherit;
+  font-weight: inherit;
+  border: 2px solid transparent;
+}
+
+.fila-chat:hover {
+  border-color: var(--color-aguamarina);
+}
+
+.fila-chat__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.fila-chat__nombre {
+  font-weight: 800;
+  color: var(--color-marron-oscuro);
+}
+
+.fila-chat__ultimo-mensaje {
+  font-size: 0.9rem;
+  color: var(--color-texto-suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fila-chat__hora {
+  align-self: flex-start;
+  font-size: 0.78rem;
+  color: var(--color-texto-suave);
+}
+
+/* ---------- Conversación ---------- */
+
+.pantalla-conversacion {
+  min-height: calc(100dvh - var(--altura-barra-navegacion));
+  padding-bottom: 0;
+}
+
+.cabecera-conversacion {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: calc(-1 * var(--espacio-5)) calc(-1 * var(--espacio-4)) 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-crema);
+  border-bottom: 2px solid var(--color-arena);
+}
+
+.cabecera-conversacion__persona {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  text-decoration: none;
+  color: var(--color-marron-oscuro);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.lista-mensajes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.mensaje-vacio {
+  text-align: center;
+}
+
+.mensaje {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 18px;
+  word-wrap: break-word;
+  white-space: pre-line;
+}
+
+.mensaje--recibido {
+  align-self: flex-start;
+  background: #fff;
+  border-bottom-left-radius: 4px;
+}
+
+.mensaje--enviado {
+  align-self: flex-end;
+  background: var(--color-aguamarina);
+  border-bottom-right-radius: 4px;
+}
+
+.mensaje__hora {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  opacity: 0.65;
+  text-align: right;
+}
+
+.formulario-mensaje {
+  position: sticky;
+  bottom: var(--altura-barra-navegacion);
+  display: flex;
+  gap: var(--espacio-2);
+  margin: 0 calc(-1 * var(--espacio-4));
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-crema);
+  border-top: 2px solid var(--color-arena);
+}
+
+.formulario-mensaje .campo__entrada {
+  border-radius: var(--radio-redondo);
+}

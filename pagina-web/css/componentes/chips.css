@@ -1,0 +1,68 @@
+/* =========================================================
+   CHIPS
+   Pastillas seleccionables (checkbox/radio escondido dentro)
+   y etiquetas informativas de solo lectura.
+   ========================================================= */
+
+.grupo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+/* --- Chip seleccionable --- */
+
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip span {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: var(--radio-redondo);
+  border: 2px solid var(--color-arena);
+  background: #fff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.chip:hover span {
+  border-color: var(--color-aguamarina);
+}
+
+.chip input:checked + span {
+  background: var(--color-aguamarina);
+  border-color: var(--color-aguamarina);
+  color: var(--color-marron-oscuro);
+}
+
+.chip input:focus-visible + span {
+  box-shadow: 0 0 0 4px var(--color-aguamarina-claro);
+}
+
+/* --- Etiqueta de solo lectura (en perfiles y tarjetas) --- */
+
+.etiqueta {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: var(--radio-redondo);
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--color-aguamarina-claro);
+  color: var(--color-aguamarina-oscuro);
+}
+
+.etiqueta--melocoton { background: var(--color-melocoton); color: var(--color-marron-oscuro); }
+.etiqueta--lila { background: var(--color-lila); color: #5b4a80; }
+.etiqueta--mantequilla { background: var(--color-mantequilla); color: var(--color-marron-oscuro); }
+.etiqueta--cielo { background: var(--color-cielo); color: #2d5f80; }
+.etiqueta--rosa { background: var(--color-rosa); color: #8a3c55; }
