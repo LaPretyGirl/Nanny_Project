@@ -131,3 +131,70 @@ textarea.campo__entrada {
 .fila-tarifa .boton-icono {
   margin-left: auto;
 }
+
+/* ---------- Campo con error (en rojo) ---------- */
+
+.campo--error .campo__etiqueta {
+  color: var(--color-error);
+}
+
+.campo--error .campo__entrada {
+  border-color: var(--color-error);
+  background: var(--color-error-fondo);
+}
+
+.campo--error .campo__entrada:focus {
+  box-shadow: 0 0 0 4px var(--color-error-fondo);
+}
+
+.campo__mensaje-error {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+.campo__mensaje-error::before {
+  content: '⚠ ';
+}
+
+.fila-tarifa--error {
+  background: var(--color-error-fondo);
+  outline: 2px solid var(--color-error);
+}
+
+/* ---------- Contraseña con botón de "ojo" ---------- */
+
+.campo-contrasena {
+  position: relative;
+}
+
+.campo-contrasena .campo__entrada {
+  padding-right: 54px;
+}
+
+.campo-contrasena__boton {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radio-pequeno);
+  background: transparent;
+  color: var(--color-marron);
+  cursor: pointer;
+}
+
+.campo-contrasena__boton:hover,
+.campo-contrasena__boton[aria-pressed="true"] {
+  background: var(--color-aguamarina-claro);
+  color: var(--color-aguamarina-oscuro);
+}
+
+.campo-contrasena__boton svg {
+  width: 22px;
+  height: 22px;
+}

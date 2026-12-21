@@ -1,108 +1,153 @@
 /* =========================================================
    PANTALLA: REGISTRO
-   Paso 1: elegir si eres canguro o buscas canguro.
-   Paso 2: rellenar el perfil y crear la cuenta.
+   #/registro            → elegir si eres canguro o buscas canguro
+   #/registro/canguro    → crear la cuenta (solo email y contraseña)
+   #/registro/cliente    → crear la cuenta (solo email y contraseña)
+
+   El resto del perfil se completa después, por pasos,
+   desde la pantalla de perfil (ver pantallaCompletarPerfil.js).
    ========================================================= */
 
+import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
+import { crearHtmlCampoContrasena, activarCamposContrasena } from '../componentes/campoContrasena.js';
 import {
-  crearHtmlFormularioPerfil, activarFormularioPerfil, leerDatosFormularioPerfil,
-  validarCuenta, validarPerfil, mostrarErrorFormulario,
-} from '../componentes/formularioPerfil.js';
+  marcarCampoConError, limpiarErroresFormulario, enfocarPrimerError, validarCampoEnVivo,
+} from '../componentes/validacionCampos.js';
 import { mostrarAviso } from '../componentes/aviso.js';
+import { validarEmail, validarContrasena, LONGITUD_MINIMA_CONTRASENA } from '../logica/validacionCuenta.js';
 import { crearUsuario, buscarUsuarioPorEmail } from '../datos/usuarios.js';
 import { guardarSesion } from '../datos/sesion.js';
-import { ROLES, NOMBRE_APP, LEMA_APP } from '../datos/constantes.js';
+import { ROLES, NOMBRE_APP } from '../datos/constantes.js';
+import { t } from '../idiomas/idiomas.js';
 import { calcularHashContrasena } from '../utilidades/seguridad.js';
+import { crearNombreDesdeEmail } from '../utilidades/texto.js';
 import { navegarA } from '../utilidades/navegacion.js';
 
-export function pintarPantallaRegistro(contenedor) {
-  pintarPasoElegirRol(contenedor);
+/** Banderas al pie de las pantallas de entrada */
+function crearHtmlPieIdiomas() {
+  return `<footer class="registro__idiomas">${crearHtmlSelectorIdioma()}</footer>`;
 }
 
-/* ---------- Paso 1: elegir rol ---------- */
+/* ---------- #/registro: elegir rol ---------- */
 
-function pintarPasoElegirRol(contenedor) {
+export function pintarPantallaRegistro(contenedor) {
   contenedor.innerHTML = `
     <section class="pantalla pantalla-registro">
       <header class="registro__cabecera">
         <div class="registro__logo" aria-hidden="true">🧸</div>
         <h1 class="registro__titulo">${NOMBRE_APP}</h1>
-        <p class="registro__lema">${LEMA_APP}</p>
+        <p class="registro__lema">${t('app.lema')}</p>
       </header>
 
-      <h2 class="registro__pregunta">¿Cómo quieres usar la app?</h2>
+      <h2 class="registro__pregunta">${t('registro.pregunta')}</h2>
 
       <div class="registro__opciones-rol">
-        <button type="button" id="botonRolCanguro" class="tarjeta-rol tarjeta-rol--canguro">
+        <a href="#/registro/${ROLES.CANGURO}" id="botonRolCanguro" class="tarjeta-rol tarjeta-rol--canguro">
           <span class="tarjeta-rol__emoji" aria-hidden="true">🧸</span>
           <span class="tarjeta-rol__texto">
-            <strong>Soy canguro</strong>
-            <span>Quiero cuidar niños y que las familias me encuentren.</span>
+            <strong>${t('registro.rolCanguro.titulo')}</strong>
+            <span>${t('registro.rolCanguro.texto')}</span>
           </span>
-        </button>
-        <button type="button" id="botonRolCliente" class="tarjeta-rol tarjeta-rol--cliente">
+        </a>
+        <a href="#/registro/${ROLES.CLIENTE}" id="botonRolCliente" class="tarjeta-rol tarjeta-rol--cliente">
           <span class="tarjeta-rol__emoji" aria-hidden="true">👨‍👩‍👧</span>
           <span class="tarjeta-rol__texto">
-            <strong>Busco canguro</strong>
-            <span>Quiero encontrar a alguien de confianza para mis hijos.</span>
+            <strong>${t('registro.rolCliente.titulo')}</strong>
+            <span>${t('registro.rolCliente.texto')}</span>
           </span>
-        </button>
+        </a>
       </div>
 
-      <p class="registro__pie">¿Ya tienes cuenta? <a href="#/iniciar-sesion" id="enlaceIniciarSesion">Inicia sesión</a></p>
+      <p class="registro__pie">
+        ${t('registro.yaTienesCuenta')} <a href="#/iniciar-sesion" id="enlaceIniciarSesion">${t('registro.enlaceIniciarSesion')}</a>
+      </p>
+
+      ${crearHtmlPieIdiomas()}
     </section>`;
 
-  contenedor.querySelector('#botonRolCanguro')
-    .addEventListener('click', () => pintarPasoFormulario(contenedor, ROLES.CANGURO));
-  contenedor.querySelector('#botonRolCliente')
-    .addEventListener('click', () => pintarPasoFormulario(contenedor, ROLES.CLIENTE));
+  activarSelectorIdioma(contenedor);
 }
 
-/* ---------- Paso 2: formulario ---------- */
+/* ---------- #/registro/canguro y #/registro/cliente: crear cuenta ---------- */
 
-function pintarPasoFormulario(contenedor, rol) {
-  const titulo = rol === ROLES.CANGURO ? 'Crea tu perfil de canguro' : 'Crea tu perfil de familia';
+export function pintarPantallaRegistroCuenta(contenedor, rol) {
+  const titulo = t(rol === ROLES.CANGURO ? 'registro.cuenta.tituloCanguro' : 'registro.cuenta.tituloCliente');
+
   contenedor.innerHTML = `
-    <section class="pantalla">
+    <section class="pantalla pantalla-registro">
       <header class="cabecera-pantalla">
-        <button type="button" id="botonVolverElegirRol" class="boton-volver" aria-label="Volver">←</button>
+        <a href="#/registro" id="botonVolverElegirRol" class="boton-volver" aria-label="${t('comun.volver')}">←</a>
         <h1>${titulo}</h1>
       </header>
-      ${crearHtmlFormularioPerfil({ rol, esRegistro: true })}
+      <p class="texto-suave">${t('registro.cuenta.explicacion')}</p>
+
+      <form id="formularioCrearCuenta" class="formulario" novalidate>
+        <fieldset class="formulario__grupo">
+          <label class="campo">
+            <span class="campo__etiqueta">${t('campo.email')}</span>
+            <input class="campo__entrada" type="email" name="email" id="campoEmail" autocomplete="email"
+                   inputmode="email" placeholder="${t('campo.emailEjemplo')}">
+          </label>
+          ${crearHtmlCampoContrasena({
+            id: 'campoContrasena',
+            etiqueta: t('campo.contrasena'),
+            ayuda: t('campo.contrasenaAyuda', { numero: LONGITUD_MINIMA_CONTRASENA }),
+            autocompletar: 'new-password',
+          })}
+        </fieldset>
+        <button type="submit" id="botonCrearCuenta" class="boton boton--principal boton--ancho">${t('registro.cuenta.boton')}</button>
+      </form>
+
+      <p class="registro__pie">
+        ${t('registro.yaTienesCuenta')} <a href="#/iniciar-sesion" id="enlaceIniciarSesion">${t('registro.enlaceIniciarSesion')}</a>
+      </p>
+
+      ${crearHtmlPieIdiomas()}
     </section>`;
-  window.scrollTo(0, 0);
 
-  contenedor.querySelector('#botonVolverElegirRol')
-    .addEventListener('click', () => pintarPasoElegirRol(contenedor));
+  const formulario = contenedor.querySelector('#formularioCrearCuenta');
+  const campoEmail = formulario.querySelector('#campoEmail');
+  const campoContrasena = formulario.querySelector('#campoContrasena');
 
-  const formulario = contenedor.querySelector('#formularioPerfil');
-  activarFormularioPerfil(formulario);
+  activarSelectorIdioma(contenedor);
+  activarCamposContrasena(formulario);
+  validarCampoEnVivo(campoEmail, validarEmail);
+  validarCampoEnVivo(campoContrasena, validarContrasena);
+
   formulario.addEventListener('submit', (evento) => {
     evento.preventDefault();
-    registrarUsuario(formulario, rol);
+    crearCuenta(formulario, rol);
   });
 }
 
-async function registrarUsuario(formulario, rol) {
-  const email = formulario.querySelector('#campoEmail').value.trim();
-  const contrasena = formulario.querySelector('#campoContrasena').value;
-  const perfil = leerDatosFormularioPerfil(formulario, rol);
+async function crearCuenta(formulario, rol) {
+  const campoEmail = formulario.querySelector('#campoEmail');
+  const campoContrasena = formulario.querySelector('#campoContrasena');
+  const email = campoEmail.value.trim();
+  const contrasena = campoContrasena.value;
 
-  const error = validarCuenta(email, contrasena)
-    ?? (buscarUsuarioPorEmail(email) ? 'Ya existe una cuenta con ese email. Inicia sesión.' : null)
-    ?? validarPerfil(perfil, rol);
-  if (error) {
-    mostrarErrorFormulario(formulario, error);
+  // Se comprueban los dos campos a la vez, para marcar en rojo todo lo que falte
+  limpiarErroresFormulario(formulario);
+  const errorEmail = validarEmail(email) ?? (buscarUsuarioPorEmail(email) ? t('error.emailRepetido') : null);
+  const errorContrasena = validarContrasena(contrasena);
+  if (errorEmail) marcarCampoConError(campoEmail, errorEmail);
+  if (errorContrasena) marcarCampoConError(campoContrasena, errorContrasena);
+  if (errorEmail || errorContrasena) {
+    enfocarPrimerError(formulario);
     return;
   }
 
+  const nombre = crearNombreDesdeEmail(email);
   const usuario = crearUsuario({
-    ...perfil,
     rol,
     email,
     contrasenaHash: await calcularHashContrasena(contrasena),
+    nombre,
+    idiomas: [],
+    pasosPerfil: { informacion: false, extra: false },
+    ...(rol === ROLES.CANGURO ? { zonas: [], disponibilidad: [], vehiculos: [], tarifas: [] } : {}),
   });
   guardarSesion(usuario.id);
-  mostrarAviso(`¡Hola, ${usuario.nombre}! Tu cuenta está lista.`, 'exito');
+  mostrarAviso(nombre ? t('registro.cuenta.bienvenida', { nombre }) : t('registro.cuenta.bienvenidaSinNombre'), 'exito');
   navegarA('perfil');
 }

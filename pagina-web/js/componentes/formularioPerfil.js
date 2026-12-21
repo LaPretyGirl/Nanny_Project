@@ -1,28 +1,43 @@
 /* =========================================================
    FORMULARIO DE PERFIL
-   El mismo formulario sirve para registrarse y para editar.
-   Cambia según el rol: canguro (precios, zonas, horarios...)
-   o cliente (familia, edades de los niños).
+   Dividido en dos bloques (secciones) que se pueden mostrar
+   juntos o por separado:
+
+   - 'informacion' (paso 2): foto, nombre, edad, género, pueblo,
+                             presentación e idiomas
+   - 'extra'       (paso 3): canguro → precios, zonas, disponibilidad,
+                             transporte y experiencia
+                             familia → edades de los niños
+
+   Lo único obligatorio es el nombre. Lo demás es opcional.
 
    Funciones:
    - crearHtmlFormularioPerfil(): devuelve el HTML
-   - activarFormularioPerfil():   foto + añadir/quitar tarifas
+   - activarFormularioPerfil():   foto, tarifas y quitar el rojo al corregir
    - leerDatosFormularioPerfil(): convierte el formulario en objeto
    - validarPerfil():             devuelve el primer error o null
-   - mostrarErrorFormulario():    enseña el error encima del botón
+   - mostrarErrorFormulario():    marca en rojo lo que está mal
    ========================================================= */
 
 import { crearHtmlAvatar } from './avatar.js';
 import { crearHtmlGrupoChips } from './grupoChips.js';
 import { mostrarAviso } from './aviso.js';
+import {
+  marcarCampoConError, limpiarErrorCampo, limpiarErroresFormulario, enfocarPrimerError,
+} from './validacionCampos.js';
 import { escaparHtml } from '../utilidades/texto.js';
 import { redimensionarFoto } from '../utilidades/imagen.js';
 import {
   ROLES, PUEBLOS_MENORCA, IDIOMAS, OPCIONES_DISPONIBILIDAD, VEHICULOS, GENEROS,
 } from '../datos/constantes.js';
 
+export const SECCIONES_PERFIL = {
+  INFORMACION: 'informacion',
+  EXTRA: 'extra',
+};
+
 const EDAD_MINIMA_CANGURO = 16;
-const LONGITUD_MINIMA_CONTRASENA = 6;
+const EDAD_MINIMA_FAMILIA = 18;
 const TARIFA_VACIA = { edadMinima: '', edadMaxima: '', precioHora: '' };
 
 /* =========================================================
@@ -47,29 +62,65 @@ export function crearHtmlFilaTarifa(tarifa = TARIFA_VACIA) {
     </div>`;
 }
 
-function crearHtmlCamposCuenta() {
+/* ---------- Bloque "informacion" (paso 2) ---------- */
+
+function crearHtmlSeccionInformacion(usuario, esCanguro) {
   return `
+    <div class="campo-foto">
+      <div id="vistaPreviaFoto">${crearHtmlAvatar(usuario, 'grande')}</div>
+      <label class="boton boton--secundario boton--pequeno">
+        📷 ${usuario.foto ? 'Cambiar foto' : 'Subir foto'}
+        <input type="file" id="campoFoto" accept="image/*" hidden>
+      </label>
+      <input type="hidden" name="foto" id="campoFotoDatos" value="${escaparHtml(usuario.foto ?? '')}">
+    </div>
+
     <fieldset class="formulario__grupo">
-      <legend>Tu cuenta</legend>
+      <legend>Sobre ti</legend>
       <label class="campo">
-        <span class="campo__etiqueta">Email</span>
-        <input class="campo__entrada" type="email" name="email" id="campoEmail" autocomplete="email" required>
+        <span class="campo__etiqueta">Nombre</span>
+        <input class="campo__entrada" type="text" name="nombre" id="campoNombre" autocomplete="given-name"
+               value="${escaparHtml(usuario.nombre ?? '')}">
+      </label>
+      <div class="formulario__fila">
+        <label class="campo">
+          <span class="campo__etiqueta">Edad</span>
+          <input class="campo__entrada" type="number" name="edad" id="campoEdad" min="${esCanguro ? EDAD_MINIMA_CANGURO : EDAD_MINIMA_FAMILIA}" max="99"
+                 value="${escaparHtml(usuario.edad ?? '')}">
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Género</span>
+          <select class="campo__entrada" name="genero" id="campoGenero">
+            ${crearHtmlOpcionesSelect(GENEROS, usuario.genero, 'Elegir…')}
+          </select>
+        </label>
+      </div>
+      <label class="campo">
+        <span class="campo__etiqueta">¿Dónde vives?</span>
+        <select class="campo__entrada" name="pueblo" id="campoPueblo">
+          ${crearHtmlOpcionesSelect(PUEBLOS_MENORCA, usuario.pueblo, 'Elegir pueblo…')}
+        </select>
       </label>
       <label class="campo">
-        <span class="campo__etiqueta">Contraseña</span>
-        <input class="campo__entrada" type="password" name="contrasena" id="campoContrasena"
-               autocomplete="new-password" minlength="${LONGITUD_MINIMA_CONTRASENA}" required>
-        <span class="campo__ayuda">Mínimo ${LONGITUD_MINIMA_CONTRASENA} caracteres.</span>
+        <span class="campo__etiqueta">${esCanguro ? 'Preséntate' : 'Cuéntanos sobre tu familia'}</span>
+        <textarea class="campo__entrada" name="descripcion" id="campoDescripcion" maxlength="600"
+          placeholder="${esCanguro ? 'Ej: Tengo 30 años, estudio Magisterio, me encantan las manualidades…' : 'Ej: Somos una familia de Maó con dos peques muy movidos…'}">${escaparHtml(usuario.descripcion ?? '')}</textarea>
       </label>
+      <div class="campo">
+        <span class="campo__etiqueta">Idiomas</span>
+        ${crearHtmlGrupoChips({ nombre: 'idiomas', lista: IDIOMAS, seleccion: usuario.idiomas ?? [], idContenedor: 'campoIdiomas' })}
+      </div>
     </fieldset>`;
 }
 
-function crearHtmlCamposCanguro(usuario) {
+/* ---------- Bloque "extra" (paso 3) ---------- */
+
+function crearHtmlSeccionExtraCanguro(usuario) {
   const tarifas = usuario.tarifas?.length ? usuario.tarifas : [TARIFA_VACIA];
   return `
     <fieldset class="formulario__grupo">
       <legend>Precios por edad del niño</legend>
-      <p class="campo__ayuda">Pon una franja por cada precio. Ej: de 0 a 2 años, 12 €/h.</p>
+      <p class="campo__ayuda">Pon una franja por cada precio. Ej: de 0 a 2 años, 12 €/h. Si lo dejas vacío, saldrá "precio a consultar".</p>
       <div id="listaTarifas" class="lista-tarifas">
         ${tarifas.map(crearHtmlFilaTarifa).join('')}
       </div>
@@ -78,7 +129,7 @@ function crearHtmlCamposCanguro(usuario) {
 
     <fieldset class="formulario__grupo">
       <legend>¿Dónde haces de canguro?</legend>
-      <p class="campo__ayuda">Solo te recomendaremos a familias de estos pueblos.</p>
+      <p class="campo__ayuda">Te recomendaremos sobre todo a familias de estos pueblos.</p>
       ${crearHtmlGrupoChips({ nombre: 'zonas', lista: PUEBLOS_MENORCA, seleccion: usuario.zonas ?? [], idContenedor: 'campoZonas' })}
     </fieldset>
 
@@ -98,7 +149,7 @@ function crearHtmlCamposCanguro(usuario) {
     </fieldset>`;
 }
 
-function crearHtmlCamposCliente(usuario) {
+function crearHtmlSeccionExtraCliente(usuario) {
   return `
     <fieldset class="formulario__grupo">
       <legend>Tu familia</legend>
@@ -111,69 +162,30 @@ function crearHtmlCamposCliente(usuario) {
 }
 
 /**
- * @param {object} opciones
- * @param {object} opciones.usuario    datos actuales (vacío al registrarse)
- * @param {string} opciones.rol        ROLES.CANGURO o ROLES.CLIENTE
- * @param {boolean} opciones.esRegistro  si true, pide email y contraseña
+ * @param {object}   opciones
+ * @param {object}   opciones.usuario    datos actuales
+ * @param {string}   opciones.rol        ROLES.CANGURO o ROLES.CLIENTE
+ * @param {string[]} opciones.secciones  qué bloques mostrar (por defecto, los dos)
+ * @param {string}   opciones.textoBoton texto del botón de guardar
  */
-export function crearHtmlFormularioPerfil({ usuario = {}, rol, esRegistro = false }) {
+export function crearHtmlFormularioPerfil({
+  usuario = {},
+  rol,
+  secciones = [SECCIONES_PERFIL.INFORMACION, SECCIONES_PERFIL.EXTRA],
+  textoBoton = 'Guardar cambios',
+}) {
   const esCanguro = rol === ROLES.CANGURO;
+  const mostrarInformacion = secciones.includes(SECCIONES_PERFIL.INFORMACION);
+  const mostrarExtra = secciones.includes(SECCIONES_PERFIL.EXTRA);
+
   return `
     <form id="formularioPerfil" class="formulario" novalidate>
-      <div class="campo-foto">
-        <div id="vistaPreviaFoto">${crearHtmlAvatar(usuario, 'grande')}</div>
-        <label class="boton boton--secundario boton--pequeno">
-          📷 ${usuario.foto ? 'Cambiar foto' : 'Subir foto'}
-          <input type="file" id="campoFoto" accept="image/*" hidden>
-        </label>
-        <input type="hidden" name="foto" id="campoFotoDatos" value="${escaparHtml(usuario.foto ?? '')}">
-      </div>
-
-      ${esRegistro ? crearHtmlCamposCuenta() : ''}
-
-      <fieldset class="formulario__grupo">
-        <legend>Sobre ti</legend>
-        <label class="campo">
-          <span class="campo__etiqueta">Nombre</span>
-          <input class="campo__entrada" type="text" name="nombre" id="campoNombre" autocomplete="given-name"
-                 value="${escaparHtml(usuario.nombre ?? '')}" required>
-        </label>
-        <div class="formulario__fila">
-          <label class="campo">
-            <span class="campo__etiqueta">Edad</span>
-            <input class="campo__entrada" type="number" name="edad" id="campoEdad" min="${esCanguro ? EDAD_MINIMA_CANGURO : 18}" max="99"
-                   value="${escaparHtml(usuario.edad ?? '')}">
-          </label>
-          <label class="campo">
-            <span class="campo__etiqueta">Género</span>
-            <select class="campo__entrada" name="genero" id="campoGenero">
-              ${crearHtmlOpcionesSelect(GENEROS, usuario.genero, 'Elegir…')}
-            </select>
-          </label>
-        </div>
-        <label class="campo">
-          <span class="campo__etiqueta">¿Dónde vives?</span>
-          <select class="campo__entrada" name="pueblo" id="campoPueblo">
-            ${crearHtmlOpcionesSelect(PUEBLOS_MENORCA, usuario.pueblo, 'Elegir pueblo…')}
-          </select>
-        </label>
-        <label class="campo">
-          <span class="campo__etiqueta">${esCanguro ? 'Preséntate' : 'Cuéntanos sobre tu familia'}</span>
-          <textarea class="campo__entrada" name="descripcion" id="campoDescripcion" maxlength="600"
-            placeholder="${esCanguro ? 'Ej: Tengo 30 años, estudio Magisterio, me encantan las manualidades…' : 'Ej: Somos una familia de Maó con dos peques muy movidos…'}">${escaparHtml(usuario.descripcion ?? '')}</textarea>
-        </label>
-        <div class="campo">
-          <span class="campo__etiqueta">Idiomas</span>
-          ${crearHtmlGrupoChips({ nombre: 'idiomas', lista: IDIOMAS, seleccion: usuario.idiomas ?? [], idContenedor: 'campoIdiomas' })}
-        </div>
-      </fieldset>
-
-      ${esCanguro ? crearHtmlCamposCanguro(usuario) : crearHtmlCamposCliente(usuario)}
+      ${mostrarInformacion ? crearHtmlSeccionInformacion(usuario, esCanguro) : ''}
+      ${mostrarExtra && esCanguro ? crearHtmlSeccionExtraCanguro(usuario) : ''}
+      ${mostrarExtra && !esCanguro ? crearHtmlSeccionExtraCliente(usuario) : ''}
 
       <p id="mensajeErrorFormulario" class="formulario__error" hidden></p>
-      <button type="submit" id="botonGuardarPerfil" class="boton boton--principal boton--ancho">
-        ${esRegistro ? 'Crear mi cuenta' : 'Guardar cambios'}
-      </button>
+      <button type="submit" id="botonGuardarPerfil" class="boton boton--principal boton--ancho">${textoBoton}</button>
     </form>`;
 }
 
@@ -182,9 +194,17 @@ export function crearHtmlFormularioPerfil({ usuario = {}, rol, esRegistro = fals
    ========================================================= */
 
 export function activarFormularioPerfil(formulario) {
-  // --- Foto: al elegirla, se reduce y se enseña ---
+  // --- Al corregir un campo en rojo, el rojo desaparece ---
+  formulario.addEventListener('input', (evento) => {
+    if (evento.target.getAttribute('aria-invalid') === 'true') {
+      limpiarErrorCampo(evento.target);
+    }
+    evento.target.closest('.fila-tarifa')?.classList.remove('fila-tarifa--error');
+  });
+
+  // --- Foto: al elegirla, se reduce y se enseña (solo en el bloque "informacion") ---
   const campoFoto = formulario.querySelector('#campoFoto');
-  campoFoto.addEventListener('change', async () => {
+  campoFoto?.addEventListener('change', async () => {
     try {
       const fotoDatos = await redimensionarFoto(campoFoto.files[0]);
       formulario.querySelector('#campoFotoDatos').value = fotoDatos;
@@ -195,7 +215,7 @@ export function activarFormularioPerfil(formulario) {
     }
   });
 
-  // --- Tarifas (solo existe en canguros) ---
+  // --- Tarifas (solo en el bloque "extra" de canguros) ---
   const listaTarifas = formulario.querySelector('#listaTarifas');
   if (!listaTarifas) {
     return;
@@ -211,22 +231,27 @@ export function activarFormularioPerfil(formulario) {
   });
 }
 
-/** Lee todos los campos y devuelve el objeto con los datos del perfil */
+/**
+ * Lee los campos que haya en el formulario y devuelve un objeto
+ * SOLO con esos datos (así, guardar el paso 2 no borra lo del paso 3).
+ */
 export function leerDatosFormularioPerfil(formulario, rol) {
   const datos = new FormData(formulario);
   const numeroONull = (valor) => (valor === '' || valor === null ? null : Number(valor));
+  const tieneCampo = (nombre) => Boolean(formulario.querySelector(`[name="${nombre}"]`));
+  const perfil = {};
 
-  const perfil = {
-    nombre: (datos.get('nombre') ?? '').trim(),
-    edad: numeroONull(datos.get('edad')),
-    genero: datos.get('genero') || null,
-    pueblo: datos.get('pueblo') || null,
-    descripcion: (datos.get('descripcion') ?? '').trim(),
-    idiomas: datos.getAll('idiomas'),
-    foto: datos.get('foto') || null,
-  };
+  if (tieneCampo('nombre')) {
+    perfil.nombre = (datos.get('nombre') ?? '').trim();
+    perfil.edad = numeroONull(datos.get('edad'));
+    perfil.genero = datos.get('genero') || null;
+    perfil.pueblo = datos.get('pueblo') || null;
+    perfil.descripcion = (datos.get('descripcion') ?? '').trim();
+    perfil.idiomas = datos.getAll('idiomas');
+    perfil.foto = datos.get('foto') || null;
+  }
 
-  if (rol === ROLES.CANGURO) {
+  if (rol === ROLES.CANGURO && tieneCampo('zonas')) {
     const edadesMinimas = datos.getAll('tarifaEdadMinima');
     const edadesMaximas = datos.getAll('tarifaEdadMaxima');
     const precios = datos.getAll('tarifaPrecioHora');
@@ -243,48 +268,66 @@ export function leerDatosFormularioPerfil(formulario, rol) {
       }))
       .filter((tarifa) => tarifa.edadMinima !== null || tarifa.edadMaxima !== null || tarifa.precioHora !== null)
       .sort((a, b) => (a.edadMinima ?? 0) - (b.edadMinima ?? 0));
-  } else {
+  }
+
+  if (rol === ROLES.CLIENTE && tieneCampo('edadesNinos')) {
     perfil.edadesNinos = (datos.get('edadesNinos') ?? '').trim();
   }
 
   return perfil;
 }
 
-/** Comprueba email y contraseña del registro. Devuelve el texto del error o null */
-export function validarCuenta(email, contrasena) {
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Escribe un email válido.';
-  if (contrasena.length < LONGITUD_MINIMA_CONTRASENA) {
-    return `La contraseña debe tener al menos ${LONGITUD_MINIMA_CONTRASENA} caracteres.`;
-  }
-  return null;
+function tarifaEstaIncompleta(tarifa) {
+  return tarifa.edadMinima === null || tarifa.edadMaxima === null || tarifa.precioHora === null;
 }
 
-/** Devuelve el texto del primer error, o null si todo está bien */
+/**
+ * Devuelve el primer error o null si todo está bien.
+ * Error: { idCampo, mensaje } (marca ese campo) o { tipo: 'tarifas', mensaje }.
+ */
 export function validarPerfil(perfil, rol) {
-  if (!perfil.nombre) return 'Escribe tu nombre.';
-  if (!perfil.pueblo) return 'Elige el pueblo donde vives.';
-
-  if (rol === ROLES.CANGURO) {
-    if (!perfil.edad || perfil.edad < EDAD_MINIMA_CANGURO) {
-      return `Para ser canguro tienes que tener al menos ${EDAD_MINIMA_CANGURO} años.`;
+  if ('nombre' in perfil && !perfil.nombre) {
+    return { idCampo: 'campoNombre', mensaje: 'Escribe tu nombre: es lo único obligatorio.' };
+  }
+  if (perfil.edad !== null && perfil.edad !== undefined) {
+    const edadMinima = rol === ROLES.CANGURO ? EDAD_MINIMA_CANGURO : EDAD_MINIMA_FAMILIA;
+    if (perfil.edad < edadMinima || perfil.edad > 99) {
+      return { idCampo: 'campoEdad', mensaje: `La edad tiene que ser de ${edadMinima} años o más.` };
     }
-    if (perfil.zonas.length === 0) return 'Elige al menos un pueblo donde hagas de canguro.';
-    if (perfil.disponibilidad.length === 0) return 'Elige cuándo estás disponible.';
-    if (perfil.tarifas.length === 0) return 'Añade al menos un precio.';
-    const tarifaIncompleta = perfil.tarifas.find(
-      (tarifa) => tarifa.edadMinima === null || tarifa.edadMaxima === null || tarifa.precioHora === null,
-    );
-    if (tarifaIncompleta) return 'Completa todas las franjas de precio (edad desde, hasta y €/h).';
-    if (perfil.tarifas.some((tarifa) => tarifa.edadMinima > tarifa.edadMaxima)) {
-      return 'En una franja de precio, la edad "de" es mayor que la edad "a".';
-    }
+  }
+  if (perfil.tarifas?.some(tarifaEstaIncompleta)) {
+    return { tipo: 'tarifas', mensaje: 'Completa la franja de precio marcada (edad desde, hasta y €/h), o quítala con la ✕.' };
+  }
+  if (perfil.tarifas?.some((tarifa) => tarifa.edadMinima > tarifa.edadMaxima)) {
+    return { tipo: 'tarifas', mensaje: 'En la franja marcada, la edad "de" es mayor que la edad "a".' };
   }
   return null;
 }
 
-export function mostrarErrorFormulario(formulario, mensaje) {
-  const mensajeError = formulario.querySelector('#mensajeErrorFormulario');
-  mensajeError.textContent = mensaje;
-  mensajeError.hidden = false;
-  mensajeError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+/** Marca en rojo lo que está mal (un campo o las filas de precio) y lleva la vista ahí */
+export function mostrarErrorFormulario(formulario, error) {
+  limpiarErroresFormulario(formulario);
+
+  if (error.idCampo) {
+    marcarCampoConError(formulario.querySelector(`#${error.idCampo}`), error.mensaje);
+    enfocarPrimerError(formulario);
+    return;
+  }
+
+  if (error.tipo === 'tarifas') {
+    formulario.querySelectorAll('.fila-tarifa').forEach((fila) => {
+      const valores = [...fila.querySelectorAll('input')].map((entrada) => entrada.value);
+      const rellenos = valores.filter((valor) => valor !== '').length;
+      const edadAlReves = rellenos === 3 && Number(valores[0]) > Number(valores[1]);
+      if ((rellenos > 0 && rellenos < 3) || edadAlReves) {
+        fila.classList.add('fila-tarifa--error');
+      }
+    });
+  }
+
+  const mensajeGeneral = formulario.querySelector('#mensajeErrorFormulario');
+  mensajeGeneral.textContent = error.mensaje;
+  mensajeGeneral.hidden = false;
+  (formulario.querySelector('.fila-tarifa--error') ?? mensajeGeneral)
+    .scrollIntoView({ behavior: 'smooth', block: 'center' });
 }

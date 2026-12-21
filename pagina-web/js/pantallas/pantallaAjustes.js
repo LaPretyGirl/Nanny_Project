@@ -10,6 +10,7 @@ import { borrarTodosLosDatos } from '../datos/almacenamiento.js';
 import { recargarDatosEjemplo, quitarDatosEjemplo } from '../datos/datosEjemplo.js';
 import { ROLES, NOMBRE_APP, VERSION_APP } from '../datos/constantes.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
+import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { escaparHtml } from '../utilidades/texto.js';
 import { navegarA } from '../utilidades/navegacion.js';
@@ -50,6 +51,11 @@ export function pintarPantallaAjustes(contenedor) {
       </section>
 
       <section class="seccion">
+        <h2 class="titulo-seccion">Idioma</h2>
+        <div class="tarjeta">${crearHtmlSelectorIdioma()}</div>
+      </section>
+
+      <section class="seccion">
         <h2 class="titulo-seccion">Pruebas (prototipo)</h2>
         <div class="lista-ajustes">
           ${crearHtmlOpcionAjuste({ id: 'botonRecargarDatosEjemplo', icono: '🧸', texto: 'Recargar perfiles de ejemplo', detalle: 'Vuelve a poner las canguros inventadas' })}
@@ -60,6 +66,8 @@ export function pintarPantallaAjustes(contenedor) {
 
       <p class="ajustes__version">${NOMBRE_APP} · versión ${VERSION_APP}<br>Hecho con cariño en Menorca 🌊</p>
     </section>`;
+
+  activarSelectorIdioma(contenedor);
 
   contenedor.querySelector('#botonCerrarSesion').addEventListener('click', () => {
     cerrarSesion();

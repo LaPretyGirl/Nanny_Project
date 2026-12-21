@@ -51,8 +51,8 @@ export const VEHICULOS = [
 ];
 
 export const GENEROS = [
-  { id: 'mujer', texto: 'Chica' },
-  { id: 'hombre', texto: 'Chico' },
+  { id: 'mujer', texto: 'Mujer' },
+  { id: 'hombre', texto: 'Hombre' },
   { id: 'otro', texto: 'Otro / prefiero no decirlo' },
 ];
 

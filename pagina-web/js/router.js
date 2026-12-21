@@ -8,10 +8,12 @@
 import { obtenerUsuarioActual } from './datos/sesion.js';
 import { pintarBarraNavegacion } from './componentes/barraNavegacion.js';
 import { navegarA } from './utilidades/navegacion.js';
+import { EVENTO_CAMBIO_IDIOMA } from './idiomas/idiomas.js';
 
-import { pintarPantallaRegistro } from './pantallas/pantallaRegistro.js';
+import { pintarPantallaRegistro, pintarPantallaRegistroCuenta } from './pantallas/pantallaRegistro.js';
 import { pintarPantallaInicioSesion } from './pantallas/pantallaInicioSesion.js';
 import { pintarPantallaPerfil } from './pantallas/pantallaPerfil.js';
+import { pintarPantallaCompletarPerfil } from './pantallas/pantallaCompletarPerfil.js';
 import { pintarPantallaEditarPerfil } from './pantallas/pantallaEditarPerfil.js';
 import { pintarPantallaChats } from './pantallas/pantallaChats.js';
 import { pintarPantallaConversacion } from './pantallas/pantallaConversacion.js';
@@ -27,9 +29,11 @@ import { pintarPantallaAjustes } from './pantallas/pantallaAjustes.js';
  */
 const RUTAS = [
   { patron: /^registro$/, pintar: pintarPantallaRegistro, seccion: null, publica: true },
+  { patron: /^registro\/(canguro|cliente)$/, pintar: pintarPantallaRegistroCuenta, seccion: null, publica: true },
   { patron: /^iniciar-sesion$/, pintar: pintarPantallaInicioSesion, seccion: null, publica: true },
   { patron: /^perfil$/, pintar: pintarPantallaPerfil, seccion: 'perfil' },
   { patron: /^perfil\/editar$/, pintar: pintarPantallaEditarPerfil, seccion: 'perfil' },
+  { patron: /^completar-perfil\/([23])$/, pintar: pintarPantallaCompletarPerfil, seccion: 'perfil' },
   { patron: /^chats$/, pintar: pintarPantallaChats, seccion: 'chats' },
   { patron: /^chats\/([\w-]+)$/, pintar: pintarPantallaConversacion, seccion: 'chats' },
   { patron: /^busqueda$/, pintar: pintarPantallaBusqueda, seccion: 'busqueda' },
@@ -76,5 +80,7 @@ function gestionarCambioDeRuta() {
 
 export function iniciarRouter() {
   window.addEventListener('hashchange', gestionarCambioDeRuta);
+  // Al cambiar de idioma se vuelve a pintar la pantalla actual con los textos nuevos
+  window.addEventListener(EVENTO_CAMBIO_IDIOMA, gestionarCambioDeRuta);
   gestionarCambioDeRuta();
 }

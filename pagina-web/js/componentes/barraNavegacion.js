@@ -5,12 +5,13 @@
    ========================================================= */
 
 import { ICONOS } from './iconos.js';
+import { t } from '../idiomas/idiomas.js';
 
 const BOTONES_BARRA = [
-  { id: 'botonPerfil', seccion: 'perfil', ruta: 'perfil', texto: 'Perfil', icono: ICONOS.perfil },
-  { id: 'botonChat', seccion: 'chats', ruta: 'chats', texto: 'Chats', icono: ICONOS.chat },
-  { id: 'botonBusqueda', seccion: 'busqueda', ruta: 'busqueda', texto: 'Buscar', icono: ICONOS.busqueda },
-  { id: 'botonAjustes', seccion: 'ajustes', ruta: 'ajustes', texto: 'Ajustes', icono: ICONOS.ajustes },
+  { id: 'botonPerfil', seccion: 'perfil', ruta: 'perfil', claveTexto: 'nav.perfil', icono: ICONOS.perfil },
+  { id: 'botonChat', seccion: 'chats', ruta: 'chats', claveTexto: 'nav.chats', icono: ICONOS.chat },
+  { id: 'botonBusqueda', seccion: 'busqueda', ruta: 'busqueda', claveTexto: 'nav.buscar', icono: ICONOS.busqueda },
+  { id: 'botonAjustes', seccion: 'ajustes', ruta: 'ajustes', claveTexto: 'nav.ajustes', icono: ICONOS.ajustes },
 ];
 
 /**
@@ -35,7 +36,7 @@ export function pintarBarraNavegacion(seccionActiva) {
          class="barra-navegacion__boton ${estaActivo ? 'barra-navegacion__boton--activo' : ''}"
          ${estaActivo ? 'aria-current="page"' : ''}>
         ${boton.icono}
-        <span>${boton.texto}</span>
+        <span>${t(boton.claveTexto)}</span>
       </a>`;
   }).join('');
 }

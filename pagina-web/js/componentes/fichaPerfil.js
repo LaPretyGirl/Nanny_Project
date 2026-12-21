@@ -46,7 +46,7 @@ export function crearHtmlCabeceraPerfil(usuario) {
   return `
     <header class="cabecera-perfil">
       ${crearHtmlAvatar(usuario, 'grande')}
-      <h1 class="cabecera-perfil__nombre">${escaparHtml(usuario.nombre)}</h1>
+      <h1 class="cabecera-perfil__nombre">${escaparHtml(usuario.nombre || 'Sin nombre')}</h1>
       ${datosBasicos ? `<p class="cabecera-perfil__datos">${escaparHtml(datosBasicos)}</p>` : ''}
       <div class="cabecera-perfil__etiquetas">
         ${crearHtmlEtiquetas([esCanguro ? '🧸 Canguro' : '👨‍👩‍👧 Familia'], esCanguro ? 'melocoton' : 'lila')}
@@ -71,7 +71,7 @@ export function crearHtmlFichaCanguro(canguro) {
   return `
     <section class="tarjeta seccion">
       ${canguro.descripcion ? crearHtmlDato('Sobre mí', `<p class="ficha-descripcion">${escaparHtml(canguro.descripcion)}</p>`) : ''}
-      ${crearHtmlDato('Precios', `<div class="tabla-precios">${filasPrecios || '<span class="texto-suave">Sin precios todavía</span>'}</div>`)}
+      ${crearHtmlDato('Precios', `<div class="tabla-precios">${filasPrecios || '<span class="texto-suave">Precio a consultar</span>'}</div>`)}
       ${crearHtmlDato('Zonas donde trabaja', crearHtmlEtiquetasOSinIndicar(traducirLista(canguro.zonas, PUEBLOS_MENORCA)))}
       ${crearHtmlDato('Disponibilidad', crearHtmlEtiquetasOSinIndicar(traducirLista(canguro.disponibilidad, OPCIONES_DISPONIBILIDAD), 'lila'))}
       ${crearHtmlDato('Idiomas', crearHtmlEtiquetasOSinIndicar(traducirLista(canguro.idiomas, IDIOMAS), 'cielo'))}

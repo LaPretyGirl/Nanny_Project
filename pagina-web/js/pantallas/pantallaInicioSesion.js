@@ -4,7 +4,14 @@
 
 import { iniciarSesion } from '../datos/sesion.js';
 import { mostrarAviso } from '../componentes/aviso.js';
+import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
+import { crearHtmlCampoContrasena, activarCamposContrasena } from '../componentes/campoContrasena.js';
+import {
+  marcarCampoConError, limpiarErroresFormulario, enfocarPrimerError, validarCampoEnVivo,
+} from '../componentes/validacionCampos.js';
+import { validarEmail } from '../logica/validacionCuenta.js';
 import { NOMBRE_APP } from '../datos/constantes.js';
+import { t } from '../idiomas/idiomas.js';
 import { navegarA } from '../utilidades/navegacion.js';
 
 export function pintarPantallaInicioSesion(contenedor) {
@@ -13,43 +20,58 @@ export function pintarPantallaInicioSesion(contenedor) {
       <header class="registro__cabecera">
         <div class="registro__logo" aria-hidden="true">🧸</div>
         <h1 class="registro__titulo">${NOMBRE_APP}</h1>
-        <p class="registro__lema">¡Qué bien verte otra vez!</p>
+        <p class="registro__lema">${t('inicioSesion.saludo')}</p>
       </header>
 
       <form id="formularioInicioSesion" class="formulario" novalidate>
         <fieldset class="formulario__grupo">
-          <legend>Inicia sesión</legend>
+          <legend>${t('inicioSesion.titulo')}</legend>
           <label class="campo">
-            <span class="campo__etiqueta">Email</span>
-            <input class="campo__entrada" type="email" name="email" id="campoEmailInicioSesion" autocomplete="email" required>
+            <span class="campo__etiqueta">${t('campo.email')}</span>
+            <input class="campo__entrada" type="email" name="email" id="campoEmailInicioSesion"
+                   autocomplete="email" inputmode="email" placeholder="${t('campo.emailEjemplo')}">
           </label>
-          <label class="campo">
-            <span class="campo__etiqueta">Contraseña</span>
-            <input class="campo__entrada" type="password" name="contrasena" id="campoContrasenaInicioSesion"
-                   autocomplete="current-password" required>
-          </label>
+          ${crearHtmlCampoContrasena({ id: 'campoContrasenaInicioSesion', etiqueta: t('campo.contrasena') })}
         </fieldset>
-        <p id="mensajeErrorFormulario" class="formulario__error" hidden></p>
-        <button type="submit" id="botonIniciarSesion" class="boton boton--principal boton--ancho">Entrar</button>
+        <button type="submit" id="botonIniciarSesion" class="boton boton--principal boton--ancho">${t('inicioSesion.boton')}</button>
       </form>
 
-      <p class="registro__pie">¿No tienes cuenta? <a href="#/registro" id="enlaceRegistro">Regístrate</a></p>
+      <p class="registro__pie">
+        ${t('inicioSesion.noTienesCuenta')} <a href="#/registro" id="enlaceRegistro">${t('inicioSesion.enlaceRegistro')}</a>
+      </p>
+
+      <footer class="registro__idiomas">${crearHtmlSelectorIdioma()}</footer>
     </section>`;
 
   const formulario = contenedor.querySelector('#formularioInicioSesion');
+  const campoEmail = formulario.querySelector('#campoEmailInicioSesion');
+  const campoContrasena = formulario.querySelector('#campoContrasenaInicioSesion');
+
+  activarSelectorIdioma(contenedor);
+  activarCamposContrasena(formulario);
+  validarCampoEnVivo(campoEmail, validarEmail);
+
   formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
-    const email = formulario.querySelector('#campoEmailInicioSesion').value;
-    const contrasena = formulario.querySelector('#campoContrasenaInicioSesion').value;
-    const mensajeError = formulario.querySelector('#mensajeErrorFormulario');
+    limpiarErroresFormulario(formulario);
+
+    const errorEmail = validarEmail(campoEmail.value);
+    const errorContrasena = campoContrasena.value ? null : t('error.contrasenaVacia');
+    if (errorEmail) marcarCampoConError(campoEmail, errorEmail);
+    if (errorContrasena) marcarCampoConError(campoContrasena, errorContrasena);
+    if (errorEmail || errorContrasena) {
+      enfocarPrimerError(formulario);
+      return;
+    }
 
     try {
-      const usuario = await iniciarSesion(email, contrasena);
-      mostrarAviso(`¡Hola de nuevo, ${usuario.nombre}!`, 'exito');
+      const usuario = await iniciarSesion(campoEmail.value, campoContrasena.value);
+      mostrarAviso(t('inicioSesion.bienvenida', { nombre: usuario.nombre }), 'exito');
       navegarA('perfil');
     } catch (error) {
-      mensajeError.textContent = error.message;
-      mensajeError.hidden = false;
+      const campoConError = error.campo === 'contrasena' ? campoContrasena : campoEmail;
+      marcarCampoConError(campoConError, t(error.claveTraduccion));
+      enfocarPrimerError(formulario);
     }
   });
 }

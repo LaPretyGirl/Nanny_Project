@@ -55,3 +55,18 @@ export function formatearHoraMensaje(fechaIso) {
 export function pluralizar(cantidad, singular, plural) {
   return `${cantidad} ${cantidad === 1 ? singular : plural}`;
 }
+
+/**
+ * Saca un nombre provisional del email, para no empezar con el perfil vacío.
+ * "marta.pons92@gmail.com" → "Marta Pons". Se puede cambiar en el paso 2.
+ */
+export function crearNombreDesdeEmail(email = '') {
+  return email
+    .split('@')[0]
+    .replace(/[0-9]+/g, ' ')
+    .split(/[\s._+-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((palabra) => palabra[0].toUpperCase() + palabra.slice(1).toLowerCase())
+    .join(' ');
+}

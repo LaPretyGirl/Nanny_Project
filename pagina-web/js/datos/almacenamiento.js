@@ -13,6 +13,7 @@ export const CLAVES = {
   RESENAS: 'resenas',
   CHATS: 'chats',
   DATOS_EJEMPLO_CARGADOS: 'datosEjemploCargados',
+  IDIOMA: 'idioma',
 };
 
 export function leerDato(clave, valorPorDefecto) {

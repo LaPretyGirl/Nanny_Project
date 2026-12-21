@@ -25,11 +25,13 @@ export function crearHtmlTarjetaCanguro({ canguro, media, total, precio }) {
       ${crearHtmlAvatar(canguro, 'mediano')}
       <div class="tarjeta-canguro__info">
         <div class="tarjeta-canguro__cabecera">
-          <span class="tarjeta-canguro__nombre">${escaparHtml(canguro.nombre)}, ${escaparHtml(canguro.edad)}</span>
-          ${precio !== null ? `<span class="tarjeta-canguro__precio"><small>desde</small> ${formatearPrecio(precio)}/h</span>` : ''}
+          <span class="tarjeta-canguro__nombre">${escaparHtml(canguro.nombre)}${canguro.edad ? `, ${escaparHtml(canguro.edad)}` : ''}</span>
+          ${precio !== null
+            ? `<span class="tarjeta-canguro__precio"><small>desde</small> ${formatearPrecio(precio)}/h</span>`
+            : '<span class="tarjeta-canguro__precio"><small>precio a consultar</small></span>'}
         </div>
         ${crearHtmlEstrellas(media, total)}
-        <span class="tarjeta-canguro__datos">📍 ${escaparHtml(zonas)}</span>
+        <span class="tarjeta-canguro__datos">📍 ${escaparHtml(zonas || 'Zonas sin indicar')}</span>
         <div class="tarjeta-canguro__etiquetas">
           ${crearHtmlEtiquetas(disponibilidad)}
           ${crearHtmlEtiquetas(vehiculos, 'melocoton')}

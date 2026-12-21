@@ -1,0 +1,96 @@
+/* =========================================================
+   TARJETA "COMPLETA TU PERFIL" (pantalla de perfil)
+   ========================================================= */
+
+.tarjeta-completar-perfil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border-radius: var(--radio-grande);
+  border: 2px dashed var(--color-aguamarina);
+  background:
+    radial-gradient(circle at 95% 0%, var(--color-mantequilla) 0, transparent 40%),
+    var(--color-crema);
+  box-shadow: var(--sombra-suave);
+}
+
+.tarjeta-completar-perfil__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tarjeta-completar-perfil__contador {
+  font-weight: 800;
+  color: var(--color-aguamarina-oscuro);
+}
+
+/* --- Barra de progreso --- */
+
+.barra-progreso {
+  height: 10px;
+  border-radius: var(--radio-redondo);
+  background: var(--color-arena);
+  overflow: hidden;
+}
+
+.barra-progreso__relleno {
+  height: 100%;
+  border-radius: var(--radio-redondo);
+  background: var(--color-aguamarina);
+  transition: width 0.3s ease;
+}
+
+/* --- Lista de pasos --- */
+
+.lista-pasos {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.lista-pasos__paso {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-mediano);
+}
+
+.lista-pasos__paso--siguiente {
+  background: var(--color-aguamarina-claro);
+}
+
+.lista-pasos__numero {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radio-redondo);
+  background: var(--color-arena);
+  font-weight: 800;
+  color: var(--color-marron-oscuro);
+}
+
+.lista-pasos__paso--hecho .lista-pasos__numero {
+  background: var(--color-aguamarina);
+}
+
+.lista-pasos__paso--hecho strong {
+  text-decoration: line-through;
+  color: var(--color-texto-suave);
+}
+
+.lista-pasos__texto {
+  display: flex;
+  flex-direction: column;
+}
+
+.lista-pasos__texto small {
+  color: var(--color-texto-suave);
+  font-size: 0.82rem;
+}

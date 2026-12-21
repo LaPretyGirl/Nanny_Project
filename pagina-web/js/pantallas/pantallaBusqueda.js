@@ -86,7 +86,7 @@ function crearHtmlFormularioFiltraje(filtros) {
         </div>
 
         <div class="campo">
-          <span class="campo__etiqueta">Chico o chica</span>
+          <span class="campo__etiqueta">Género</span>
           ${crearHtmlGrupoChips({ nombre: 'genero', lista: GENEROS_FILTRO, seleccion: filtros.genero, tipo: 'radio', idContenedor: 'filtrajeGenero' })}
         </div>
 

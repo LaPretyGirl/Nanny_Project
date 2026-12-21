@@ -1,0 +1,38 @@
+/* =========================================================
+   PANTALLA: COMPLETAR PERFIL (pasos 2 y 3)
+   ========================================================= */
+
+/* Puntos 1 — 2 — 3 arriba de la pantalla */
+.indicador-pasos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.indicador-pasos__punto {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radio-redondo);
+  font-weight: 800;
+  background: var(--color-arena);
+  color: var(--color-marron);
+}
+
+.indicador-pasos__punto--hecho {
+  background: var(--color-aguamarina);
+  color: var(--color-marron-oscuro);
+}
+
+.indicador-pasos__punto--actual {
+  background: var(--color-melocoton);
+  color: var(--color-marron-oscuro);
+  box-shadow: 0 0 0 4px var(--color-crema), 0 0 0 6px var(--color-melocoton);
+}
+
+.indicador-pasos__linea {
+  width: 48px;
+  height: 4px;
+  background: var(--color-arena);
+}

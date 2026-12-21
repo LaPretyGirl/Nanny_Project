@@ -2,6 +2,16 @@
    PANTALLA: REGISTRO E INICIO DE SESIÓN
    ========================================================= */
 
+/* Ocupa toda la altura para que las banderas queden abajo del todo */
+.pantalla-registro {
+  min-height: 100dvh;
+}
+
+.registro__idiomas {
+  margin-top: auto;
+  padding-top: var(--espacio-4);
+}
+
 .registro__cabecera {
   text-align: center;
   padding: var(--espacio-5) 0 var(--espacio-2);
@@ -46,6 +56,9 @@
 
 .tarjeta-rol {
   display: flex;
+  text-decoration: none;
+  color: inherit;
+  font-weight: inherit;
   align-items: center;
   gap: var(--espacio-4);
   padding: var(--espacio-4) var(--espacio-5);

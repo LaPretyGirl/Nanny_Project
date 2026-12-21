@@ -16,10 +16,13 @@
 @import url('componentes/estrellas.css');
 @import url('componentes/barraNavegacion.css');
 @import url('componentes/avisos.css');
+@import url('componentes/selectorIdioma.css');
+@import url('componentes/tarjetaCompletarPerfil.css');
 
 /* Pantallas */
 @import url('pantallas/registro.css');
 @import url('pantallas/perfil.css');
+@import url('pantallas/completarPerfil.css');
 @import url('pantallas/chats.css');
 @import url('pantallas/busqueda.css');
 @import url('pantallas/ajustes.css');

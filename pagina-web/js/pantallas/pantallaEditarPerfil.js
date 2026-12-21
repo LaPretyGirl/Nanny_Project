@@ -33,7 +33,8 @@ export function pintarPantallaEditarPerfil(contenedor) {
       mostrarErrorFormulario(formulario, error);
       return;
     }
-    actualizarUsuario(usuario.id, perfil);
+    // Guardar el formulario completo cuenta como pasos 2 y 3 hechos
+    actualizarUsuario(usuario.id, { ...perfil, pasosPerfil: { informacion: true, extra: true } });
     mostrarAviso('Perfil guardado', 'exito');
     navegarA('perfil');
   });

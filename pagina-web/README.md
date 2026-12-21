@@ -39,8 +39,12 @@ pagina-web/
 │   │   ├── constantes.js      Pueblos, idiomas, disponibilidad… → añade opciones aquí
 │   │   ├── almacenamiento.js  Única capa que toca localStorage (se cambiará por el servidor)
 │   │   └── datosEjemplo.js    Canguros inventados para probar
+│   ├── idiomas/
+│   │   ├── idiomas.js         t('clave') → texto en el idioma elegido; lista de idiomas
+│   │   └── traducciones/      Un archivo por idioma: es, ca, en, fr, it, de
 │   ├── logica/
-│   │   └── busquedaCanguros.js  Filtros y orden de la búsqueda (recomendados, puntuación…)
+│   │   ├── busquedaCanguros.js  Filtros y orden de la búsqueda (recomendados, puntuación…)
+│   │   └── validacionCuenta.js  Comprobar email y contraseña
 │   ├── componentes/           Piezas de HTML reutilizables (barra, avatar, estrellas, formulario…)
 │   ├── pantallas/             Una pantalla por archivo: pintarPantallaX(contenedor)
 │   └── utilidades/            Funciones pequeñas (texto, imágenes, contraseñas, navegación)
@@ -51,15 +55,41 @@ pagina-web/
 
 | Ruta                 | Archivo                                | Qué es                                  |
 |----------------------|----------------------------------------|-----------------------------------------|
-| `#/registro`         | `pantallas/pantallaRegistro.js`        | Elegir rol (canguro / familia) y registro |
+| `#/registro`         | `pantallas/pantallaRegistro.js`        | Elegir rol (canguro / familia)          |
+| `#/registro/canguro` | `pantallas/pantallaRegistro.js`        | Crear cuenta: solo email y contraseña   |
+| `#/registro/cliente` | `pantallas/pantallaRegistro.js`        | Crear cuenta: solo email y contraseña   |
 | `#/iniciar-sesion`   | `pantallas/pantallaInicioSesion.js`    | Entrar con email y contraseña           |
 | `#/perfil`           | `pantallas/pantallaPerfil.js`          | 1ª pestaña: tu perfil                   |
-| `#/perfil/editar`    | `pantallas/pantallaEditarPerfil.js`    | Editar tu perfil                        |
+| `#/perfil/editar`    | `pantallas/pantallaEditarPerfil.js`    | Editar tu perfil (todo junto)           |
+| `#/completar-perfil/2` | `pantallas/pantallaCompletarPerfil.js` | Paso 2: tu información (solo el nombre es obligatorio) |
+| `#/completar-perfil/3` | `pantallas/pantallaCompletarPerfil.js` | Paso 3: más información (todo opcional) |
 | `#/chats`            | `pantallas/pantallaChats.js`           | 2ª pestaña: lista de chats              |
 | `#/chats/ID`         | `pantallas/pantallaConversacion.js`    | Un chat abierto                         |
 | `#/busqueda`         | `pantallas/pantallaBusqueda.js`        | 3ª pestaña: buscar y filtrar canguros   |
 | `#/canguro/ID`       | `pantallas/pantallaDetalleCanguro.js`  | Perfil de una canguro + reseñas         |
 | `#/ajustes`          | `pantallas/pantallaAjustes.js`         | 4ª pestaña: ajustes                     |
+
+## Registro por pasos
+
+1. **Crear cuenta**: solo email y contraseña (con botón de ojo para verla).
+2. **Tu información**: foto, nombre, edad, género, pueblo, presentación e idiomas.
+3. **Más información** (opcional): canguro → precios, zonas, disponibilidad, transporte, experiencia;
+   familia → edades de los niños.
+
+Mientras falten pasos, el perfil muestra la tarjeta *Completa tu perfil*
+(`componentes/tarjetaCompletarPerfil.js`). Cada usuario guarda `pasosPerfil: { informacion, extra }`.
+
+Los campos que están mal se marcan **en rojo** con el motivo debajo (`componentes/validacionCampos.js`).
+
+## Idiomas
+
+Banderitas abajo en las pantallas de entrada y en Ajustes (`componentes/selectorIdioma.js`).
+La primera vez se usa el idioma del navegador.
+
+- Textos traducidos: en `js/idiomas/traducciones/<idioma>.js`. Se usan con `t('clave')`.
+- Si una clave no existe en un idioma, sale en castellano (`es.js` es la referencia).
+- **Ya traducido**: entrada (elegir rol, crear cuenta, iniciar sesión), errores de cuenta y barra de navegación.
+- **Pendiente**: el resto de pantallas siguen con el texto en castellano escrito en el código.
 
 ## Convenciones de nombres
 
@@ -69,6 +99,7 @@ pagina-web/
 - **Campos de formulario** → `campo` + qué es: `campoNombre`, `campoPueblo`, `campoZonas`.
 - **Funciones que devuelven HTML** → `crearHtml…`: `crearHtmlTarjetaCanguro`.
 - **Funciones que pintan una pantalla** → `pintarPantalla…`: `pintarPantallaBusqueda`.
+- **Textos traducibles** → claves con puntos por pantalla: `registro.cuenta.boton`, `error.emailInvalido`.
 - **Clases CSS** → en minúsculas con guiones (BEM): `tarjeta-canguro__nombre`, `boton--principal`.
 
 ## Colores

@@ -1,7 +1,8 @@
 /* =========================================================
    PANTALLA: MI PERFIL
    Primera pestaña de la barra. Muestra tu propio perfil
-   tal y como lo verán los demás.
+   tal y como lo verán los demás. Si faltan pasos por completar,
+   sale la tarjeta "Completa tu perfil" justo debajo de la cabecera.
    ========================================================= */
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
@@ -10,6 +11,7 @@ import {
   crearHtmlCabeceraPerfil, crearHtmlFichaCanguro, crearHtmlFichaCliente,
 } from '../componentes/fichaPerfil.js';
 import { crearHtmlSeccionResenas } from '../componentes/listaResenas.js';
+import { crearHtmlTarjetaCompletarPerfil } from '../componentes/tarjetaCompletarPerfil.js';
 
 export function pintarPantallaPerfil(contenedor) {
   const usuario = obtenerUsuarioActual();
@@ -18,6 +20,7 @@ export function pintarPantallaPerfil(contenedor) {
   contenedor.innerHTML = `
     <section class="pantalla pantalla-perfil">
       ${crearHtmlCabeceraPerfil(usuario)}
+      ${crearHtmlTarjetaCompletarPerfil(usuario)}
 
       <div class="acciones-perfil">
         <a href="#/perfil/editar" id="botonEditarPerfil" class="boton boton--secundario">✏️ Editar mi perfil</a>
