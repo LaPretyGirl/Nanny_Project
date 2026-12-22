@@ -1,28 +1,58 @@
 /* =========================================================
-   SESIÓN
-   Quién ha iniciado sesión en este navegador.
+   SESIÓN Y CUENTAS (Supabase Auth)
+   Crear cuenta, iniciar y cerrar sesión, eliminar la cuenta.
+   Supabase recuerda la sesión en el navegador.
+
+   "Cuenta" = email y contraseña (en Supabase Auth).
+   "Perfil" = nombre, foto, precios... (tabla perfiles, ver usuarios.js).
    ========================================================= */
 
-import { leerDato, guardarDato, borrarDato, CLAVES } from './almacenamiento.js';
-import { obtenerUsuarioPorId, buscarUsuarioPorEmail } from './usuarios.js';
-import { calcularHashContrasena } from '../utilidades/seguridad.js';
+import { supabase, comprobarRespuesta } from './conexionSupabase.js';
+import { obtenerUsuarioPorId, cargarPerfiles, crearPerfilSiFalta, vaciarPerfilesCargados } from './usuarios.js';
 
+/** La cuenta con sesión iniciada: { id, email, datosRegistro: { rol, nombre } } o null */
+let cuentaConectada = null;
+
+function recordarCuenta(sesion) {
+  const cuenta = sesion?.user;
+  cuentaConectada = cuenta
+    ? { id: cuenta.id, email: cuenta.email ?? '', datosRegistro: cuenta.user_metadata ?? {} }
+    : null;
+}
+
+/** Se llama una vez al arrancar la web: recupera la sesión guardada */
+export async function prepararSesion() {
+  const { data } = await supabase.auth.getSession();
+  recordarCuenta(data.session);
+  // Se entera de los cambios (otra pestaña cierra sesión, se renueva la sesión...)
+  supabase.auth.onAuthStateChange((_evento, sesion) => recordarCuenta(sesion));
+}
+
+export function hayCuentaConectada() {
+  return Boolean(cuentaConectada);
+}
+
+/** El perfil de quien ha iniciado sesión, con su email. null si no hay sesión */
 export function obtenerUsuarioActual() {
-  const usuarioId = leerDato(CLAVES.SESION, null);
-  return usuarioId ? obtenerUsuarioPorId(usuarioId) : null;
+  if (!cuentaConectada) {
+    return null;
+  }
+  const perfil = obtenerUsuarioPorId(cuentaConectada.id);
+  return perfil ? { ...perfil, email: cuentaConectada.email } : null;
 }
 
-export function guardarSesion(usuarioId) {
-  guardarDato(CLAVES.SESION, usuarioId);
+/** Por si el perfil no se creó solo al registrarse (no debería pasar) */
+export async function asegurarPerfilDeLaCuenta() {
+  if (cuentaConectada) {
+    await crearPerfilSiFalta(cuentaConectada.id, cuentaConectada.datosRegistro);
+  }
 }
 
-export function cerrarSesion() {
-  borrarDato(CLAVES.SESION);
-}
+/* ---------- Errores ---------- */
 
 /**
- * Error de inicio de sesión que dice QUÉ campo está mal ('email' o 'contrasena'),
- * para poder marcarlo en rojo. claveTraduccion es el texto a mostrar (ver /idiomas).
+ * Error que dice QUÉ campo está mal ('email', 'contrasena' o null si no es de
+ * ningún campo), para poder marcarlo en rojo. claveTraduccion es el texto a mostrar.
  */
 function crearErrorDeCampo(campo, claveTraduccion) {
   const error = new Error(claveTraduccion);
@@ -31,19 +61,82 @@ function crearErrorDeCampo(campo, claveTraduccion) {
   return error;
 }
 
+/** Código de error de Supabase → [campo, texto] */
+const ERRORES_DE_CUENTA = {
+  user_already_exists: ['email', 'error.emailRepetido'],
+  email_exists: ['email', 'error.emailRepetido'],
+  email_address_invalid: ['email', 'error.emailInvalido'],
+  email_not_confirmed: ['email', 'error.emailSinConfirmar'],
+  invalid_credentials: ['contrasena', 'error.credencialesIncorrectas'],
+  weak_password: ['contrasena', 'error.contrasenaDebil'],
+  over_email_send_rate_limit: [null, 'error.demasiadosIntentos'],
+  over_request_rate_limit: [null, 'error.demasiadosIntentos'],
+};
+
+function traducirErrorDeCuenta(error) {
+  const [campo, claveTraduccion] = ERRORES_DE_CUENTA[error?.code] ?? [null, 'error.conexion'];
+  return crearErrorDeCampo(campo, claveTraduccion);
+}
+
+/** Adónde vuelve la persona al pulsar el enlace de "confirma tu email" */
+function obtenerDireccionDeLaWeb() {
+  return window.location.origin + window.location.pathname;
+}
+
+/* ---------- Acciones ---------- */
+
 /**
- * Comprueba email y contraseña. Si son correctos guarda la sesión
- * y devuelve el usuario; si no, lanza un error de campo.
+ * Crea la cuenta. Supabase crea el perfil solo, con este rol y nombre.
+ * Devuelve { necesitaConfirmarEmail } (true si Supabase pide confirmar el email antes de entrar).
  */
+export async function registrarCuenta({ email, contrasena, rol, nombre }) {
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim().toLowerCase(),
+    password: contrasena,
+    options: { data: { rol, nombre }, emailRedirectTo: obtenerDireccionDeLaWeb() },
+  });
+  if (error) {
+    throw traducirErrorDeCuenta(error);
+  }
+  // Si hay que confirmar el email y ese email ya existía, Supabase no da error
+  // pero devuelve una cuenta "vacía" (sin identidades): es un email repetido.
+  if (data.user && !data.session && data.user.identities?.length === 0) {
+    throw crearErrorDeCampo('email', 'error.emailRepetido');
+  }
+  recordarCuenta(data.session);
+  return { necesitaConfirmarEmail: !data.session };
+}
+
+/** Comprueba email y contraseña. Si son correctos devuelve el usuario; si no, lanza un error de campo */
 export async function iniciarSesion(email, contrasena) {
-  const usuario = buscarUsuarioPorEmail(email);
-  if (!usuario || !usuario.contrasenaHash) {
-    throw crearErrorDeCampo('email', 'error.cuentaNoExiste');
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email.trim().toLowerCase(),
+    password: contrasena,
+  });
+  if (error) {
+    throw traducirErrorDeCuenta(error);
   }
-  const hash = await calcularHashContrasena(contrasena);
-  if (hash !== usuario.contrasenaHash) {
-    throw crearErrorDeCampo('contrasena', 'error.contrasenaIncorrecta');
+  recordarCuenta(data.session);
+  await cargarPerfiles();
+  await asegurarPerfilDeLaCuenta();
+  return obtenerUsuarioActual();
+}
+
+export async function cerrarSesion() {
+  await supabase.auth.signOut();
+  recordarCuenta(null);
+  vaciarPerfilesCargados();
+}
+
+/** Borra la cuenta, el perfil, la foto, las reseñas y los chats */
+export async function eliminarCuenta() {
+  if (cuentaConectada) {
+    // La foto no se borra sola con la cuenta (y que falle no impide seguir)
+    await supabase.storage.from('fotos').remove([`${cuentaConectada.id}/perfil.jpg`]);
   }
-  guardarSesion(usuario.id);
-  return usuario;
+  comprobarRespuesta(await supabase.rpc('eliminar_mi_cuenta'));
+  // La cuenta ya no existe en el servidor: solo hay que olvidar la sesión aquí
+  await supabase.auth.signOut({ scope: 'local' });
+  recordarCuenta(null);
+  vaciarPerfilesCargados();
 }

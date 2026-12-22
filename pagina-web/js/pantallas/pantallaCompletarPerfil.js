@@ -15,6 +15,7 @@ import {
 } from '../componentes/formularioPerfil.js';
 import { obtenerPasosPerfil } from '../componentes/tarjetaCompletarPerfil.js';
 import { mostrarAviso } from '../componentes/aviso.js';
+import { ponerBotonCargando } from '../componentes/botonCargando.js';
 import { navegarA } from '../utilidades/navegacion.js';
 import { t } from '../idiomas/idiomas.js';
 
@@ -78,7 +79,7 @@ export function pintarPantallaCompletarPerfil(contenedor, textoPaso) {
 
   const formulario = contenedor.querySelector('#formularioPerfil');
   activarFormularioPerfil(formulario);
-  formulario.addEventListener('submit', (evento) => {
+  formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const perfil = leerDatosFormularioPerfil(formulario, usuario.rol);
     const error = validarPerfil(perfil, usuario.rol);
@@ -88,7 +89,15 @@ export function pintarPantallaCompletarPerfil(contenedor, textoPaso) {
     }
 
     const pasosPerfil = { ...obtenerPasosPerfil(usuario), [configuracion.seccion]: true };
-    actualizarUsuario(usuario.id, { ...perfil, pasosPerfil });
+    const botonGuardar = formulario.querySelector('#botonGuardarPerfil');
+    ponerBotonCargando(botonGuardar, true);
+    try {
+      await actualizarUsuario(usuario.id, { ...perfil, pasosPerfil });
+    } catch {
+      ponerBotonCargando(botonGuardar, false);
+      mostrarAviso(t('error.conexion'), 'error');
+      return;
+    }
 
     if (numeroPaso === TOTAL_PASOS) {
       mostrarAviso(t('pasos.completado'), 'exito');

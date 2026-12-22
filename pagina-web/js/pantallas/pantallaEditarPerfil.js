@@ -9,6 +9,7 @@ import {
   validarPerfil, mostrarErrorFormulario,
 } from '../componentes/formularioPerfil.js';
 import { mostrarAviso } from '../componentes/aviso.js';
+import { ponerBotonCargando } from '../componentes/botonCargando.js';
 import { navegarA } from '../utilidades/navegacion.js';
 import { t } from '../idiomas/idiomas.js';
 
@@ -26,7 +27,7 @@ export function pintarPantallaEditarPerfil(contenedor) {
 
   const formulario = contenedor.querySelector('#formularioPerfil');
   activarFormularioPerfil(formulario);
-  formulario.addEventListener('submit', (evento) => {
+  formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const perfil = leerDatosFormularioPerfil(formulario, usuario.rol);
     const error = validarPerfil(perfil, usuario.rol);
@@ -35,7 +36,15 @@ export function pintarPantallaEditarPerfil(contenedor) {
       return;
     }
     // Guardar el formulario completo cuenta como pasos 2 y 3 hechos
-    actualizarUsuario(usuario.id, { ...perfil, pasosPerfil: { informacion: true, extra: true } });
+    const botonGuardar = formulario.querySelector('#botonGuardarPerfil');
+    ponerBotonCargando(botonGuardar, true);
+    try {
+      await actualizarUsuario(usuario.id, { ...perfil, pasosPerfil: { informacion: true, extra: true } });
+    } catch {
+      ponerBotonCargando(botonGuardar, false);
+      mostrarAviso(t('error.conexion'), 'error');
+      return;
+    }
     mostrarAviso(t('editarPerfil.guardado'), 'exito');
     navegarA('perfil');
   });

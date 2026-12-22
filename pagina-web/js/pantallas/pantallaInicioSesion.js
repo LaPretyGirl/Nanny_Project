@@ -4,10 +4,11 @@
 
 import { iniciarSesion } from '../datos/sesion.js';
 import { mostrarAviso } from '../componentes/aviso.js';
+import { ponerBotonCargando } from '../componentes/botonCargando.js';
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
 import { crearHtmlCampoContrasena, activarCamposContrasena } from '../componentes/campoContrasena.js';
 import {
-  marcarCampoConError, limpiarErroresFormulario, enfocarPrimerError, validarCampoEnVivo,
+  marcarCampoConError, limpiarErroresFormulario, enfocarPrimerError, validarCampoEnVivo, mostrarErrorDeCuenta,
 } from '../componentes/validacionCampos.js';
 import { validarEmail } from '../logica/validacionCuenta.js';
 import { NOMBRE_APP } from '../datos/constantes.js';
@@ -64,14 +65,15 @@ export function pintarPantallaInicioSesion(contenedor) {
       return;
     }
 
+    const botonIniciarSesion = formulario.querySelector('#botonIniciarSesion');
+    ponerBotonCargando(botonIniciarSesion, true);
     try {
       const usuario = await iniciarSesion(campoEmail.value, campoContrasena.value);
-      mostrarAviso(t('inicioSesion.bienvenida', { nombre: usuario.nombre }), 'exito');
+      mostrarAviso(t('inicioSesion.bienvenida', { nombre: usuario?.nombre ?? '' }), 'exito');
       navegarA('perfil');
     } catch (error) {
-      const campoConError = error.campo === 'contrasena' ? campoContrasena : campoEmail;
-      marcarCampoConError(campoConError, t(error.claveTraduccion));
-      enfocarPrimerError(formulario);
+      ponerBotonCargando(botonIniciarSesion, false);
+      mostrarErrorDeCuenta(formulario, error, { email: campoEmail, contrasena: campoContrasena });
     }
   });
 }

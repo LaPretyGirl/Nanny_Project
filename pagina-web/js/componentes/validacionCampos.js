@@ -4,6 +4,9 @@
    para que se vea de un vistazo qué falta o qué hay que corregir.
    ========================================================= */
 
+import { mostrarAviso } from './aviso.js';
+import { t } from '../idiomas/idiomas.js';
+
 function obtenerContenedorCampo(entrada) {
   return entrada.closest('.campo') ?? entrada.parentElement;
 }
@@ -74,4 +77,16 @@ export function validarCampoEnVivo(entrada, validar) {
   entrada.addEventListener('input', () => {
     if (entrada.getAttribute('aria-invalid') === 'true') comprobar();
   });
+}
+
+/** Marca en rojo el campo del error; si no es de ningún campo, sale un aviso */
+export function mostrarErrorDeCuenta(formulario, error, campos) {
+  const campo = campos[error.campo];
+  const texto = t(error.claveTraduccion ?? 'error.conexion');
+  if (campo) {
+    marcarCampoConError(campo, texto);
+    enfocarPrimerError(formulario);
+  } else {
+    mostrarAviso(texto, 'error');
+  }
 }

@@ -94,3 +94,13 @@
   background: var(--color-error-fondo);
   color: var(--color-error);
 }
+
+/* Mientras guarda en el servidor (ver componentes/botonCargando.js) */
+.boton--cargando {
+  cursor: progress;
+  animation: boton-latiendo 1s ease-in-out infinite;
+}
+
+@keyframes boton-latiendo {
+  50% { opacity: 0.35; }
+}

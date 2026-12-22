@@ -9,6 +9,7 @@ export default {
   'comun.volver': 'Back',
   'comun.ejemplo': 'Example',
   'comun.usuarioEliminado': 'Deleted user',
+  'comun.cargando': 'Loading…',
 
   // --- Barra de navegación ---
   'nav.perfil': 'Profile',
@@ -62,6 +63,7 @@ export default {
   'registro.cuenta.boton': 'Create my account',
   'registro.cuenta.bienvenida': 'Hi, {nombre}! Your account is ready.',
   'registro.cuenta.bienvenidaSinNombre': 'Your account is ready!',
+  'registro.cuenta.confirmaEmail': 'We’ve sent an email to {email}. Tap the link to confirm your account, then log in.',
 
   // --- Campos de cuenta ---
   'campo.email': 'Email',
@@ -85,14 +87,17 @@ export default {
   'error.emailRepetido': 'There’s already an account with this email. Please log in.',
   'error.contrasenaVacia': 'Enter a password.',
   'error.contrasenaCorta': 'The password must be at least {numero} characters long.',
-  'error.cuentaNoExiste': 'There’s no account with this email.',
-  'error.contrasenaIncorrecta': 'The password is incorrect.',
   'error.nombreVacio': 'Enter your name: it’s the only required field.',
   'error.edadMinima': 'You must be {edad} or older.',
   'error.tarifaIncompleta': 'Complete the highlighted price range (age from, to and €/h), or remove it with the ✕.',
   'error.tarifaAlReves': 'In the highlighted range, the first age is higher than the second.',
   'error.imagenNoValida': 'The file you chose isn’t an image.',
   'error.imagenNoLeida': 'The image couldn’t be opened.',
+  'error.conexion': 'Couldn’t connect to the server. Check your connection and try again.',
+  'error.demasiadosIntentos': 'Too many attempts in a row. Wait a few minutes and try again.',
+  'error.contrasenaDebil': 'This password is too easy to guess. Try a longer one or add numbers.',
+  'error.emailSinConfirmar': 'You haven’t confirmed your email yet. Look for our message in your inbox (check spam too).',
+  'error.credencialesIncorrectas': 'The email or password is incorrect.',
 
   // --- Avatar y estrellas ---
   'avatar.altFoto': 'Photo of {nombre}',
@@ -203,7 +208,6 @@ export default {
   'chats.vacio.titulo': 'You don’t have any conversations yet.',
   'chats.vacio.texto': 'Find a babysitter and tap <strong>“Send message”</strong> on their profile.',
   'chats.vacio.boton': 'Start searching',
-  'chats.respuestaEjemplo': 'Hi! I’m {nombre} 😊 Thanks for your message. (This is an example profile: real people would actually reply here.)',
   'conversacion.primerMensaje': 'Write the first message 👋',
   'conversacion.placeholder': 'Write a message…',
   'conversacion.mensaje': 'Message',
@@ -262,18 +266,9 @@ export default {
   'ajustes.eliminarCuenta': 'Delete my account',
   'ajustes.eliminarCuentaDetalle': 'Deletes your profile, your reviews and your chats',
   'ajustes.seccionIdioma': 'Language',
-  'ajustes.seccionPruebas': 'Testing (prototype)',
-  'ajustes.recargarEjemplos': 'Reload example profiles',
-  'ajustes.recargarEjemplosDetalle': 'Brings back the made-up babysitters',
-  'ajustes.quitarEjemplos': 'Remove example profiles',
-  'ajustes.borrarTodo': 'Delete all data',
-  'ajustes.borrarTodoDetalle': 'Every account in this browser',
   'ajustes.version': '{app} · version {version}',
   'ajustes.hechoEnMenorca': 'Made with love in Menorca 🌊',
   'ajustes.sesionCerrada': 'Logged out',
   'ajustes.confirmarEliminarCuenta': 'Are you sure you want to delete your account? This can’t be undone.',
   'ajustes.cuentaEliminada': 'Account deleted',
-  'ajustes.ejemplosRecargados': 'Example profiles reloaded',
-  'ajustes.ejemplosQuitados': 'Example profiles removed',
-  'ajustes.confirmarBorrarTodo': 'This deletes ALL accounts, chats and reviews saved in this browser. Continue?',
 };

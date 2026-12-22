@@ -162,3 +162,10 @@ textarea {
 .insignia:empty {
   display: none;
 }
+
+/* Mientras se descargan los datos de Supabase */
+.pantalla-cargando {
+  padding: 30vh var(--espacio-4) 0;
+  text-align: center;
+  color: var(--color-texto-suave);
+}

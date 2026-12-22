@@ -1,19 +1,19 @@
 /* =========================================================
    PANTALLA: CONVERSACIÓN (un chat abierto)
+   Los mensajes de la otra persona aparecen solos, en directo.
    ========================================================= */
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
 import {
-  obtenerChatPorId, obtenerOtroParticipante, enviarMensaje, responderSiEsPerfilDeEjemplo,
+  obtenerChatPorId, obtenerOtroParticipante, enviarMensaje, escucharMensajesDelChat,
 } from '../datos/chats.js';
+import { mostrarAviso } from '../componentes/aviso.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { ICONOS } from '../componentes/iconos.js';
 import { ROLES } from '../datos/constantes.js';
 import { escaparHtml, formatearHoraMensaje } from '../utilidades/texto.js';
 import { t } from '../idiomas/idiomas.js';
 import { navegarA } from '../utilidades/navegacion.js';
-
-const RETRASO_RESPUESTA_EJEMPLO_MS = 1200;
 
 function crearHtmlMensaje(mensaje, usuarioActualId) {
   const tipo = mensaje.autorId === usuarioActualId ? 'enviado' : 'recibido';
@@ -69,21 +69,23 @@ export function pintarPantallaConversacion(contenedor, chatId) {
   const campoMensaje = contenedor.querySelector('#campoMensaje');
   campoMensaje.focus();
 
-  formulario.addEventListener('submit', (evento) => {
+  formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const texto = campoMensaje.value.trim();
     if (!texto) {
       return;
     }
-    enviarMensaje(chatId, usuarioActual.id, texto);
     campoMensaje.value = '';
+    try {
+      await enviarMensaje(chatId, usuarioActual.id, texto);
+    } catch {
+      campoMensaje.value = texto; // para no perder lo escrito
+      mostrarAviso(t('error.conexion'), 'error');
+      return;
+    }
     pintarMensajes(contenedor, chatId, usuarioActual.id);
-
-    setTimeout(() => {
-      const respuesta = responderSiEsPerfilDeEjemplo(chatId, usuarioActual.id);
-      if (respuesta && contenedor.querySelector('#listaMensajes')) {
-        pintarMensajes(contenedor, chatId, usuarioActual.id);
-      }
-    }, RETRASO_RESPUESTA_EJEMPLO_MS);
   });
+
+  // Al salir de la pantalla, el router llama a esta función y se deja de escuchar
+  return escucharMensajesDelChat(chatId, () => pintarMensajes(contenedor, chatId, usuarioActual.id));
 }

@@ -13,6 +13,7 @@ import { crearHtmlCabeceraPerfil, crearHtmlFichaCanguro } from '../componentes/f
 import { crearHtmlSeccionResenas } from '../componentes/listaResenas.js';
 import { crearHtmlSelectorEstrellas } from '../componentes/estrellas.js';
 import { mostrarAviso } from '../componentes/aviso.js';
+import { ponerBotonCargando } from '../componentes/botonCargando.js';
 import { escaparHtml } from '../utilidades/texto.js';
 import { navegarA } from '../utilidades/navegacion.js';
 import { t } from '../idiomas/idiomas.js';
@@ -68,9 +69,16 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
   }
 
   // --- Enviar mensaje: abre (o crea) el chat con esta canguro ---
-  contenedor.querySelector('#botonEnviarMensajeCanguro').addEventListener('click', () => {
-    const chat = obtenerOCrearChatEntre(usuarioActual.id, canguro.id);
-    navegarA(`chats/${chat.id}`);
+  const botonEnviarMensaje = contenedor.querySelector('#botonEnviarMensajeCanguro');
+  botonEnviarMensaje.addEventListener('click', async () => {
+    ponerBotonCargando(botonEnviarMensaje, true);
+    try {
+      const chat = await obtenerOCrearChatEntre(usuarioActual.id, canguro.id);
+      navegarA(`chats/${chat.id}`);
+    } catch {
+      ponerBotonCargando(botonEnviarMensaje, false);
+      mostrarAviso(t('error.conexion'), 'error');
+    }
   });
 
   // --- "Reseñas" baja hasta la sección sin cambiar la ruta ---
@@ -81,7 +89,7 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
 
   // --- Publicar reseña ---
   const formularioResena = contenedor.querySelector('#formularioResena');
-  formularioResena.addEventListener('submit', (evento) => {
+  formularioResena.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const datos = new FormData(formularioResena);
     const puntuacion = Number(datos.get('puntuacion'));
@@ -92,7 +100,15 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
       mensajeError.hidden = false;
       return;
     }
-    guardarResena({ canguroId: canguro.id, autorId: usuarioActual.id, puntuacion, texto: datos.get('texto') ?? '' });
+    const botonPublicar = formularioResena.querySelector('#botonPublicarResena');
+    ponerBotonCargando(botonPublicar, true);
+    try {
+      await guardarResena({ canguroId: canguro.id, autorId: usuarioActual.id, puntuacion, texto: datos.get('texto') ?? '' });
+    } catch {
+      ponerBotonCargando(botonPublicar, false);
+      mostrarAviso(t('error.conexion'), 'error');
+      return;
+    }
     mostrarAviso(t('detalle.graciasResena'), 'exito');
     pintarPantallaDetalleCanguro(contenedor, canguroId);
     contenedor.querySelector('#seccionResenas').scrollIntoView({ behavior: 'smooth' });

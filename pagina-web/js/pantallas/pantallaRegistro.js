@@ -11,15 +11,14 @@
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
 import { crearHtmlCampoContrasena, activarCamposContrasena } from '../componentes/campoContrasena.js';
 import {
-  marcarCampoConError, limpiarErroresFormulario, enfocarPrimerError, validarCampoEnVivo,
+  marcarCampoConError, limpiarErroresFormulario, enfocarPrimerError, validarCampoEnVivo, mostrarErrorDeCuenta,
 } from '../componentes/validacionCampos.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { validarEmail, validarContrasena, LONGITUD_MINIMA_CONTRASENA } from '../logica/validacionCuenta.js';
-import { crearUsuario, buscarUsuarioPorEmail } from '../datos/usuarios.js';
-import { guardarSesion } from '../datos/sesion.js';
+import { ponerBotonCargando } from '../componentes/botonCargando.js';
+import { registrarCuenta } from '../datos/sesion.js';
 import { ROLES, NOMBRE_APP } from '../datos/constantes.js';
 import { t } from '../idiomas/idiomas.js';
-import { calcularHashContrasena } from '../utilidades/seguridad.js';
 import { crearNombreDesdeEmail } from '../utilidades/texto.js';
 import { navegarA } from '../utilidades/navegacion.js';
 
@@ -123,12 +122,13 @@ export function pintarPantallaRegistroCuenta(contenedor, rol) {
 async function crearCuenta(formulario, rol) {
   const campoEmail = formulario.querySelector('#campoEmail');
   const campoContrasena = formulario.querySelector('#campoContrasena');
+  const botonCrearCuenta = formulario.querySelector('#botonCrearCuenta');
   const email = campoEmail.value.trim();
   const contrasena = campoContrasena.value;
 
   // Se comprueban los dos campos a la vez, para marcar en rojo todo lo que falte
   limpiarErroresFormulario(formulario);
-  const errorEmail = validarEmail(email) ?? (buscarUsuarioPorEmail(email) ? t('error.emailRepetido') : null);
+  const errorEmail = validarEmail(email);
   const errorContrasena = validarContrasena(contrasena);
   if (errorEmail) marcarCampoConError(campoEmail, errorEmail);
   if (errorContrasena) marcarCampoConError(campoContrasena, errorContrasena);
@@ -138,16 +138,18 @@ async function crearCuenta(formulario, rol) {
   }
 
   const nombre = crearNombreDesdeEmail(email);
-  const usuario = crearUsuario({
-    rol,
-    email,
-    contrasenaHash: await calcularHashContrasena(contrasena),
-    nombre,
-    idiomas: [],
-    pasosPerfil: { informacion: false, extra: false },
-    ...(rol === ROLES.CANGURO ? { zonas: [], disponibilidad: [], vehiculos: [], tarifas: [] } : {}),
-  });
-  guardarSesion(usuario.id);
-  mostrarAviso(nombre ? t('registro.cuenta.bienvenida', { nombre }) : t('registro.cuenta.bienvenidaSinNombre'), 'exito');
-  navegarA('perfil');
+  ponerBotonCargando(botonCrearCuenta, true);
+  try {
+    const { necesitaConfirmarEmail } = await registrarCuenta({ email, contrasena, rol, nombre });
+    if (necesitaConfirmarEmail) {
+      mostrarAviso(t('registro.cuenta.confirmaEmail', { email }), 'exito');
+      navegarA('iniciar-sesion');
+      return;
+    }
+    mostrarAviso(nombre ? t('registro.cuenta.bienvenida', { nombre }) : t('registro.cuenta.bienvenidaSinNombre'), 'exito');
+    navegarA('perfil');
+  } catch (error) {
+    ponerBotonCargando(botonCrearCuenta, false);
+    mostrarErrorDeCuenta(formulario, error, { email: campoEmail, contrasena: campoContrasena });
+  }
 }

@@ -3,12 +3,20 @@
    Decide qué pantalla se pinta según la URL (#/perfil, #/chats...).
    Para añadir una pantalla nueva: créala en /pantallas y
    añádela a la lista RUTAS.
+
+   Con sesión iniciada, antes de pintar se descargan los datos
+   de Supabase (ver datos/cargaDatos.js).
+
+   Si la función de una pantalla devuelve otra función, esa se
+   llama al salir de la pantalla (ej: dejar de escuchar mensajes).
    ========================================================= */
 
-import { obtenerUsuarioActual } from './datos/sesion.js';
+import { hayCuentaConectada, obtenerUsuarioActual } from './datos/sesion.js';
+import { cargarDatosDeLaCuenta } from './datos/cargaDatos.js';
 import { pintarBarraNavegacion } from './componentes/barraNavegacion.js';
+import { mostrarAviso } from './componentes/aviso.js';
 import { navegarA } from './utilidades/navegacion.js';
-import { EVENTO_CAMBIO_IDIOMA } from './idiomas/idiomas.js';
+import { EVENTO_CAMBIO_IDIOMA, t } from './idiomas/idiomas.js';
 
 import { pintarPantallaRegistro, pintarPantallaRegistroCuenta } from './pantallas/pantallaRegistro.js';
 import { pintarPantallaInicioSesion } from './pantallas/pantallaInicioSesion.js';
@@ -48,9 +56,22 @@ function obtenerRutaActual() {
   return decodeURIComponent(window.location.hash.replace(/^#\/?/, ''));
 }
 
-function gestionarCambioDeRuta() {
+/** Cuenta los cambios de ruta, para no pintar una pantalla vieja si se ha cambiado mientras cargaba */
+let numeroCambioDeRuta = 0;
+/** Lo que hay que hacer al salir de la pantalla actual (o null) */
+let limpiarPantallaActual = null;
+
+function pintarCargando(contenedor) {
+  if (!contenedor.firstElementChild) {
+    contenedor.innerHTML = `<p class="pantalla-cargando" aria-busy="true">${t('comun.cargando')}</p>`;
+  }
+}
+
+async function gestionarCambioDeRuta() {
+  const numeroEsteCambio = ++numeroCambioDeRuta;
   const rutaActual = obtenerRutaActual();
-  const haySesion = Boolean(obtenerUsuarioActual());
+  const haySesion = hayCuentaConectada();
+  const contenidoPantalla = document.getElementById('contenidoPantalla');
 
   const rutaEncontrada = RUTAS.find((ruta) => ruta.patron.test(rutaActual));
 
@@ -70,12 +91,33 @@ function gestionarCambioDeRuta() {
     return;
   }
 
-  const parametros = rutaActual.match(rutaEncontrada.patron).slice(1);
-  const contenidoPantalla = document.getElementById('contenidoPantalla');
+  // Con sesión: descargar los datos de Supabase antes de pintar
+  if (!rutaEncontrada.publica) {
+    pintarCargando(contenidoPantalla);
+    try {
+      await cargarDatosDeLaCuenta();
+    } catch {
+      mostrarAviso(t('error.conexion'), 'error');
+    }
+    if (numeroEsteCambio !== numeroCambioDeRuta) {
+      return; // mientras cargaba, la persona ya se fue a otra pantalla
+    }
+    if (!obtenerUsuarioActual()) {
+      contenidoPantalla.innerHTML = `<p class="pantalla-cargando">${t('error.conexion')}</p>`;
+      return;
+    }
+  }
 
+  limpiarPantallaActual?.();
+  limpiarPantallaActual = null;
+
+  const parametros = rutaActual.match(rutaEncontrada.patron).slice(1);
   pintarBarraNavegacion(rutaEncontrada.seccion);
   window.scrollTo(0, 0);
-  rutaEncontrada.pintar(contenidoPantalla, ...parametros);
+  const limpieza = rutaEncontrada.pintar(contenidoPantalla, ...parametros);
+  if (typeof limpieza === 'function') {
+    limpiarPantallaActual = limpieza;
+  }
 }
 
 export function iniciarRouter() {

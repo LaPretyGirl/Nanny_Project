@@ -1,6 +1,7 @@
 # Página web de Cangur
 
-Web hecha con **HTML, CSS y JavaScript sin librerías**: se puede leer y editar todo directamente.
+Web hecha con **HTML, CSS y JavaScript**, sin frameworks: se puede leer y editar todo directamente.
+La única librería es la de **Supabase** (la base de datos), guardada en `js/librerias/`.
 
 ## Cómo abrirla
 
@@ -16,10 +17,10 @@ hay que abrirla desde un pequeño servidor local. Cualquiera de estas opciones v
 
   y abre <http://localhost:8000>.
 
-> Por ahora los datos (cuentas, chats, reseñas) se guardan **en tu navegador** (localStorage).
-> Sirve para probarlo todo, pero cada navegador tiene sus propios datos. Más adelante
-> conectaremos un servidor real.
-> Para probar el chat entre dos personas: crea dos cuentas, cierra sesión y entra con la otra.
+> Las cuentas, perfiles, reseñas y chats se guardan en **Supabase** (ver `../supabase/README.md`):
+> son los mismos datos desde cualquier móvil u ordenador. En el navegador solo se guarda el idioma elegido.
+> Para probar el chat entre dos personas: abre la web en dos navegadores (o uno en modo incógnito)
+> con dos cuentas distintas. Los mensajes llegan en directo.
 
 ## Estructura
 
@@ -33,12 +34,18 @@ pagina-web/
 │   ├── componentes/           Un archivo por pieza reutilizable (botones, chips, tarjetas…)
 │   └── pantallas/             Un archivo por pantalla (registro, perfil, chats, búsqueda, ajustes)
 ├── js/
-│   ├── app.js                 Punto de entrada: carga los ejemplos y arranca el router
+│   ├── app.js                 Punto de entrada: recupera la sesión y arranca el router
 │   ├── router.js              Qué pantalla se ve según la URL (#/perfil, #/chats…)
-│   ├── datos/                 Leer y guardar datos (usuarios, sesión, reseñas, chats)
+│   ├── datos/                 Leer y guardar datos en Supabase
+│   │   ├── conexionSupabase.js  Dirección y clave PÚBLICA de Supabase
+│   │   ├── cargaDatos.js      Descarga perfiles, reseñas y mis chats antes de pintar cada pantalla
+│   │   ├── sesion.js          Crear cuenta, iniciar/cerrar sesión, eliminar cuenta
+│   │   ├── usuarios.js        Perfiles (tabla perfiles)
+│   │   ├── fotos.js           Subir la foto de perfil (Storage)
+│   │   ├── resenas.js         Reseñas (tabla resenas)
+│   │   ├── chats.js           Chats y mensajes, con mensajes en directo
 │   │   ├── constantes.js      Pueblos, idiomas, disponibilidad… → añade opciones aquí
-│   │   ├── almacenamiento.js  Única capa que toca localStorage (se cambiará por el servidor)
-│   │   └── datosEjemplo.js    Canguros inventados para probar
+│   │   └── almacenamiento.js  Preferencias de este navegador (solo el idioma)
 │   ├── idiomas/
 │   │   ├── idiomas.js         t('clave') → texto en el idioma elegido; lista de idiomas
 │   │   └── traducciones/      Un archivo por idioma: es, ca, en, fr, it, de
@@ -47,7 +54,8 @@ pagina-web/
 │   │   └── validacionCuenta.js  Comprobar email y contraseña
 │   ├── componentes/           Piezas de HTML reutilizables (barra, avatar, estrellas, formulario…)
 │   ├── pantallas/             Una pantalla por archivo: pintarPantallaX(contenedor)
-│   └── utilidades/            Funciones pequeñas (texto, imágenes, contraseñas, navegación)
+│   ├── librerias/supabase.js  Librería oficial de Supabase en un solo archivo (no se edita)
+│   └── utilidades/            Funciones pequeñas (texto, imágenes, navegación)
 └── img/                       Imágenes de la web
 ```
 
@@ -81,6 +89,34 @@ Mientras falten pasos, el perfil muestra la tarjeta *Completa tu perfil*
 
 Los campos que están mal se marcan **en rojo** con el motivo debajo (`componentes/validacionCampos.js`).
 
+## Cómo se guardan los datos
+
+- Antes de pintar cada pantalla (con sesión iniciada), el router descarga de Supabase los perfiles,
+  las reseñas y tus chats (`datos/cargaDatos.js`). Las pantallas los leen al momento.
+- Al guardar algo (perfil, reseña, mensaje), el botón se queda "cargando" hasta que Supabase
+  responde (`componentes/botonCargando.js`). Si falla la conexión, sale un aviso y no se pierde lo escrito.
+- En Supabase las columnas van en minúsculas con guiones bajos (`experiencia_anos`); en la web,
+  en camelCase (`experienciaAnos`). La traducción está en `COLUMNAS_PERFIL` de `datos/usuarios.js`.
+- Si una pantalla devuelve una función, el router la llama al salir de ella
+  (la conversación la usa para dejar de escuchar mensajes nuevos).
+
+## Librerías
+
+`js/librerias/supabase.js` es la librería oficial `@supabase/supabase-js` empaquetada en un archivo,
+para no depender de otras webs. Para actualizarla (en una carpeta aparte, fuera del proyecto):
+
+```bash
+npm init -y && npm i @supabase/supabase-js@2 esbuild
+```
+
+```bash
+echo "export { createClient } from '@supabase/supabase-js';" > entrada.js
+```
+
+```bash
+npx esbuild entrada.js --bundle --format=esm --minify --platform=browser --target=es2020 --outfile=RUTA/pagina-web/js/librerias/supabase.js
+```
+
 ## Idiomas
 
 Banderitas abajo en las pantallas de entrada y en Ajustes (`componentes/selectorIdioma.js`).
@@ -95,6 +131,7 @@ La primera vez se usa el idioma del navegador.
 - Plurales: `contarConPlural(numero, 'plural.resenas')` usa las claves `.uno` y `.varios`.
 - Fechas y precios se escriben al estilo del idioma elegido (`obtenerLocaleActual()`).
 - **No se traduce** lo que escribe cada persona (presentaciones, reseñas, mensajes) ni los perfiles de ejemplo.
+- Los errores de Supabase se convierten en textos traducidos en `ERRORES_DE_CUENTA` (`datos/sesion.js`).
 - Al añadir un texto nuevo: ponlo en `es.js` **y en los otros 5 archivos** con la misma clave.
 
 ## Convenciones de nombres

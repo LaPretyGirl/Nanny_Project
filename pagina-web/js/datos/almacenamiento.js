@@ -1,20 +1,18 @@
 /* =========================================================
-   ALMACENAMIENTO
-   Capa única que guarda y lee datos. Ahora usa localStorage
-   (el navegador). Cuando tengamos servidor, solo habrá que
-   cambiar este archivo y los de /datos, no las pantallas.
+   ALMACENAMIENTO EN EL NAVEGADOR
+   Solo para preferencias de este navegador (ej: el idioma).
+   Las cuentas, perfiles, reseñas y chats están en Supabase
+   (ver conexionSupabase.js).
    ========================================================= */
 
 const PREFIJO_CLAVES = 'cangur.';
 
 export const CLAVES = {
-  USUARIOS: 'usuarios',
-  SESION: 'sesion',
-  RESENAS: 'resenas',
-  CHATS: 'chats',
-  DATOS_EJEMPLO_CARGADOS: 'datosEjemploCargados',
   IDIOMA: 'idioma',
 };
+
+/** Lo que guardaba el prototipo antes de tener servidor: ya no se usa */
+const CLAVES_ANTIGUAS = ['usuarios', 'sesion', 'resenas', 'chats', 'datosEjemploCargados'];
 
 export function leerDato(clave, valorPorDefecto) {
   try {
@@ -29,16 +27,7 @@ export function guardarDato(clave, valor) {
   localStorage.setItem(PREFIJO_CLAVES + clave, JSON.stringify(valor));
 }
 
-export function borrarDato(clave) {
-  localStorage.removeItem(PREFIJO_CLAVES + clave);
-}
-
-/** Borra todo lo de la app (no toca otros datos del navegador) */
-export function borrarTodosLosDatos() {
-  Object.values(CLAVES).forEach(borrarDato);
-}
-
-/** Crea un identificador único, ej: generarId('usr') → "usr_lq2k3a9x7f" */
-export function generarId(prefijo) {
-  return `${prefijo}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+/** Borra los datos de prueba que dejó el prototipo en este navegador */
+export function borrarDatosAntiguosDelPrototipo() {
+  CLAVES_ANTIGUAS.forEach((clave) => localStorage.removeItem(PREFIJO_CLAVES + clave));
 }

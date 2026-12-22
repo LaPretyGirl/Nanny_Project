@@ -9,6 +9,7 @@ export default {
   'comun.volver': 'Retour',
   'comun.ejemplo': 'Exemple',
   'comun.usuarioEliminado': 'Utilisateur supprimé',
+  'comun.cargando': 'Chargement…',
 
   // --- Barra de navegación ---
   'nav.perfil': 'Profil',
@@ -62,6 +63,7 @@ export default {
   'registro.cuenta.boton': 'Créer mon compte',
   'registro.cuenta.bienvenida': 'Bonjour, {nombre} ! Votre compte est prêt.',
   'registro.cuenta.bienvenidaSinNombre': 'Votre compte est prêt !',
+  'registro.cuenta.confirmaEmail': 'Nous avons envoyé un e-mail à {email}. Cliquez sur le lien pour confirmer votre compte, puis connectez-vous.',
 
   // --- Campos de cuenta ---
   'campo.email': 'E-mail',
@@ -85,14 +87,17 @@ export default {
   'error.emailRepetido': 'Un compte existe déjà avec cet e-mail. Connectez-vous.',
   'error.contrasenaVacia': 'Saisissez un mot de passe.',
   'error.contrasenaCorta': 'Le mot de passe doit contenir au moins {numero} caractères.',
-  'error.cuentaNoExiste': 'Aucun compte n’existe avec cet e-mail.',
-  'error.contrasenaIncorrecta': 'Le mot de passe est incorrect.',
   'error.nombreVacio': 'Saisissez votre prénom : c’est le seul champ obligatoire.',
   'error.edadMinima': 'Vous devez avoir {edad} ans ou plus.',
   'error.tarifaIncompleta': 'Complétez la tranche de prix signalée (âge de, à et €/h), ou supprimez-la avec la ✕.',
   'error.tarifaAlReves': 'Dans la tranche signalée, le premier âge est supérieur au second.',
   'error.imagenNoValida': 'Le fichier choisi n’est pas une image.',
   'error.imagenNoLeida': 'Impossible d’ouvrir l’image.',
+  'error.conexion': 'Impossible de se connecter au serveur. Vérifiez votre connexion et réessayez.',
+  'error.demasiadosIntentos': 'Trop de tentatives d’affilée. Attendez quelques minutes et réessayez.',
+  'error.contrasenaDebil': 'Ce mot de passe est trop facile. Essayez-en un plus long ou avec des chiffres.',
+  'error.emailSinConfirmar': 'Vous n’avez pas encore confirmé votre e-mail. Cherchez notre message (pensez aux spams).',
+  'error.credencialesIncorrectas': 'L’e-mail ou le mot de passe est incorrect.',
 
   // --- Avatar y estrellas ---
   'avatar.altFoto': 'Photo de {nombre}',
@@ -203,7 +208,6 @@ export default {
   'chats.vacio.titulo': 'Vous n’avez pas encore de conversations.',
   'chats.vacio.texto': 'Cherchez un·e baby-sitter et appuyez sur <strong>« Envoyer un message »</strong> sur son profil.',
   'chats.vacio.boton': 'Lancer une recherche',
-  'chats.respuestaEjemplo': 'Bonjour ! Je suis {nombre} 😊 Merci pour votre message. (Ceci est un profil d’exemple : de vraies personnes vous répondraient ici.)',
   'conversacion.primerMensaje': 'Écrivez le premier message 👋',
   'conversacion.placeholder': 'Écrivez un message…',
   'conversacion.mensaje': 'Message',
@@ -262,18 +266,9 @@ export default {
   'ajustes.eliminarCuenta': 'Supprimer mon compte',
   'ajustes.eliminarCuentaDetalle': 'Supprime votre profil, vos avis et vos messages',
   'ajustes.seccionIdioma': 'Langue',
-  'ajustes.seccionPruebas': 'Tests (prototype)',
-  'ajustes.recargarEjemplos': 'Recharger les profils d’exemple',
-  'ajustes.recargarEjemplosDetalle': 'Remet les baby-sitters fictifs',
-  'ajustes.quitarEjemplos': 'Retirer les profils d’exemple',
-  'ajustes.borrarTodo': 'Effacer toutes les données',
-  'ajustes.borrarTodoDetalle': 'Tous les comptes de ce navigateur',
   'ajustes.version': '{app} · version {version}',
   'ajustes.hechoEnMenorca': 'Fait avec amour à Minorque 🌊',
   'ajustes.sesionCerrada': 'Déconnecté·e',
   'ajustes.confirmarEliminarCuenta': 'Voulez-vous vraiment supprimer votre compte ? C’est irréversible.',
   'ajustes.cuentaEliminada': 'Compte supprimé',
-  'ajustes.ejemplosRecargados': 'Profils d’exemple rechargés',
-  'ajustes.ejemplosQuitados': 'Profils d’exemple retirés',
-  'ajustes.confirmarBorrarTodo': 'Cela efface TOUS les comptes, messages et avis enregistrés dans ce navigateur. Continuer ?',
 };

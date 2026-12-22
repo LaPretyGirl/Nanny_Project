@@ -1,72 +1,126 @@
 /* =========================================================
-   USUARIOS
-   Crear, leer, actualizar y eliminar cuentas.
+   USUARIOS (tabla "perfiles" de Supabase)
 
-   Forma de un usuario:
+   Los perfiles se descargan con cargarPerfiles() antes de pintar
+   cada pantalla (ver cargaDatos.js). Así las pantallas los leen
+   al momento con obtenerUsuarioPorId(), obtenerCanguros()...
+
+   Forma de un usuario en la web:
    {
-     id, rol ('canguro' | 'cliente'), email, contrasenaHash,
-     nombre, edad, genero, pueblo, foto, descripcion, idiomas[],
-     fechaRegistro, esEjemplo,
+     id, rol ('canguro' | 'cliente'), nombre, edad, genero, pueblo,
+     foto, descripcion, idiomas[], pasosPerfil, esEjemplo, fechaRegistro,
      // Solo canguros:
      experienciaAnos, vehiculos[], zonas[], disponibilidad[],
      tarifas: [{ edadMinima, edadMaxima, precioHora }],
      // Solo clientes:
      edadesNinos
    }
+   El email no está aquí: solo lo ve su dueño (ver sesion.js).
    ========================================================= */
 
-import { leerDato, guardarDato, generarId, CLAVES } from './almacenamiento.js';
+import { supabase, comprobarRespuesta } from './conexionSupabase.js';
+import { esFotoNuevaSinSubir, subirFotoDePerfil } from './fotos.js';
 import { ROLES } from './constantes.js';
 
-export function obtenerUsuarios() {
-  return leerDato(CLAVES.USUARIOS, []);
-}
+/** Nombre en la web → nombre de la columna en Supabase */
+const COLUMNAS_PERFIL = {
+  id: 'id',
+  rol: 'rol',
+  nombre: 'nombre',
+  edad: 'edad',
+  genero: 'genero',
+  pueblo: 'pueblo',
+  foto: 'foto',
+  descripcion: 'descripcion',
+  idiomas: 'idiomas',
+  experienciaAnos: 'experiencia_anos',
+  vehiculos: 'vehiculos',
+  zonas: 'zonas',
+  disponibilidad: 'disponibilidad',
+  tarifas: 'tarifas',
+  edadesNinos: 'edades_ninos',
+  pasosPerfil: 'pasos_perfil',
+  esEjemplo: 'es_ejemplo',
+  fechaRegistro: 'fecha_registro',
+};
 
-function guardarUsuarios(usuarios) {
-  guardarDato(CLAVES.USUARIOS, usuarios);
-}
+/** Lo que se puede cambiar desde la web (el resto lo decide el servidor) */
+const CAMPOS_EDITABLES = Object.keys(COLUMNAS_PERFIL)
+  .filter((campo) => !['id', 'rol', 'esEjemplo', 'fechaRegistro'].includes(campo));
 
-export function obtenerUsuarioPorId(usuarioId) {
-  return obtenerUsuarios().find((usuario) => usuario.id === usuarioId) ?? null;
-}
-
-export function buscarUsuarioPorEmail(email) {
-  const emailNormalizado = email.trim().toLowerCase();
-  return obtenerUsuarios().find((usuario) => usuario.email === emailNormalizado) ?? null;
-}
-
-export function obtenerCanguros() {
-  return obtenerUsuarios().filter((usuario) => usuario.rol === ROLES.CANGURO);
-}
-
-export function crearUsuario(datosUsuario) {
-  const usuario = {
-    ...datosUsuario,
-    id: generarId('usr'),
-    email: datosUsuario.email?.trim().toLowerCase() ?? null,
-    fechaRegistro: new Date().toISOString(),
-  };
-  guardarUsuarios([...obtenerUsuarios(), usuario]);
+function convertirFilaEnUsuario(fila) {
+  const usuario = {};
+  Object.entries(COLUMNAS_PERFIL).forEach(([campo, columna]) => {
+    usuario[campo] = fila[columna];
+  });
   return usuario;
 }
 
-export function actualizarUsuario(usuarioId, cambios) {
-  const usuarios = obtenerUsuarios().map((usuario) =>
-    usuario.id === usuarioId ? { ...usuario, ...cambios } : usuario,
-  );
-  guardarUsuarios(usuarios);
-  return obtenerUsuarioPorId(usuarioId);
+function convertirCambiosEnFila(cambios) {
+  const fila = {};
+  CAMPOS_EDITABLES
+    .filter((campo) => campo in cambios)
+    .forEach((campo) => {
+      fila[COLUMNAS_PERFIL[campo]] = cambios[campo];
+    });
+  return fila;
 }
 
-export function eliminarUsuario(usuarioId) {
-  guardarUsuarios(obtenerUsuarios().filter((usuario) => usuario.id !== usuarioId));
+/* ---------- Copia en memoria de los perfiles descargados ---------- */
+
+let perfilesCargados = [];
+
+export async function cargarPerfiles() {
+  const filas = comprobarRespuesta(await supabase.from('perfiles').select('*'));
+  perfilesCargados = filas.map(convertirFilaEnUsuario);
 }
 
-/** Guarda varios usuarios a la vez (lo usan los datos de ejemplo) */
-export function anadirUsuarios(nuevosUsuarios) {
-  guardarUsuarios([...obtenerUsuarios(), ...nuevosUsuarios]);
+export function vaciarPerfilesCargados() {
+  perfilesCargados = [];
 }
 
-export function eliminarUsuariosDeEjemplo() {
-  guardarUsuarios(obtenerUsuarios().filter((usuario) => !usuario.esEjemplo));
+export function obtenerUsuarios() {
+  return perfilesCargados;
+}
+
+export function obtenerUsuarioPorId(usuarioId) {
+  return perfilesCargados.find((usuario) => usuario.id === usuarioId) ?? null;
+}
+
+export function obtenerCanguros() {
+  return perfilesCargados.filter((usuario) => usuario.rol === ROLES.CANGURO);
+}
+
+/* ---------- Guardar ---------- */
+
+/** Crea el perfil si falta (normalmente lo crea Supabase solo al registrarse) */
+export async function crearPerfilSiFalta(usuarioId, { rol, nombre }) {
+  if (obtenerUsuarioPorId(usuarioId)) {
+    return;
+  }
+  const fila = comprobarRespuesta(await supabase
+    .from('perfiles')
+    .upsert({ id: usuarioId, rol: rol === ROLES.CANGURO ? ROLES.CANGURO : ROLES.CLIENTE, nombre: nombre ?? '' })
+    .select()
+    .single());
+  perfilesCargados = [...perfilesCargados, convertirFilaEnUsuario(fila)];
+}
+
+/** Guarda cambios en el perfil (si hay foto nueva, la sube antes) */
+export async function actualizarUsuario(usuarioId, cambios) {
+  const cambiosParaGuardar = { ...cambios };
+  if (esFotoNuevaSinSubir(cambiosParaGuardar.foto)) {
+    cambiosParaGuardar.foto = await subirFotoDePerfil(usuarioId, cambiosParaGuardar.foto);
+  }
+
+  const fila = comprobarRespuesta(await supabase
+    .from('perfiles')
+    .update(convertirCambiosEnFila(cambiosParaGuardar))
+    .eq('id', usuarioId)
+    .select()
+    .single());
+
+  const usuarioActualizado = convertirFilaEnUsuario(fila);
+  perfilesCargados = perfilesCargados.map((usuario) => (usuario.id === usuarioId ? usuarioActualizado : usuario));
+  return usuarioActualizado;
 }

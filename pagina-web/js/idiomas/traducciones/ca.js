@@ -9,6 +9,7 @@ export default {
   'comun.volver': 'Tornar',
   'comun.ejemplo': 'Exemple',
   'comun.usuarioEliminado': 'Usuari eliminat',
+  'comun.cargando': 'Carregant…',
 
   // --- Barra de navegación ---
   'nav.perfil': 'Perfil',
@@ -62,6 +63,7 @@ export default {
   'registro.cuenta.boton': 'Crear el meu compte',
   'registro.cuenta.bienvenida': 'Hola, {nombre}! El teu compte està llest.',
   'registro.cuenta.bienvenidaSinNombre': 'El teu compte està llest!',
+  'registro.cuenta.confirmaEmail': 'T’hem enviat un correu a {email}. Prem l’enllaç per confirmar el teu compte i després inicia sessió.',
 
   // --- Campos de cuenta ---
   'campo.email': 'Correu electrònic',
@@ -85,14 +87,17 @@ export default {
   'error.emailRepetido': 'Ja hi ha un compte amb aquest correu. Inicia sessió.',
   'error.contrasenaVacia': 'Escriu una contrasenya.',
   'error.contrasenaCorta': 'La contrasenya ha de tenir almenys {numero} caràcters.',
-  'error.cuentaNoExiste': 'No hi ha cap compte amb aquest correu.',
-  'error.contrasenaIncorrecta': 'La contrasenya no és correcta.',
   'error.nombreVacio': 'Escriu el teu nom: és l’únic obligatori.',
   'error.edadMinima': 'L’edat ha de ser de {edad} anys o més.',
   'error.tarifaIncompleta': 'Completa la franja de preu marcada (edat des de, fins a i €/h), o treu-la amb la ✕.',
   'error.tarifaAlReves': 'A la franja marcada, la primera edat és més gran que la segona.',
   'error.imagenNoValida': 'L’arxiu triat no és una imatge.',
   'error.imagenNoLeida': 'No s’ha pogut obrir la imatge.',
+  'error.conexion': 'No s’ha pogut connectar amb el servidor. Revisa la connexió i torna-ho a provar.',
+  'error.demasiadosIntentos': 'Massa intents seguits. Espera uns minuts i torna-ho a provar.',
+  'error.contrasenaDebil': 'Aquesta contrasenya és massa fàcil. Prova’n una de més llarga o amb números.',
+  'error.emailSinConfirmar': 'Encara no has confirmat el teu correu. Cerca el nostre missatge (mira també a l’spam).',
+  'error.credencialesIncorrectas': 'El correu o la contrasenya no són correctes.',
 
   // --- Avatar y estrellas ---
   'avatar.altFoto': 'Foto de {nombre}',
@@ -203,7 +208,6 @@ export default {
   'chats.vacio.titulo': 'Encara no tens converses.',
   'chats.vacio.texto': 'Cerca un cangur i prem <strong>“Enviar missatge”</strong> al seu perfil.',
   'chats.vacio.boton': 'Anar a cercar',
-  'chats.respuestaEjemplo': 'Hola! Som {nombre} 😊 Gràcies per escriure’m. (Aquest és un perfil d’exemple: amb persones reals aquí et respondrien de veritat.)',
   'conversacion.primerMensaje': 'Escriu el primer missatge 👋',
   'conversacion.placeholder': 'Escriu un missatge…',
   'conversacion.mensaje': 'Missatge',
@@ -262,18 +266,9 @@ export default {
   'ajustes.eliminarCuenta': 'Eliminar el meu compte',
   'ajustes.eliminarCuentaDetalle': 'Esborra el teu perfil, les teves ressenyes i els teus xats',
   'ajustes.seccionIdioma': 'Idioma',
-  'ajustes.seccionPruebas': 'Proves (prototip)',
-  'ajustes.recargarEjemplos': 'Tornar a carregar els perfils d’exemple',
-  'ajustes.recargarEjemplosDetalle': 'Torna a posar els cangurs inventats',
-  'ajustes.quitarEjemplos': 'Treure els perfils d’exemple',
-  'ajustes.borrarTodo': 'Esborrar totes les dades',
-  'ajustes.borrarTodoDetalle': 'Tots els comptes d’aquest navegador',
   'ajustes.version': '{app} · versió {version}',
   'ajustes.hechoEnMenorca': 'Fet amb estima a Menorca 🌊',
   'ajustes.sesionCerrada': 'Sessió tancada',
   'ajustes.confirmarEliminarCuenta': 'Segur que vols eliminar el teu compte? No es pot desfer.',
   'ajustes.cuentaEliminada': 'Compte eliminat',
-  'ajustes.ejemplosRecargados': 'Perfils d’exemple carregats de nou',
-  'ajustes.ejemplosQuitados': 'Perfils d’exemple trets',
-  'ajustes.confirmarBorrarTodo': 'Això esborra TOTS els comptes, xats i ressenyes desats en aquest navegador. Continuar?',
 };
