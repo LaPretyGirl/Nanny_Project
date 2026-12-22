@@ -18,12 +18,13 @@ export function calcularHoras(horaInicio, horaFin) {
   return (minutos <= 0 ? minutos + 24 * 60 : minutos) / 60;
 }
 
-/** Devuelve { horas, precioPorHora, total, edadesSinPrecio } o null si faltan datos */
+/** Devuelve { horas, precioPorHora, porEdad: [{ edad, precio }], total, edadesSinPrecio } o null si faltan datos */
 export function calcularPrecioEstimado(canguro, { edades, horaInicio, horaFin }) {
   if (!edades.length || !horaInicio || !horaFin || horaInicio === horaFin) return null;
   const precios = edades.map((edad) => obtenerPrecioParaEdad(canguro, edad));
   const edadesSinPrecio = [...new Set(edades.filter((_, indice) => precios[indice] === null))];
   const horas = calcularHoras(horaInicio, horaFin);
   const precioPorHora = precios.reduce((suma, precio) => suma + (precio ?? 0), 0);
-  return { horas, precioPorHora, total: Math.round(precioPorHora * horas * 100) / 100, edadesSinPrecio };
+  const porEdad = edades.map((edad, indice) => ({ edad, precio: precios[indice] }));
+  return { horas, precioPorHora, porEdad, total: Math.round(precioPorHora * horas * 100) / 100, edadesSinPrecio };
 }

@@ -25,7 +25,9 @@ import { crearHtmlCalendarioDias, activarCalendarioDias } from '../componentes/c
 import { crearHtmlHorasPorDia, activarHorasPorDia } from '../componentes/horasPorDia.js';
 import { preguntar } from '../componentes/dialogo.js';
 import { calcularPrecioEstimado } from '../logica/precioEstimado.js';
-import { leerEdades, escribirEdades, formatearListaEdades } from '../utilidades/edadesNinos.js';
+import {
+  leerEdades, escribirEdades, formatearEdad, formatearListaEdades,
+} from '../utilidades/edadesNinos.js';
 import {
   escaparHtml, formatearDiaCorto, formatearImporte, formatearNumero, formatearPrecio,
 } from '../utilidades/texto.js';
@@ -47,7 +49,8 @@ function crearHtmlPrecioEstimado(canguro, horario, edades) {
   const horas = mismasHoras ? precio.horas : precios.reduce((suma, uno) => suma + uno.horas, 0);
   return `
     ${cabecera}<strong>${formatearImporte(precios.reduce((suma, uno) => suma + uno.total, 0))}</strong>
-    <small>${mismasHoras && precios.length > 1 ? `${contarConPlural(precios.length, 'plural.dias')} × ` : ''}${t('precio.cuenta', { horas: formatearNumero(horas, 2), precio: formatearPrecio(precio.precioPorHora) })}</small>`;
+    <small>${mismasHoras && precios.length > 1 ? `${contarConPlural(precios.length, 'plural.dias')} × ` : ''}${t('precio.cuenta', { horas: formatearNumero(horas, 2), precio: formatearPrecio(precio.precioPorHora) })}</small>
+    <small>👧 ${precio.porEdad.map((uno) => `${formatearEdad(uno.edad)}: ${t('ficha.precioHora', { precio: formatearPrecio(uno.precio) })}`).join(' + ')}</small>`;
 }
 
 /** ¿Puede esta persona pedir a esta canguro? Devuelve la clave del motivo si NO puede */
