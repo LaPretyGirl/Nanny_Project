@@ -81,6 +81,26 @@ create trigger al_crear_cuenta_crear_perfil
   for each row execute function public.crear_perfil_de_cuenta_nueva();
 
 
+-- Al borrar una cuenta (también desde el panel de Supabase) se borra su perfil,
+-- y con él sus reseñas, chats y mensajes.
+create or replace function public.borrar_perfil_de_cuenta_borrada()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.perfiles where id = old.id;
+  return old;
+end;
+$$;
+
+drop trigger if exists al_borrar_cuenta_borrar_perfil on auth.users;
+create trigger al_borrar_cuenta_borrar_perfil
+  after delete on auth.users
+  for each row execute function public.borrar_perfil_de_cuenta_borrada();
+
+
 -- ---------------------------------------------------------
 -- 2. RESEÑAS (una por familia y canguro; si repite, se actualiza)
 -- ---------------------------------------------------------
@@ -193,6 +213,12 @@ $$;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('fotos', 'fotos', true, 1048576, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
+
+-- Ver la mía: hace falta para poder REEMPLAZAR la foto (subir otra encima)
+drop policy if exists "fotos: ver la mia" on storage.objects;
+create policy "fotos: ver la mia" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'fotos' and (storage.foldername(name))[1] = auth.uid()::text);
 
 drop policy if exists "fotos: subir la mia" on storage.objects;
 create policy "fotos: subir la mia" on storage.objects

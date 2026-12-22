@@ -24,6 +24,8 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 - Los **emails y contraseñas** los guarda Supabase aparte (Authentication). Nadie más ve tu email.
 - Cada persona **solo puede cambiar lo suyo**: su perfil, sus reseñas y sus mensajes.
 - Al **crear una cuenta**, Supabase crea su perfil solo (función `crear_perfil_de_cuenta_nueva`).
+- Al **borrar una cuenta** (desde la web o desde el panel de Supabase), se borra su perfil y todo lo suyo
+  (función `borrar_perfil_de_cuenta_borrada`).
 - Las **fotos** van en Storage, carpeta `fotos/<id de la cuenta>/perfil.jpg`.
 - **Eliminar mi cuenta** (en Ajustes) borra la cuenta, el perfil, la foto, sus reseñas y sus chats.
 
