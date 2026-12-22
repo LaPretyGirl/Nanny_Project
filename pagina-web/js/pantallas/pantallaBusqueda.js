@@ -59,8 +59,8 @@ function crearHtmlFormularioFiltraje(filtros) {
 
       <div class="busqueda__fila-orden">
         <label class="busqueda__orden">
-          ${t('busqueda.ordenarPor')}
-          <select id="filtrajeOrden" name="orden" class="campo__entrada">
+          <span aria-hidden="true">⇅</span>
+          <select id="filtrajeOrden" name="orden" class="campo__entrada" aria-label="${t('busqueda.ordenarPor')}">
             ${crearHtmlOpciones(ORDENES_BUSQUEDA, filtros.orden)}
           </select>
         </label>

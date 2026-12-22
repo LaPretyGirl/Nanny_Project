@@ -76,7 +76,7 @@ pagina-web/
 
 | Ruta                 | Archivo                                | Qué es                                  |
 |----------------------|----------------------------------------|-----------------------------------------|
-| `#/bienvenida`       | `pantallas/pantallaBienvenida.js`      | Portada: lo primero que se ve sin sesión |
+| `#/bienvenida`       | `pantallas/pantallaBienvenida.js`      | Portada corta: crear cuenta o entrar     |
 | `#/registro`         | `pantallas/pantallaRegistro.js`        | Elegir rol (canguro / familia)          |
 | `#/registro/canguro` | `pantallas/pantallaRegistro.js`        | Crear cuenta: solo email y contraseña   |
 | `#/registro/cliente` | `pantallas/pantallaRegistro.js`        | Crear cuenta: solo email y contraseña   |
@@ -91,7 +91,7 @@ pagina-web/
 | `#/canguro/ID`       | `pantallas/pantallaDetalleCanguro.js`  | Perfil de una canguro + reseñas         |
 | `#/ajustes`          | `pantallas/pantallaAjustes.js`         | 5ª pestaña: ajustes, personas bloqueadas, textos legales |
 | `#/contratar/ID`     | `pantallas/pantallaContratar.js`       | Una familia pide canguro: día, horas, niños, notas |
-| `#/contrataciones`   | `pantallas/pantallaContrataciones.js`  | 4ª pestaña, mis reservas: contestar, cancelar, dejar reseña |
+| `#/contrataciones`   | `pantallas/pantallaContrataciones.js`  | 4ª pestaña: en espera, aceptadas y hechas |
 | `#/resena/ID`        | `pantallas/pantallaResena.js`          | Reseña de un servicio terminado (ID de la contratación) |
 | `#/denunciar/ID`     | `pantallas/pantallaDenunciar.js`       | Denunciar a alguien (y bloquearla a la vez) |
 | `#/revisar-certificados` | `pantallas/pantallaRevisarCertificados.js` | Aceptar o rechazar certificados (solo administradoras) |
@@ -114,6 +114,8 @@ pagina-web/
 - **Reseñas**: solo puede dejarlas la familia que ha contratado a esa canguro por la app, y cuando el
   servicio ya ha terminado. Lo comprueba la web y también Supabase (no se puede saltar).
   Hay **una por servicio**, siempre opcional: si la canguro ha venido 3 veces, se pueden dejar 3 (`#/resena/ID`).
+- **Varios días**: en el calendario se tocan los días (o "de lunes a viernes que viene"); se guarda una contratación por
+  día con la misma `fecha_creacion`, y la canguro los ve en una sola tarjeta para aceptarlos todos o día a día.
 - **Horarios**: una familia no puede pedir dos veces a la misma canguro a la vez, y una canguro no puede tener dos
   reservas aceptadas a la vez. Pedir a dos canguros distintas a la misma hora sí se puede.
 - **Certificado de delitos sexuales**: la canguro lo sube desde Mi perfil; cuando se revisa, sale la insignia
@@ -136,8 +138,8 @@ pagina-web/
 
 ## Tutorial y aspecto
 
-- **Tutorial**: un paso por pantalla, con letra grande y dibujos de los botones. Se ofrece en la portada, en Mi perfil
-  (hasta verlo o decir que no) y en Ajustes. Los pasos están en `PASOS` de `pantallas/pantallaTutorial.js`.
+- **Tutorial**: un paso por pantalla, con letra grande y dibujos de los botones. Se ofrece en Mi perfil (hasta verlo
+  o decir que no) y en Ajustes. Los pasos están en `PASOS` de `pantallas/pantallaTutorial.js`.
 - **Aspecto** (Ajustes): tema claro, oscuro o como el móvil, y tres tamaños de letra. Se guarda en cada navegador.
   Al añadir estilos, usa siempre las variables de color y tamaños de letra en `rem`: así funcionan solos.
 

@@ -83,13 +83,26 @@ export function obtenerContratacionesDeUsuario(usuarioId) {
     .sort((a, b) => `${a.fecha}${a.horaInicio}`.localeCompare(`${b.fecha}${b.horaInicio}`));
 }
 
-/** Peticiones que una canguro todavía tiene que contestar */
+/**
+ * Junta lo que se pidió de una vez (varios días seguidos comparten la misma fecha_creacion).
+ * Devuelve una lista de grupos; un solo día es un grupo de uno.
+ */
+export function agruparPorPeticion(contrataciones) {
+  const grupos = new Map();
+  contrataciones.forEach((una) => {
+    const clave = `${una.familiaId}|${una.canguroId}|${una.fechaCreacion}`;
+    grupos.set(clave, [...(grupos.get(clave) ?? []), una]);
+  });
+  return [...grupos.values()];
+}
+
+/** Peticiones que una canguro todavía tiene que contestar (varios días a la vez cuentan como una) */
 export function contarSolicitudesPendientes(canguroId) {
-  return contratacionesCargadas.filter(
+  return agruparPorPeticion(contratacionesCargadas.filter(
     (contratacion) => contratacion.canguroId === canguroId
       && contratacion.estado === ESTADOS_CONTRATACION.PENDIENTE
       && !haTerminado(contratacion),
-  ).length;
+  )).length;
 }
 
 export function obtenerContratacionPorId(contratacionId) {
@@ -122,9 +135,13 @@ export function yaLaHePedidoAEsaHora({ familiaId, canguroId, fecha, horaInicio, 
 /** Cada persona, en este navegador: hasta cuándo ha visto "Mis reservas" */
 const claveReservasVistas = (usuarioId) => `reservasVistasHasta.${usuarioId}`;
 
+export function obtenerReservasVistasHasta(usuarioId) {
+  return new Date(leerDato(claveReservasVistas(usuarioId), 0));
+}
+
 /** Respuestas de canguros (aceptada / rechazada) que la familia aún no ha visto */
 export function contarRespuestasNuevas(familiaId) {
-  const vistoHasta = new Date(leerDato(claveReservasVistas(familiaId), 0));
+  const vistoHasta = obtenerReservasVistasHasta(familiaId);
   return contratacionesCargadas.filter(
     (contratacion) => contratacion.familiaId === familiaId
       && [ESTADOS_CONTRATACION.ACEPTADA, ESTADOS_CONTRATACION.RECHAZADA].includes(contratacion.estado)
@@ -148,7 +165,7 @@ export function aplicarContratacionRecibida(fila) {
 
 /* ---------- Guardar ---------- */
 
-export async function pedirContratacion({ familiaId, canguroId, fecha, horaInicio, horaFin, numeroNinos, edadesNinos, notas }) {
+export async function pedirContratacion({ familiaId, canguroId, fecha, horaInicio, horaFin, numeroNinos, edadesNinos, notas, fechaCreacion }) {
   const fila = comprobarRespuesta(await supabase
     .from('contrataciones')
     .insert({
@@ -160,12 +177,33 @@ export async function pedirContratacion({ familiaId, canguroId, fecha, horaInici
       numero_ninos: numeroNinos,
       edades_ninos: edadesNinos.trim(),
       notas: notas.trim(),
+      ...(fechaCreacion ? { fecha_creacion: fechaCreacion } : {}),
     })
     .select()
     .single());
   const contratacion = convertirFilaEnContratacion(fila);
   contratacionesCargadas = [...contratacionesCargadas, contratacion];
   return contratacion;
+}
+
+/**
+ * Pide varios días con las mismas horas. Va día a día: si uno no puede ser, los demás sí se piden.
+ * Devuelve los días en cada caso: { pedidos, ocupados, repetidos, fallidos }
+ */
+export async function pedirVariosDias(peticion, fechas) {
+  const fechaCreacion = new Date().toISOString(); // la misma en todos: así salen juntos
+  const resultado = { pedidos: [], ocupados: [], repetidos: [], fallidos: [] };
+  for (const fecha of fechas) {
+    try {
+      await pedirContratacion({ ...peticion, fecha, fechaCreacion });
+      resultado.pedidos.push(fecha);
+    } catch (error) {
+      if (error.code === ERRORES_DE_HORARIO.CANGURO_OCUPADA) resultado.ocupados.push(fecha);
+      else if (error.code === ERRORES_DE_HORARIO.YA_PEDIDA) resultado.repetidos.push(fecha);
+      else resultado.fallidos.push(fecha);
+    }
+  }
+  return resultado;
 }
 
 /**

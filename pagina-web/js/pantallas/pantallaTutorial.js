@@ -33,7 +33,7 @@ const DIBUJOS = {
     + boton(t('contratar.enviar'), 'principal'),
   reservas: () => fila('<span class="dibujo-tutorial__emoji">📅</span>', `<span class="etiqueta etiqueta--aguamarina">${t('contrataciones.estado.aceptada')}</span>`),
   resena: () => `<span class="dibujo-tutorial__emoji">⭐⭐⭐⭐⭐</span>${boton(t('contrataciones.dejarResena'), 'principal')}`,
-  perfil: () => `<span class="dibujo-tutorial__emoji">🧸</span>${boton(t('perfil.editar'))}`,
+  perfil: () => `<span class="dibujo-tutorial__emoji">🧸</span>${boton(`✏️ ${t('ajustes.editarPerfil')}`)}`,
   certificado: () => `<span class="etiqueta etiqueta--aguamarina">✅ ${t('certificado.insignia')}</span>${boton(t('certificado.subir'))}`,
   peticiones: () => '<span class="dibujo-tutorial__emoji">📅</span>'
     + fila(boton(t('contrataciones.aceptar'), 'principal'), boton(t('contrataciones.rechazar'))),
@@ -47,7 +47,7 @@ const PASOS = {
     ['pide', 'busqueda'], ['reservas', 'reservas'], ['resena', 'reservas'], ['seguridad', ''],
   ],
   [ROLES.CANGURO]: [
-    ['barra', 'todas'], ['perfil', 'perfil'], ['certificado', 'perfil'],
+    ['barra', 'todas'], ['perfil', 'ajustes'], ['certificado', 'perfil'],
     ['peticiones', 'reservas'], ['chat', 'chats'], ['seguridad', ''],
   ],
 };
@@ -71,7 +71,7 @@ function obtenerNombresDeBotones() {
     perfil: t('nav.perfil'), chats: t('nav.chats'), buscar: t('nav.buscar'), ajustes: t('nav.ajustes'),
     filtros: t('busqueda.filtros'), pedir: t('detalle.contratar'), mensaje: limpiar('detalle.enviarMensaje'),
     enviar: t('contratar.enviar'), reservas: t('nav.reservas'), resena: t('contrataciones.dejarResena'),
-    editar: limpiar('perfil.editar'), subir: t('certificado.subir'), aceptar: t('contrataciones.aceptar'),
+    editar: t('ajustes.editarPerfil'), subir: t('certificado.subir'), aceptar: t('contrataciones.aceptar'),
     rechazar: t('contrataciones.rechazar'), seguridad: t('seguridad.titulo'),
     denunciar: t('seguridad.denunciar'), bloquear: t('seguridad.bloquear'),
   };

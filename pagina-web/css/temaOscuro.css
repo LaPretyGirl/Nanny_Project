@@ -26,9 +26,9 @@ html[data-tema='oscuro'] {
 
   --color-melocoton: #6f4633;
   --color-lila: #51456b;
-  --color-mantequilla: #64512a;
+  --color-mantequilla: #6b4c30;
   --color-rosa: #6b3f4d;
-  --color-cielo: #35536a;
+  --color-cielo: #5a4a3d;
   --color-texto-lila: #e6dcfa;
   --color-texto-cielo: #d5ebfa;
   --color-texto-rosa: #fbdbe5;
@@ -43,6 +43,18 @@ html[data-tema='oscuro'] {
   --sombra-suave: 0 2px 10px rgba(20, 13, 9, 0.25);
   --sombra-media: 0 8px 24px rgba(20, 13, 9, 0.35);
 }
+
+/* En oscuro, los fondos con degradado son solo marrones (sin manchas azules ni amarillas) */
+html[data-tema='oscuro'] body {
+  background:
+    radial-gradient(circle at 90% 10%, #46352a 0, transparent 40%),
+    radial-gradient(circle at 10% 85%, #3d2e25 0, transparent 40%),
+    var(--color-beige);
+  background-attachment: fixed;
+}
+html[data-tema='oscuro'] .cabecera-perfil,
+html[data-tema='oscuro'] .portada__cabecera,
+html[data-tema='oscuro'] .tarjeta-completar-perfil { background: linear-gradient(160deg, #55402f, #3b2e26); }
 
 /* Todo lo escrito en "rem" crece a la vez */
 html[data-letra='grande'] { font-size: 115%; }

@@ -3,6 +3,7 @@
    Primera pestaña de la barra. Muestra tu propio perfil
    tal y como lo verán los demás. Si faltan pasos por completar,
    sale la tarjeta "Completa tu perfil" justo debajo de la cabecera.
+   Para editarlo: Ajustes → Editar mi perfil.
    Si es canguro, debajo hay dos pestañas: Perfil (con la tarjeta del
    certificado de delitos sexuales) y Reseñas.
    ========================================================= */
@@ -29,10 +30,6 @@ export function pintarPantallaPerfil(contenedor) {
       ${crearHtmlCabeceraPerfil(usuario)}
       ${crearHtmlTarjetaTutorial(usuario.id)}
       ${crearHtmlTarjetaCompletarPerfil(usuario)}
-
-      <div class="acciones-perfil">
-        <a href="#/perfil/editar" id="botonEditarPerfil" class="boton boton--secundario">${t('perfil.editar')}</a>
-      </div>
 
       ${esCanguro ? crearHtmlPestanasPerfil({
     htmlPerfil: crearHtmlTarjetaCertificado(usuario) + crearHtmlFichaCanguro(usuario),

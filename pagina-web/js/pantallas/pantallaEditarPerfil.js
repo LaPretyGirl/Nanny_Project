@@ -19,7 +19,7 @@ export function pintarPantallaEditarPerfil(contenedor) {
   contenedor.innerHTML = `
     <section class="pantalla">
       <header class="cabecera-pantalla">
-        <a href="#/perfil" id="botonVolverPerfil" class="boton-volver" aria-label="${t('comun.volver')}">←</a>
+        <a href="#/ajustes" id="botonVolverAjustes" class="boton-volver" aria-label="${t('comun.volver')}">←</a>
         <h1>${t('editarPerfil.titulo')}</h1>
       </header>
       ${crearHtmlFormularioPerfil({ usuario, rol: usuario.rol })}

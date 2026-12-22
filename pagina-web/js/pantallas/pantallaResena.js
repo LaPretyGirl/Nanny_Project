@@ -23,7 +23,7 @@ export function pintarPantallaResena(contenedor, contratacionId) {
   const contratacion = obtenerContratacionPorId(contratacionId);
   const canguro = contratacion && obtenerUsuarioPorId(contratacion.canguroId);
   if (!canguro || !sePuedeResenar(contratacion, usuarioActual.id)) {
-    navegarA('contrataciones');
+    navegarA('contrataciones/hechas');
     return;
   }
   const resena = obtenerResenaDeServicio(contratacion.id);
@@ -31,7 +31,7 @@ export function pintarPantallaResena(contenedor, contratacionId) {
   contenedor.innerHTML = `
     <section class="pantalla pantalla-resena">
       <header class="cabecera-pantalla">
-        <a href="#/contrataciones" id="botonVolverReservas" class="boton-volver" aria-label="${t('comun.volver')}">←</a>
+        <a href="#/contrataciones/hechas" id="botonVolverReservas" class="boton-volver" aria-label="${t('comun.volver')}">←</a>
         <h1>${t(resena ? 'detalle.tuResena' : 'contrataciones.dejarResena')}</h1>
       </header>
 
@@ -78,6 +78,6 @@ export function pintarPantallaResena(contenedor, contratacionId) {
       return;
     }
     mostrarAviso(t('detalle.graciasResena'), 'exito');
-    navegarA('contrataciones');
+    navegarA('contrataciones/hechas');
   });
 }

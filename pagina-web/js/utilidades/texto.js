@@ -93,7 +93,18 @@ export function formatearDiaSemana(fechaSinHora) {
 
 /** Fecha de hoy en formato "2026-12-24" (hora del móvil), para el mínimo de un <input type="date"> */
 export function obtenerFechaDeHoy() {
-  const hoy = new Date();
+  return convertirEnFechaDeCampo(new Date());
+}
+
+/** Date → "2026-12-24" (día local, sin líos de zona horaria) */
+export function convertirEnFechaDeCampo(fecha) {
   const dosCifras = (numero) => String(numero).padStart(2, '0');
-  return `${hoy.getFullYear()}-${dosCifras(hoy.getMonth() + 1)}-${dosCifras(hoy.getDate())}`;
+  return `${fecha.getFullYear()}-${dosCifras(fecha.getMonth() + 1)}-${dosCifras(fecha.getDate())}`;
+}
+
+/** "2026-12-24" → "jue 24 dic" (sin puntos ni comas, para listas de días) */
+export function formatearDiaCorto(fechaSinHora) {
+  const fecha = new Date(`${fechaSinHora}T00:00`);
+  const parte = (opciones) => fecha.toLocaleDateString(obtenerLocaleActual(), opciones).replace(/^de\s|^d’|[.,]/g, '');
+  return `${parte({ weekday: 'short' })} ${fecha.getDate()} ${parte({ month: 'short' })}`;
 }

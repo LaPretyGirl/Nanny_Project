@@ -37,7 +37,7 @@ Abre una en el navegador normal y la otra en una **ventana de incógnito** (o en
 3. Toca el 🤍 de una tarjeta para guardarla. Con **❤️ Favoritas** ves solo las guardadas.
 4. Abre el perfil de **tu canguro de prueba** y pulsa **💬 Enviar mensaje**.
    En la otra ventana aparecerá un numerito en **Chats**.
-5. Vuelve a su perfil y pulsa **Pedir canguro**: día, horas y la edad de cada niño. Verás el
+5. Vuelve a su perfil y pulsa **Pedir canguro**: toca uno o varios días y pon las horas y la edad de cada niño. Verás el
    **precio aproximado** → **Enviar petición**.
 
 > A los perfiles que ponen "Ejemplo" no se les puede pedir canguro: son inventados.

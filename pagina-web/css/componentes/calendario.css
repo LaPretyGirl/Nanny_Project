@@ -1,0 +1,30 @@
+/* =========================================================
+   CALENDARIO PARA ELEGIR DÍAS (al pedir canguro)
+   ========================================================= */
+
+.calendario { display: flex; flex-direction: column; gap: var(--espacio-3); outline: none; }
+
+.calendario__cabecera { display: flex; align-items: center; justify-content: space-between; }
+.calendario__cabecera strong { font-size: 1.05rem; color: var(--color-marron-oscuro); }
+.calendario__cabecera strong::first-letter { text-transform: uppercase; }
+.calendario__cabecera .boton-icono { width: 42px; height: 42px; font-size: 1.4rem; }
+.calendario__cabecera .boton-icono:disabled { opacity: 0.3; }
+
+.calendario__dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.calendario__inicial { text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--color-texto-suave); }
+.calendario__dia {
+  height: 42px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radio-pequeno);
+  background: var(--color-campo);
+  font-weight: 700;
+  cursor: pointer;
+}
+.calendario__dia--hoy { border-color: var(--color-arena); }
+.calendario__dia:disabled { background: transparent; color: var(--color-texto-suave); opacity: 0.45; cursor: default; }
+.calendario__dia[aria-pressed='true'] { background: var(--color-aguamarina); color: var(--color-sobre-aguamarina); }
+
+.calendario__resumen { font-size: 0.92rem; line-height: 1.5; }
+.calendario__atajos { display: flex; flex-wrap: wrap; gap: var(--espacio-2); }
+.campo--error .calendario__dias { outline: 2px solid var(--color-error); outline-offset: 6px; border-radius: var(--radio-pequeno); }

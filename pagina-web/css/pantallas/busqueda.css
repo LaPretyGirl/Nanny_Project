@@ -13,8 +13,11 @@
   gap: var(--espacio-2);
 }
 
+/* min-width: 0 → en el iPhone la lista se encoge en vez de montarse encima del botón de al lado */
 .busqueda__barra-rapida .campo__entrada {
   flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 
 .busqueda__orden {
@@ -27,8 +30,10 @@
 }
 
 .busqueda__orden .campo__entrada {
-  width: auto;
+  width: 100%;
+  min-width: 0;
   flex: 1;
+  text-overflow: ellipsis;
   padding: 8px 12px;
 }
 
