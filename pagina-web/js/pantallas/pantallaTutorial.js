@@ -31,29 +31,29 @@ const DIBUJOS = {
   chat: () => `<div class="mensaje mensaje--recibido">${t('tutorial.ejemplo.hola')}</div><div class="mensaje mensaje--enviado">${t('tutorial.ejemplo.respuesta')}</div>`,
   pide: () => fila(boton(`📅 ${t('contratar.dia')}`), boton(`🕗 ${t('contratar.desde')}`), boton(`🕚 ${t('contratar.hasta')}`))
     + boton(t('contratar.enviar'), 'principal'),
-  reservas: () => fila(boton(`📅 ${t('contrataciones.titulo')}`), `<span class="etiqueta etiqueta--aguamarina">${t('contrataciones.estado.aceptada')}</span>`),
+  reservas: () => fila('<span class="dibujo-tutorial__emoji">📅</span>', `<span class="etiqueta etiqueta--aguamarina">${t('contrataciones.estado.aceptada')}</span>`),
   resena: () => `<span class="dibujo-tutorial__emoji">⭐⭐⭐⭐⭐</span>${boton(t('contrataciones.dejarResena'), 'principal')}`,
   perfil: () => `<span class="dibujo-tutorial__emoji">🧸</span>${boton(t('perfil.editar'))}`,
   certificado: () => `<span class="etiqueta etiqueta--aguamarina">✅ ${t('certificado.insignia')}</span>${boton(t('certificado.subir'))}`,
-  peticiones: () => boton(`📅 ${t('contrataciones.titulo')}`)
+  peticiones: () => '<span class="dibujo-tutorial__emoji">📅</span>'
     + fila(boton(t('contrataciones.aceptar'), 'principal'), boton(t('contrataciones.rechazar'))),
   seguridad: () => `${boton(`🛡️ ${t('seguridad.titulo')}`)}${fila(boton(t('seguridad.denunciar')), boton(t('seguridad.bloquear')))}`,
 };
 
-/** [paso, pestaña de la barra que se señala ('' = ninguna, 'todas' = las cuatro)] */
+/** [paso, pestaña de la barra que se señala ('' = ninguna, 'todas' = las cinco)] */
 const PASOS = {
   [ROLES.CLIENTE]: [
     ['barra', 'todas'], ['busca', 'busqueda'], ['ficha', 'busqueda'], ['chat', 'chats'],
-    ['pide', 'busqueda'], ['reservas', 'perfil'], ['resena', 'perfil'], ['seguridad', ''],
+    ['pide', 'busqueda'], ['reservas', 'reservas'], ['resena', 'reservas'], ['seguridad', ''],
   ],
   [ROLES.CANGURO]: [
     ['barra', 'todas'], ['perfil', 'perfil'], ['certificado', 'perfil'],
-    ['peticiones', 'perfil'], ['chat', 'chats'], ['seguridad', ''],
+    ['peticiones', 'reservas'], ['chat', 'chats'], ['seguridad', ''],
   ],
 };
 
-const PESTANAS = [['perfil', 'nav.perfil'], ['chats', 'nav.chats'], ['busqueda', 'nav.buscar'], ['ajustes', 'nav.ajustes']];
-const ICONO_PESTANA = { perfil: ICONOS.perfil, chats: ICONOS.chat, busqueda: ICONOS.busqueda, ajustes: ICONOS.ajustes };
+const PESTANAS = [['perfil', 'nav.perfil'], ['chats', 'nav.chats'], ['busqueda', 'nav.buscar'], ['reservas', 'nav.reservas'], ['ajustes', 'nav.ajustes']];
+const ICONO_PESTANA = { perfil: ICONOS.perfil, chats: ICONOS.chat, busqueda: ICONOS.busqueda, reservas: ICONOS.reservas, ajustes: ICONOS.ajustes };
 
 function crearHtmlDibujo(paso, pestana) {
   const barra = pestana && `
@@ -70,7 +70,7 @@ function obtenerNombresDeBotones() {
   return {
     perfil: t('nav.perfil'), chats: t('nav.chats'), buscar: t('nav.buscar'), ajustes: t('nav.ajustes'),
     filtros: t('busqueda.filtros'), pedir: t('detalle.contratar'), mensaje: limpiar('detalle.enviarMensaje'),
-    enviar: t('contratar.enviar'), reservas: t('contrataciones.titulo'), resena: t('contrataciones.dejarResena'),
+    enviar: t('contratar.enviar'), reservas: t('nav.reservas'), resena: t('contrataciones.dejarResena'),
     editar: limpiar('perfil.editar'), subir: t('certificado.subir'), aceptar: t('contrataciones.aceptar'),
     rechazar: t('contrataciones.rechazar'), seguridad: t('seguridad.titulo'),
     denunciar: t('seguridad.denunciar'), bloquear: t('seguridad.bloquear'),

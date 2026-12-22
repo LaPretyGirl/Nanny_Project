@@ -1,10 +1,10 @@
 /* =========================================================
    BARRA DE NAVEGACIÓN INFERIOR
-   Orden: Perfil · Chats · Búsqueda · Ajustes
+   Orden: Perfil · Chats · Búsqueda · Reservas · Ajustes
    Para añadir un botón nuevo, añádelo a BOTONES_BARRA.
 
    Numeritos (avisos): Chats → mensajes sin leer;
-   Perfil → peticiones por contestar / respuestas nuevas.
+   Reservas → peticiones por contestar / respuestas nuevas.
    También salen en el título de la pestaña y en el icono
    de la app instalada.
    ========================================================= */
@@ -17,9 +17,10 @@ import { t } from '../idiomas/idiomas.js';
 const MAXIMO_NUMERO_VISIBLE = 9; // más de 9 → "9+"
 
 const BOTONES_BARRA = [
-  { id: 'botonPerfil', seccion: 'perfil', ruta: 'perfil', claveTexto: 'nav.perfil', icono: ICONOS.perfil, aviso: 'reservas' },
+  { id: 'botonPerfil', seccion: 'perfil', ruta: 'perfil', claveTexto: 'nav.perfil', icono: ICONOS.perfil },
   { id: 'botonChat', seccion: 'chats', ruta: 'chats', claveTexto: 'nav.chats', icono: ICONOS.chat, aviso: 'chats' },
   { id: 'botonBusqueda', seccion: 'busqueda', ruta: 'busqueda', claveTexto: 'nav.buscar', icono: ICONOS.busqueda },
+  { id: 'botonReservas', seccion: 'reservas', ruta: 'contrataciones', claveTexto: 'nav.reservas', icono: ICONOS.reservas, aviso: 'reservas' },
   { id: 'botonAjustes', seccion: 'ajustes', ruta: 'ajustes', claveTexto: 'nav.ajustes', icono: ICONOS.ajustes },
 ];
 

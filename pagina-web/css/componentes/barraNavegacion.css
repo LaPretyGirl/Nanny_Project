@@ -1,6 +1,6 @@
 /* =========================================================
    BARRA DE NAVEGACIÓN INFERIOR
-   Perfil · Chats · Búsqueda · Ajustes
+   Perfil · Chats · Búsqueda · Reservas · Ajustes
    ========================================================= */
 
 .barra-navegacion {
@@ -11,9 +11,9 @@
   width: 100%;
   max-width: var(--ancho-maximo-app);
   height: var(--altura-barra-navegacion);
-  padding: 0 var(--espacio-3) env(safe-area-inset-bottom);
+  padding: 0 var(--espacio-2) env(safe-area-inset-bottom);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
   background: var(--color-crema);
   border-top: 2px solid var(--color-arena);
@@ -28,11 +28,12 @@
   align-items: center;
   gap: 2px;
   padding: 6px 0;
-  margin: 0 4px;
+  margin: 0 2px;
   border-radius: var(--radio-mediano);
   text-decoration: none;
   color: var(--color-texto-suave);
-  font-size: 0.75rem;
+  font-size: min(0.75rem, 3.6vw); /* que quepan los 5 nombres también con letra grande */
+  white-space: nowrap;
   font-weight: 700;
   transition: background-color 0.15s ease, color 0.15s ease;
 }

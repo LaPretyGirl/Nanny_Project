@@ -13,9 +13,11 @@
      precioEstimado (lo calcula Supabase; null si falta alguna tarifa), motivoCancelacion, canceladaPor,
      terminaEn ('2026-12-24T23:30:00', hora de Menorca) }
 
-   Reseñas: solo se puede reseñar a una canguro tras una
-   contratación ACEPTADA que ya ha TERMINADO (lo comprueba
-   también Supabase).
+   Reseñas: una por cada contratación ACEPTADA que ya ha
+   TERMINADO (lo comprueba también Supabase).
+
+   Horarios: una canguro no puede tener dos reservas a la vez
+   (lo comprueba Supabase: función comprobar_hueco_de_canguro).
    ========================================================= */
 
 import { supabase, comprobarRespuesta } from './conexionSupabase.js';
@@ -26,6 +28,12 @@ export const ESTADOS_CONTRATACION = {
   ACEPTADA: 'aceptada',
   RECHAZADA: 'rechazada',
   CANCELADA: 'cancelada',
+};
+
+/** Códigos de error que devuelve Supabase cuando el horario choca */
+export const ERRORES_DE_HORARIO = {
+  YA_PEDIDA: 'CG001', // esta familia ya ha pedido a esta canguro a esa hora
+  CANGURO_OCUPADA: 'CG002', // la canguro ya ha aceptado otra reserva a esa hora
 };
 
 /** "20:00:00" → "20:00" */
@@ -84,13 +92,28 @@ export function contarSolicitudesPendientes(canguroId) {
   ).length;
 }
 
-/** ¿Esta familia puede dejar reseña a esta canguro? */
-export function puedeResenar(familiaId, canguroId) {
+export function obtenerContratacionPorId(contratacionId) {
+  return contratacionesCargadas.find((contratacion) => contratacion.id === contratacionId) ?? null;
+}
+
+/** ¿Es un servicio terminado de esta familia? (una reseña por servicio) */
+export function sePuedeResenar(contratacion, familiaId) {
+  return contratacion.familiaId === familiaId
+    && contratacion.estado === ESTADOS_CONTRATACION.ACEPTADA
+    && haTerminado(contratacion);
+}
+
+/** ¿Ya he pedido (o tengo) a esta canguro en ese rato? Pedir a otra canguro a la misma hora sí se puede */
+export function yaLaHePedidoAEsaHora({ familiaId, canguroId, fecha, horaInicio, horaFin }) {
+  const empieza = new Date(`${fecha}T${horaInicio}`);
+  const termina = new Date(`${fecha}T${horaFin}`);
+  if (termina <= empieza) termina.setDate(termina.getDate() + 1);
   return contratacionesCargadas.some(
-    (contratacion) => contratacion.familiaId === familiaId
-      && contratacion.canguroId === canguroId
-      && contratacion.estado === ESTADOS_CONTRATACION.ACEPTADA
-      && haTerminado(contratacion),
+    (una) => una.familiaId === familiaId
+      && una.canguroId === canguroId
+      && [ESTADOS_CONTRATACION.PENDIENTE, ESTADOS_CONTRATACION.ACEPTADA].includes(una.estado)
+      && new Date(`${una.fecha}T${una.horaInicio}`) < termina
+      && new Date(una.terminaEn) > empieza,
   );
 }
 

@@ -1,6 +1,6 @@
 /* =========================================================
    PANTALLA: MIS RESERVAS (contrataciones)
-   #/contrataciones → se abre desde "Mi perfil".
+   #/contrataciones → pestaña "Reservas" de la barra.
    - Canguro: peticiones por contestar, próximas y anteriores
    - Familia: sus peticiones, próximas y anteriores
    ========================================================= */
@@ -59,7 +59,6 @@ export function pintarPantallaContrataciones(contenedor) {
   contenedor.innerHTML = `
     <section class="pantalla pantalla-contrataciones">
       <header class="cabecera-pantalla">
-        <a href="#/perfil" id="botonVolverPerfil" class="boton-volver" aria-label="${t('comun.volver')}">←</a>
         <h1>${t('contrataciones.titulo')}</h1>
       </header>
       <div id="listaContrataciones">${contenido}</div>

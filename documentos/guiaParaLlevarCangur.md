@@ -44,9 +44,10 @@ Abre una en el navegador normal y la otra en una **ventana de incógnito** (o en
 
 ### Contestar y dejar la reseña
 
-1. **Canguro**: sale un numerito en **Perfil**. Entra en **Mis reservas** y pulsa **Aceptar**.
-2. **Familia**: el numerito le sale a ella. En **Mis reservas** la verá como "Aceptada".
+1. **Canguro**: sale un numerito en **Reservas**. Entra y pulsa **Aceptar**.
+2. **Familia**: el numerito le sale a ella. En **Reservas** la verá como "Aceptada".
 3. Cuando pase la hora de fin, a la familia le sale **Deja tu reseña**. Antes no se puede.
+   Puede dejar una por cada servicio, si quiere.
    Para probarlo sin esperar, pide para **hoy** y que acabe dentro de unos minutos (acéptala antes de que acabe).
 
 ### Al terminar

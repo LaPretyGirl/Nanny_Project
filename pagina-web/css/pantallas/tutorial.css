@@ -36,8 +36,8 @@
 .dibujo-tutorial__piezas .mensaje--enviado { align-self: flex-end; }
 .dibujo-tutorial__fila { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--espacio-2); }
 .dibujo-tutorial__emoji { font-size: 2.4rem; line-height: 1.1; }
-.dibujo-tutorial__barra { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--espacio-1); padding: var(--espacio-2); border-top: 2px solid var(--color-arena); }
-.dibujo-tutorial__barra span { display: flex; flex-direction: column; align-items: center; padding: 6px 0; border: 3px solid transparent; border-radius: var(--radio-mediano); font-size: 0.8rem; color: var(--color-texto-suave); }
+.dibujo-tutorial__barra { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--espacio-1); padding: var(--espacio-2); border-top: 2px solid var(--color-arena); }
+.dibujo-tutorial__barra span { display: flex; flex-direction: column; align-items: center; padding: 6px 0; border: 3px solid transparent; border-radius: var(--radio-mediano); font-size: min(0.75rem, 3.2vw); color: var(--color-texto-suave); }
 .dibujo-tutorial__barra svg { width: 26px; height: 26px; }
 .dibujo-tutorial__barra .dibujo-tutorial__pestana--activa { border-color: var(--color-aguamarina-oscuro); background: var(--color-aguamarina-claro); color: var(--color-aguamarina-oscuro); }
 

@@ -11,7 +11,8 @@ supabase/
     ├── 20261223100000_contrataciones_y_confianza.sql   Contratar, reseñas solo tras contratar, bloqueos,
     │                                                   denuncias, certificados, 18+, entrar con Google
     ├── 20261224100000_avisos_y_favoritos.sql           Mensajes sin leer, favoritos, peticiones en directo
-    └── 20261225100000_borrar_mensajes_y_cancelar.sql   Borrar mensajes y chats, cancelar con motivo, precio estimado
+    ├── 20261225100000_borrar_mensajes_y_cancelar.sql   Borrar mensajes y chats, cancelar con motivo, precio estimado
+    └── 20261226100000_resenas_por_servicio_y_horarios.sql  Una reseña por servicio, sin dos reservas a la vez
 ```
 
 Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
@@ -41,11 +42,12 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 
 ### Reglas que pone Supabase (aunque alguien intente saltarse la web)
 
-- **Reseñas**: solo si hay una contratación **aceptada** con esa canguro y **ya ha terminado**
-  (función `puedo_resenar`). Las horas son las de Menorca.
+- **Reseñas**: una por cada contratación **aceptada** que **ya ha terminado** (función `puedo_resenar_servicio`). Las horas son las de Menorca.
 - **Contratar**: solo familias, solo a canguros reales (no de ejemplo), solo para hoy o días futuros y sin bloqueo.
 - **Estados**: la canguro acepta o rechaza; la familia retira su petición; cualquiera cancela una aceptada antes
   de que termine. Día, horas y notas no se pueden cambiar después (función `controlar_cambio_de_contratacion`).
+- **Horarios**: no se aceptan dos reservas a la vez para la misma canguro, ni que una familia la pida dos veces a la
+  vez (función `comprobar_hueco_de_canguro`, errores `CG001` y `CG002`).
 - **Bloqueos**: con un bloqueo no se pueden abrir chats, escribir mensajes ni contratar (función `hay_bloqueo`).
 - **Edad**: mínimo 18 años.
 - **Rol**: se elige una sola vez. **Certificado**: la persona solo puede ponerlo "pendiente";
@@ -65,6 +67,7 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 4. Y con `migrations/20261223100000_contrataciones_y_confianza.sql`.
 5. Y con `migrations/20261224100000_avisos_y_favoritos.sql`.
 6. Y con `migrations/20261225100000_borrar_mensajes_y_cancelar.sql`.
+7. Y con `migrations/20261226100000_resenas_por_servicio_y_horarios.sql`.
 
 Si sale `Success. No rows returned`, está bien.
 

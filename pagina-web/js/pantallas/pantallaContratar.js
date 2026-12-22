@@ -8,7 +8,7 @@
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
 import { obtenerUsuarioPorId } from '../datos/usuarios.js';
-import { pedirContratacion } from '../datos/contrataciones.js';
+import { pedirContratacion, yaLaHePedidoAEsaHora, ERRORES_DE_HORARIO } from '../datos/contrataciones.js';
 import { hayBloqueoEntre } from '../datos/bloqueos.js';
 import { ROLES } from '../datos/constantes.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
@@ -135,6 +135,8 @@ export function pintarPantallaContratar(contenedor, canguroId) {
   // Al corregir un campo en rojo, se le quita el rojo
   formulario.addEventListener('input', (evento) => {
     actualizarPrecio();
+    // El error de horario ocupado sale en "Desde": se quita al cambiar el día o cualquiera de las horas
+    if (['fecha', 'horaFin'].includes(evento.target.name)) limpiarErrorCampo(formulario.elements.horaInicio);
     if (evento.target.getAttribute('aria-invalid') === 'true') limpiarErrorCampo(evento.target);
   });
   formulario.addEventListener('submit', async (evento) => {
@@ -162,6 +164,9 @@ export function pintarPantallaContratar(contenedor, canguroId) {
     formulario.querySelectorAll('[name="edadNino"]').forEach((entrada) => {
       if (entrada.value === '') marcarCampoConError(entrada, t('contratar.error.edad'));
     });
+    if (!formulario.querySelector('.campo--error') && yaLaHePedidoAEsaHora(peticion)) {
+      marcarCampoConError(campo('#campoHoraInicio'), t('contratar.error.yaPedida'));
+    }
     if (formulario.querySelector('.campo--error')) {
       enfocarPrimerError(formulario);
       return;
@@ -171,8 +176,17 @@ export function pintarPantallaContratar(contenedor, canguroId) {
     ponerBotonCargando(botonEnviar, true);
     try {
       await pedirContratacion(peticion);
-    } catch {
+    } catch (error) {
       ponerBotonCargando(botonEnviar, false);
+      const errorDeHorario = {
+        [ERRORES_DE_HORARIO.YA_PEDIDA]: 'contratar.error.yaPedida',
+        [ERRORES_DE_HORARIO.CANGURO_OCUPADA]: 'contratar.error.ocupada',
+      }[error.code];
+      if (errorDeHorario) {
+        marcarCampoConError(campo('#campoHoraInicio'), t(errorDeHorario));
+        enfocarPrimerError(formulario);
+        return;
+      }
       mostrarAviso(t('error.conexion'), 'error');
       return;
     }

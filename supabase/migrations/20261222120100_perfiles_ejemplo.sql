@@ -41,4 +41,4 @@ values
   ('00000000-0000-4000-a000-000000000005', '00000000-0000-4000-a000-000000000008', 5, 'Encantadora. Repetiremos seguro.', now() - interval '60 days'),
   ('00000000-0000-4000-a000-000000000006', '00000000-0000-4000-a000-000000000008', 2, 'No les dio la merienda que le dejamos preparada y los niños se quejaron. No sé si repetiría.', now() - interval '25 days'),
   ('00000000-0000-4000-a000-000000000006', '00000000-0000-4000-a000-000000000010', 4, 'Mucha experiencia, muy seria. Recoge a los niños del cole siempre a su hora.', now() - interval '100 days')
-on conflict (canguro_id, autor_id) do nothing;
+on conflict do nothing;

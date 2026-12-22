@@ -88,9 +88,10 @@ pagina-web/
 | `#/chats/ID`         | `pantallas/pantallaConversacion.js`    | Un chat abierto                         |
 | `#/busqueda`         | `pantallas/pantallaBusqueda.js`        | 3ª pestaña: buscar y filtrar canguros   |
 | `#/canguro/ID`       | `pantallas/pantallaDetalleCanguro.js`  | Perfil de una canguro + reseñas         |
-| `#/ajustes`          | `pantallas/pantallaAjustes.js`         | 4ª pestaña: ajustes, personas bloqueadas, textos legales |
+| `#/ajustes`          | `pantallas/pantallaAjustes.js`         | 5ª pestaña: ajustes, personas bloqueadas, textos legales |
 | `#/contratar/ID`     | `pantallas/pantallaContratar.js`       | Una familia pide canguro: día, horas, niños, notas |
-| `#/contrataciones`   | `pantallas/pantallaContrataciones.js`  | Mis reservas: contestar, cancelar, dejar reseña |
+| `#/contrataciones`   | `pantallas/pantallaContrataciones.js`  | 4ª pestaña, mis reservas: contestar, cancelar, dejar reseña |
+| `#/resena/ID`        | `pantallas/pantallaResena.js`          | Reseña de un servicio terminado (ID de la contratación) |
 | `#/denunciar/ID`     | `pantallas/pantallaDenunciar.js`       | Denunciar a alguien (y bloquearla a la vez) |
 | `#/elegir-rol`       | `pantallas/pantallaElegirRol.js`       | Cuentas nuevas de Google: ¿canguro o familia? |
 | `#/tutorial`         | `pantallas/pantallaTutorial.js`        | Tutorial paso a paso (familia o canguro), con y sin sesión |
@@ -100,7 +101,7 @@ pagina-web/
 ## Contratar, reseñas y seguridad
 
 - **Contratar**: en el perfil de una canguro, la familia pulsa **📅 Pedir canguro**. La canguro la ve en
-  **Mi perfil → Mis reservas** y la acepta o rechaza. Cualquiera de las dos puede cancelar antes del servicio.
+  **Reservas** (4ª pestaña) y la acepta o rechaza. Cualquiera de las dos puede cancelar antes del servicio.
 - **Precio aproximado**: suma el precio por hora de cada niño según su edad y lo multiplica por las horas
   (`logica/precioEstimado.js`). Si la canguro no tiene precio para alguna edad, se avisa y no se calcula.
 - **Cancelar una reserva aceptada**: las dos pueden, pero hay que escribir el motivo; se manda solo por el chat.
@@ -110,6 +111,9 @@ pagina-web/
 - **Sin dinero en la app**: Cangur no cobra ni gestiona pagos. El precio se acuerda fuera (se avisa en pantalla).
 - **Reseñas**: solo puede dejarlas la familia que ha contratado a esa canguro por la app, y cuando el
   servicio ya ha terminado. Lo comprueba la web y también Supabase (no se puede saltar).
+  Hay **una por servicio**, siempre opcional: si la canguro ha venido 3 veces, se pueden dejar 3 (`#/resena/ID`).
+- **Horarios**: una familia no puede pedir dos veces a la misma canguro a la vez, y una canguro no puede tener dos
+  reservas aceptadas a la vez. Pedir a dos canguros distintas a la misma hora sí se puede.
 - **Certificado de delitos sexuales**: la canguro lo sube desde Mi perfil; cuando se revisa, sale la insignia
   **✅ Certificado** en su tarjeta y su perfil, y se puede filtrar "solo verificadas" en la búsqueda.
 - **Denunciar y bloquear**: desplegable **🛡️ Seguridad** en el perfil de una canguro y en cada chat.
@@ -118,7 +122,7 @@ pagina-web/
 
 ## Avisos, favoritos e instalar como app
 
-- **Numeritos de la barra**: Chats → mensajes sin leer. Perfil → peticiones por contestar (canguro) o
+- **Numeritos de la barra**: Chats → mensajes sin leer. Reservas → peticiones por contestar (canguro) o
   respuestas nuevas (familia). Se actualizan en directo y también salen en el título de la pestaña.
   Solo avisan con la web o la app abierta: no son notificaciones del móvil.
 - **Favoritos**: corazón en cada tarjeta y en el perfil; el botón **❤️ Favoritas** de la búsqueda enseña solo

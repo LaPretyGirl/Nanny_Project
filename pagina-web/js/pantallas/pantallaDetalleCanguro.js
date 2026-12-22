@@ -4,15 +4,15 @@
    Desde aquí una familia puede:
    - contratarla (pedirle un día y unas horas)
    - enviarle un mensaje
-   - dejar una reseña, SOLO si ya la ha contratado y el servicio ha terminado
+   - ir a dejar una reseña, SOLO si tiene un servicio terminado sin reseñar
    - denunciarla o bloquearla
    ========================================================= */
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
 import { obtenerUsuarioPorId } from '../datos/usuarios.js';
-import { obtenerResenaDeAutor, guardarResena } from '../datos/resenas.js';
 import { obtenerOCrearChatEntre } from '../datos/chats.js';
-import { puedeResenar } from '../datos/contrataciones.js';
+import { obtenerContratacionesDeUsuario, sePuedeResenar } from '../datos/contrataciones.js';
+import { obtenerResenaDeServicio } from '../datos/resenas.js';
 import { hayBloqueoEntre } from '../datos/bloqueos.js';
 import { ROLES } from '../datos/constantes.js';
 import { obtenerMotivoNoPuedeContratar } from './pantallaContratar.js';
@@ -20,31 +20,15 @@ import { crearHtmlBotonFavorito, activarBotonesFavorito } from '../componentes/b
 import { crearHtmlAccionesSeguridad, activarAccionesSeguridad } from '../componentes/accionesSeguridad.js';
 import { crearHtmlCabeceraPerfil, crearHtmlFichaCanguro } from '../componentes/fichaPerfil.js';
 import { crearHtmlSeccionResenas } from '../componentes/listaResenas.js';
-import { crearHtmlSelectorEstrellas } from '../componentes/estrellas.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { ponerBotonCargando } from '../componentes/botonCargando.js';
-import { escaparHtml } from '../utilidades/texto.js';
 import { navegarA } from '../utilidades/navegacion.js';
 import { t } from '../idiomas/idiomas.js';
 
-/** Por qué todavía no puede dejar reseña (en vez del formulario) */
+/** Por qué todavía no puede dejar reseña */
 function crearHtmlSinPermisoParaResenar(usuarioActual) {
   const clave = usuarioActual.rol === ROLES.CLIENTE ? 'detalle.resenaSoloTrasContratar' : 'detalle.resenaSoloFamilias';
   return `<p class="tarjeta aviso-resena">🔒 ${t(clave)}</p>`;
-}
-
-function crearHtmlFormularioResena(resenaExistente) {
-  return `
-    <form id="formularioResena" class="tarjeta formulario" novalidate>
-      <h2 class="titulo-seccion">${t(resenaExistente ? 'detalle.tuResena' : 'detalle.dejaResena')}</h2>
-      ${crearHtmlSelectorEstrellas('puntuacion', resenaExistente?.puntuacion ?? 0)}
-      <textarea id="campoTextoResena" name="texto" class="campo__entrada" maxlength="800"
-        placeholder="${t('detalle.resenaPlaceholder')}">${escaparHtml(resenaExistente?.texto ?? '')}</textarea>
-      <p id="mensajeErrorFormulario" class="formulario__error" hidden></p>
-      <button type="submit" id="botonPublicarResena" class="boton boton--principal">
-        ${t(resenaExistente ? 'detalle.actualizarResena' : 'detalle.publicarResena')}
-      </button>
-    </form>`;
 }
 
 export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
@@ -59,15 +43,21 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
 
   const esMiPerfil = canguro.id === usuarioActual.id;
   const hayBloqueo = hayBloqueoEntre(usuarioActual.id, canguro.id);
-  const resenaExistente = obtenerResenaDeAutor(canguro.id, usuarioActual.id);
-  const puedeEscribirResena = !esMiPerfil && puedeResenar(usuarioActual.id, canguro.id);
+  // Servicios terminados con esta canguro (hay una reseña por servicio)
+  const serviciosTerminados = obtenerContratacionesDeUsuario(usuarioActual.id)
+    .filter((una) => una.canguroId === canguro.id && sePuedeResenar(una, usuarioActual.id));
+  const servicioSinResena = serviciosTerminados.findLast((una) => !obtenerResenaDeServicio(una.id));
   // Contratar: solo familias, y no con perfiles de ejemplo ni con bloqueo
   const motivoNoPuedeContratar = obtenerMotivoNoPuedeContratar(usuarioActual, canguro);
   const mostrarBotonContratar = usuarioActual.rol === ROLES.CLIENTE;
 
   let htmlResena = '';
   if (!esMiPerfil && !hayBloqueo) {
-    htmlResena = puedeEscribirResena ? crearHtmlFormularioResena(resenaExistente) : crearHtmlSinPermisoParaResenar(usuarioActual);
+    if (servicioSinResena) {
+      htmlResena = `<a href="#/resena/${encodeURIComponent(servicioSinResena.id)}" id="botonDejarResena" class="boton boton--principal">⭐ ${t('contrataciones.dejarResena')}</a>`;
+    } else if (!serviciosTerminados.length) {
+      htmlResena = crearHtmlSinPermisoParaResenar(usuarioActual);
+    }
   }
 
   let htmlAcciones = '';
@@ -135,33 +125,6 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
   // --- "Reseñas" baja hasta la sección sin cambiar la ruta ---
   contenedor.querySelector('#botonVerResenas').addEventListener('click', (evento) => {
     evento.preventDefault();
-    contenedor.querySelector('#seccionResenas').scrollIntoView({ behavior: 'smooth' });
-  });
-
-  // --- Publicar reseña (solo existe el formulario si ya la ha contratado) ---
-  const formularioResena = contenedor.querySelector('#formularioResena');
-  formularioResena?.addEventListener('submit', async (evento) => {
-    evento.preventDefault();
-    const datos = new FormData(formularioResena);
-    const puntuacion = Number(datos.get('puntuacion'));
-    const mensajeError = formularioResena.querySelector('#mensajeErrorFormulario');
-
-    if (!puntuacion) {
-      mensajeError.textContent = t('detalle.elegirEstrellas');
-      mensajeError.hidden = false;
-      return;
-    }
-    const botonPublicar = formularioResena.querySelector('#botonPublicarResena');
-    ponerBotonCargando(botonPublicar, true);
-    try {
-      await guardarResena({ canguroId: canguro.id, autorId: usuarioActual.id, puntuacion, texto: datos.get('texto') ?? '' });
-    } catch {
-      ponerBotonCargando(botonPublicar, false);
-      mostrarAviso(t('error.conexion'), 'error');
-      return;
-    }
-    mostrarAviso(t('detalle.graciasResena'), 'exito');
-    pintarPantallaDetalleCanguro(contenedor, canguroId);
     contenedor.querySelector('#seccionResenas').scrollIntoView({ behavior: 'smooth' });
   });
 }

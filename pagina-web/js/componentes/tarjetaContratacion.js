@@ -6,14 +6,15 @@
    Canguro + pendiente          → Aceptar / Rechazar
    Familia + pendiente          → Retirar petición
    Aceptada y sin terminar      → Cancelar (las dos; hay que escribir el motivo)
-   Familia + aceptada terminada → Dejar reseña
+   Familia + aceptada terminada → Dejar (o cambiar) la reseña de ese servicio
    Siempre (sin bloqueo)        → Escribir (abre el chat)
    ========================================================= */
 
 import {
-  ESTADOS_CONTRATACION, haTerminado, cambiarEstadoContratacion, cancelarReserva,
+  ESTADOS_CONTRATACION, haTerminado, cambiarEstadoContratacion, cancelarReserva, sePuedeResenar, ERRORES_DE_HORARIO,
 } from '../datos/contrataciones.js';
 import { obtenerUsuarioPorId } from '../datos/usuarios.js';
+import { obtenerResenaDeServicio } from '../datos/resenas.js';
 import { obtenerOCrearChatEntre } from '../datos/chats.js';
 import { hayBloqueoEntre } from '../datos/bloqueos.js';
 import { crearHtmlAvatar } from './avatar.js';
@@ -60,8 +61,9 @@ function crearHtmlBotonesAcciones(contratacion, miId) {
   if (contratacion.estado === ESTADOS_CONTRATACION.ACEPTADA && !terminada) {
     botones.push(boton('cancelar', t('contrataciones.cancelar'), 'boton--secundario'));
   }
-  if (!soyCanguro && contratacion.estado === ESTADOS_CONTRATACION.ACEPTADA && terminada) {
-    botones.push(`<a href="#/canguro/${encodeURIComponent(contratacion.canguroId)}" class="boton boton--principal boton--pequeno">⭐ ${t('contrataciones.dejarResena')}</a>`);
+  if (sePuedeResenar(contratacion, miId)) {
+    const yaResenada = obtenerResenaDeServicio(contratacion.id);
+    botones.push(`<a href="#/resena/${encodeURIComponent(contratacion.id)}" class="boton ${yaResenada ? 'boton--secundario' : 'boton--principal'} boton--pequeno">⭐ ${t(yaResenada ? 'contrataciones.cambiarResena' : 'contrataciones.dejarResena')}</a>`);
   }
   if (!hayBloqueoEntre(miId, otroId)) {
     botones.push(boton('escribir', `💬 ${t('contrataciones.escribir')}`, 'boton--suave'));
@@ -170,9 +172,9 @@ export function activarTarjetasContratacion(contenedor, contrataciones, miId, al
     ponerBotonCargando(boton, true);
     try {
       await cambiarEstadoContratacion(contratacion.id, ESTADO_POR_ACCION[accion]);
-    } catch {
+    } catch (error) {
       ponerBotonCargando(boton, false);
-      mostrarAviso(t('error.conexion'), 'error');
+      mostrarAviso(t(error.code === ERRORES_DE_HORARIO.CANGURO_OCUPADA ? 'contrataciones.yaTienesOtra' : 'error.conexion'), 'error');
       return;
     }
     mostrarAviso(t(`contrataciones.hecho.${accion}`), 'exito');

@@ -36,6 +36,7 @@ import { pintarPantallaAjustes } from './pantallas/pantallaAjustes.js';
 import { pintarPantallaElegirRol } from './pantallas/pantallaElegirRol.js';
 import { pintarPantallaContratar } from './pantallas/pantallaContratar.js';
 import { pintarPantallaContratacionesEnDirecto } from './pantallas/pantallaContrataciones.js';
+import { pintarPantallaResena } from './pantallas/pantallaResena.js';
 import { pintarPantallaDenunciar } from './pantallas/pantallaDenunciar.js';
 import { pintarPantallaTutorial } from './pantallas/pantallaTutorial.js';
 import { pintarPantallaPrivacidad, pintarPantallaCondiciones } from './pantallas/pantallaLegal.js';
@@ -63,7 +64,8 @@ const RUTAS = [
   { patron: /^ajustes$/, pintar: pintarPantallaAjustes, seccion: 'ajustes' },
   { patron: /^elegir-rol$/, pintar: pintarPantallaElegirRol, seccion: null },
   { patron: /^contratar\/([\w-]+)$/, pintar: pintarPantallaContratar, seccion: 'busqueda' },
-  { patron: /^contrataciones$/, pintar: pintarPantallaContratacionesEnDirecto, seccion: 'perfil' },
+  { patron: /^contrataciones$/, pintar: pintarPantallaContratacionesEnDirecto, seccion: 'reservas' },
+  { patron: /^resena\/([\w-]+)$/, pintar: pintarPantallaResena, seccion: 'reservas' },
   { patron: /^denunciar\/([\w-]+)$/, pintar: pintarPantallaDenunciar, seccion: null },
   { patron: /^tutorial(?:\/(canguro|cliente)(?:\/(\d+))?)?$/, pintar: pintarPantallaTutorial, seccion: null, paraTodos: true, sinRecargar: true },
   { patron: /^privacidad$/, pintar: pintarPantallaPrivacidad, seccion: 'ajustes', paraTodos: true },

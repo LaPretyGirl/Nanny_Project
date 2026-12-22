@@ -12,6 +12,7 @@ function crearSvg(contenido) {
 export const ICONOS = {
   perfil: crearSvg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),
   chat: crearSvg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>'),
+  reservas: crearSvg('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/>'),
   busqueda: crearSvg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>'),
   ajustes: crearSvg(
     '<circle cx="12" cy="12" r="3"/>' +
