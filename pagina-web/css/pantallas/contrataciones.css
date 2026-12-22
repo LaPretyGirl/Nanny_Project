@@ -73,3 +73,19 @@
 }
 
 .acciones-perfil__nota { text-align: center; font-size: 0.85rem; margin-top: calc(-1 * var(--espacio-2)); }
+
+/* --- Precio aproximado (al pedir y en cada reserva) --- */
+.precio-estimado {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--espacio-1) var(--espacio-3);
+  padding: var(--espacio-4);
+  border-radius: var(--radio-grande);
+  background: var(--color-aguamarina-claro);
+  color: var(--color-marron-oscuro);
+  font-weight: 700;
+}
+.precio-estimado strong { font-size: 1.6rem; line-height: 1.1; }
+.precio-estimado small { grid-column: 1 / -1; font-size: 0.9rem; font-weight: 600; }
+.tarjeta-contratacion__motivo { padding: var(--espacio-2) var(--espacio-3); border-radius: var(--radio-pequeno); background: var(--color-error-fondo); overflow-wrap: anywhere; }

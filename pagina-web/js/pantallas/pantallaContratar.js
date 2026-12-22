@@ -2,7 +2,8 @@
    PANTALLA: PEDIR CANGURO (contratar)
    #/contratar/ID → una familia pide a una canguro un día y unas horas.
    La canguro lo verá en "Mis reservas" y podrá aceptar o rechazar.
-   Sin pagos: el dinero se acuerda fuera de la app.
+   Enseña un precio aproximado, pero sin pagos: el dinero se
+   acuerda fuera de la app.
    ========================================================= */
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
@@ -16,11 +17,30 @@ import { ponerBotonCargando } from '../componentes/botonCargando.js';
 import {
   marcarCampoConError, limpiarErroresFormulario, limpiarErrorCampo, enfocarPrimerError,
 } from '../componentes/validacionCampos.js';
-import { escaparHtml, obtenerFechaDeHoy } from '../utilidades/texto.js';
+import {
+  crearHtmlSelectorNinos, activarSelectorNinos, obtenerEdadesElegidas, MAXIMO_NINOS,
+} from '../componentes/selectorNinos.js';
+import { calcularPrecioEstimado } from '../logica/precioEstimado.js';
+import { leerEdades, escribirEdades, formatearListaEdades } from '../utilidades/edadesNinos.js';
+import {
+  escaparHtml, obtenerFechaDeHoy, formatearImporte, formatearNumero, formatearPrecio,
+} from '../utilidades/texto.js';
 import { navegarA } from '../utilidades/navegacion.js';
 import { t } from '../idiomas/idiomas.js';
 
-const MAXIMO_NINOS = 10;
+/** "💶 Precio aproximado: 37,50 €" con la cuenta debajo; se actualiza al cambiar horas o niños */
+function crearHtmlPrecioEstimado(canguro, datos) {
+  const cabecera = `<span>💶 ${t('precio.aproximado')}</span>`;
+  if (!canguro.tarifas?.length) return `${cabecera}<small>${t('precio.sinTarifas')}</small>`;
+  const precio = calcularPrecioEstimado(canguro, datos);
+  if (!precio) return `${cabecera}<small>${t('precio.faltanDatos')}</small>`;
+  if (precio.edadesSinPrecio.length) {
+    return `${cabecera}<small>${t('precio.edadSinTarifa', { edades: formatearListaEdades(precio.edadesSinPrecio) })}</small>`;
+  }
+  return `
+    ${cabecera}<strong>${formatearImporte(precio.total)}</strong>
+    <small>${t('precio.cuenta', { horas: formatearNumero(precio.horas, 2), precio: formatearPrecio(precio.precioPorHora) })}</small>`;
+}
 
 /** ¿Puede esta persona pedir a esta canguro? Devuelve la clave del motivo si NO puede */
 export function obtenerMotivoNoPuedeContratar(usuarioActual, canguro) {
@@ -63,6 +83,7 @@ export function pintarPantallaContratar(contenedor, canguroId) {
 
       <form id="formularioContratar" class="formulario" novalidate>
         <fieldset class="formulario__grupo">
+          <legend>📅 ${t('contratar.cuando')}</legend>
           <label class="campo">
             <span class="campo__etiqueta">${t('contratar.dia')}</span>
             <input class="campo__entrada" type="date" name="fecha" id="campoFechaContratacion" min="${obtenerFechaDeHoy()}">
@@ -70,32 +91,30 @@ export function pintarPantallaContratar(contenedor, canguroId) {
           <div class="formulario__fila">
             <label class="campo">
               <span class="campo__etiqueta">${t('contratar.desde')}</span>
-              <input class="campo__entrada" type="time" name="horaInicio" id="campoHoraInicio" step="900">
+              <input class="campo__entrada" type="time" name="horaInicio" id="campoHoraInicio">
             </label>
             <label class="campo">
               <span class="campo__etiqueta">${t('contratar.hasta')}</span>
-              <input class="campo__entrada" type="time" name="horaFin" id="campoHoraFin" step="900">
+              <input class="campo__entrada" type="time" name="horaFin" id="campoHoraFin">
             </label>
           </div>
           <p class="campo__ayuda">${t('contratar.ayudaNoche')}</p>
-          <div class="formulario__fila">
-            <label class="campo">
-              <span class="campo__etiqueta">${t('contratar.numeroNinos')}</span>
-              <input class="campo__entrada" type="number" name="numeroNinos" id="campoNumeroNinos" min="1" max="${MAXIMO_NINOS}" value="1">
-            </label>
-            <label class="campo">
-              <span class="campo__etiqueta">${t('contratar.edades')}</span>
-              <input class="campo__entrada" type="text" name="edadesNinos" id="campoEdadesContratacion" maxlength="100"
-                     placeholder="${t('formulario.edadesNinosEjemplo')}" value="${escaparHtml(usuarioActual.edadesNinos ?? '')}">
-            </label>
-          </div>
+        </fieldset>
+
+        <fieldset class="formulario__grupo">
+          <legend>👧 ${t('contratar.quien')}</legend>
+          ${crearHtmlSelectorNinos(leerEdades(usuarioActual.edadesNinos).slice(0, MAXIMO_NINOS))}
+        </fieldset>
+
+        <fieldset class="formulario__grupo">
+          <legend>📝 ${t('contratar.notas')}</legend>
           <label class="campo">
-            <span class="campo__etiqueta">${t('contratar.notas')}</span>
-            <textarea class="campo__entrada" name="notas" id="campoNotasContratacion" maxlength="1000"
+            <textarea class="campo__entrada" name="notas" id="campoNotasContratacion" maxlength="1000" aria-label="${t('contratar.notas')}"
                       placeholder="${t('contratar.notasEjemplo')}"></textarea>
           </label>
         </fieldset>
 
+        <div id="precioEstimado" class="precio-estimado" aria-live="polite"></div>
         <p class="aviso-dinero">💶 ${t('contratar.avisoDinero')}</p>
 
         <button type="submit" id="botonEnviarPeticion" class="boton boton--principal boton--ancho">${t('contratar.enviar')}</button>
@@ -103,22 +122,34 @@ export function pintarPantallaContratar(contenedor, canguroId) {
     </section>`;
 
   const formulario = contenedor.querySelector('#formularioContratar');
+  const actualizarPrecio = () => {
+    formulario.querySelector('#precioEstimado').innerHTML = crearHtmlPrecioEstimado(canguro, {
+      edades: obtenerEdadesElegidas(formulario),
+      horaInicio: formulario.elements.horaInicio.value,
+      horaFin: formulario.elements.horaFin.value,
+    });
+  };
+  activarSelectorNinos(formulario, actualizarPrecio);
+  actualizarPrecio();
+
   // Al corregir un campo en rojo, se le quita el rojo
   formulario.addEventListener('input', (evento) => {
+    actualizarPrecio();
     if (evento.target.getAttribute('aria-invalid') === 'true') limpiarErrorCampo(evento.target);
   });
   formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     limpiarErroresFormulario(formulario);
     const datos = new FormData(formulario);
+    const edades = obtenerEdadesElegidas(formulario);
     const peticion = {
       familiaId: usuarioActual.id,
       canguroId: canguro.id,
       fecha: datos.get('fecha'),
       horaInicio: datos.get('horaInicio'),
       horaFin: datos.get('horaFin'),
-      numeroNinos: Number(datos.get('numeroNinos')),
-      edadesNinos: datos.get('edadesNinos') ?? '',
+      numeroNinos: edades.length,
+      edadesNinos: escribirEdades(edades),
       notas: datos.get('notas') ?? '',
     };
 
@@ -128,9 +159,9 @@ export function pintarPantallaContratar(contenedor, canguroId) {
     if (!peticion.horaInicio) marcarCampoConError(campo('#campoHoraInicio'), t('contratar.error.hora'));
     if (!peticion.horaFin) marcarCampoConError(campo('#campoHoraFin'), t('contratar.error.hora'));
     if (peticion.horaInicio && peticion.horaInicio === peticion.horaFin) marcarCampoConError(campo('#campoHoraFin'), t('contratar.error.mismaHora'));
-    if (!(peticion.numeroNinos >= 1 && peticion.numeroNinos <= MAXIMO_NINOS)) {
-      marcarCampoConError(campo('#campoNumeroNinos'), t('contratar.error.ninos', { maximo: MAXIMO_NINOS }));
-    }
+    formulario.querySelectorAll('[name="edadNino"]').forEach((entrada) => {
+      if (entrada.value === '') marcarCampoConError(entrada, t('contratar.error.edad'));
+    });
     if (formulario.querySelector('.campo--error')) {
       enfocarPrimerError(formulario);
       return;

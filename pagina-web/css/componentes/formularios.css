@@ -10,6 +10,7 @@
 }
 
 .formulario__grupo {
+  min-width: 0;
   border: none;
   padding: var(--espacio-4);
   background: var(--color-crema);
@@ -36,6 +37,7 @@
 }
 
 .campo {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--espacio-1);
@@ -66,6 +68,19 @@
   border-color: var(--color-aguamarina);
   box-shadow: 0 0 0 4px var(--color-aguamarina-claro);
 }
+
+/* El iPhone dibuja las fechas y horas a su manera (más anchas que su hueco,
+   centradas y sin altura si están vacías): así quedan como los demás campos */
+input[type='date'].campo__entrada,
+input[type='time'].campo__entrada {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  min-height: 50px;
+  text-align: left;
+}
+.campo__entrada::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
 
 textarea.campo__entrada {
   min-height: 96px;

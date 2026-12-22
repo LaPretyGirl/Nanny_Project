@@ -19,6 +19,10 @@
    - mostrarErrorFormulario():    marca en rojo lo que está mal
    ========================================================= */
 
+import {
+  crearHtmlSelectorNinos, activarSelectorNinos, obtenerEdadesElegidas, MAXIMO_NINOS,
+} from './selectorNinos.js';
+import { EDAD_MAXIMA_NINO, escribirEdades, leerEdades } from '../utilidades/edadesNinos.js';
 import { crearHtmlAvatar } from './avatar.js';
 import { crearHtmlGrupoChips } from './grupoChips.js';
 import { mostrarAviso } from './aviso.js';
@@ -154,11 +158,8 @@ function crearHtmlSeccionExtraCliente(usuario) {
   return `
     <fieldset class="formulario__grupo">
       <legend>${t('formulario.familia.titulo')}</legend>
-      <label class="campo">
-        <span class="campo__etiqueta">${t('formulario.edadesNinos')}</span>
-        <input class="campo__entrada" type="text" name="edadesNinos" id="campoEdadesNinos"
-               placeholder="${t('formulario.edadesNinosEjemplo')}" value="${escaparHtml(usuario.edadesNinos ?? '')}">
-      </label>
+      <span class="campo__etiqueta">${t('formulario.edadesNinos')}</span>
+      ${crearHtmlSelectorNinos(leerEdades(usuario.edadesNinos).slice(0, MAXIMO_NINOS))}
     </fieldset>`;
 }
 
@@ -202,6 +203,8 @@ export function activarFormularioPerfil(formulario) {
     }
     evento.target.closest('.fila-tarifa')?.classList.remove('fila-tarifa--error');
   });
+
+  activarSelectorNinos(formulario); // solo en el bloque "extra" de familias
 
   // --- Foto: al elegirla, se reduce y se enseña (solo en el bloque "informacion") ---
   const campoFoto = formulario.querySelector('#campoFoto');
@@ -271,8 +274,8 @@ export function leerDatosFormularioPerfil(formulario, rol) {
       .sort((a, b) => (a.edadMinima ?? 0) - (b.edadMinima ?? 0));
   }
 
-  if (rol === ROLES.CLIENTE && tieneCampo('edadesNinos')) {
-    perfil.edadesNinos = (datos.get('edadesNinos') ?? '').trim();
+  if (rol === ROLES.CLIENTE && tieneCampo('edadNino')) {
+    perfil.edadesNinos = escribirEdades(obtenerEdadesElegidas(formulario));
   }
 
   return perfil;
@@ -280,6 +283,10 @@ export function leerDatosFormularioPerfil(formulario, rol) {
 
 function tarifaEstaIncompleta(tarifa) {
   return tarifa.edadMinima === null || tarifa.edadMaxima === null || tarifa.precioHora === null;
+}
+
+function tarifaFueraDeRango({ edadMinima, edadMaxima, precioHora }) {
+  return [edadMinima, edadMaxima].some((edad) => edad < 0 || edad > EDAD_MAXIMA_NINO) || precioHora < 0;
 }
 
 /**
@@ -298,6 +305,9 @@ export function validarPerfil(perfil, rol) {
   }
   if (perfil.tarifas?.some(tarifaEstaIncompleta)) {
     return { tipo: 'tarifas', mensaje: t('error.tarifaIncompleta') };
+  }
+  if (perfil.tarifas?.some(tarifaFueraDeRango)) {
+    return { tipo: 'tarifas', mensaje: t('error.tarifaFueraDeRango') };
   }
   if (perfil.tarifas?.some((tarifa) => tarifa.edadMinima > tarifa.edadMaxima)) {
     return { tipo: 'tarifas', mensaje: t('error.tarifaAlReves') };
@@ -320,7 +330,8 @@ export function mostrarErrorFormulario(formulario, error) {
       const valores = [...fila.querySelectorAll('input')].map((entrada) => entrada.value);
       const rellenos = valores.filter((valor) => valor !== '').length;
       const edadAlReves = rellenos === 3 && Number(valores[0]) > Number(valores[1]);
-      if ((rellenos > 0 && rellenos < 3) || edadAlReves) {
+      const [edadMinima, edadMaxima, precioHora] = valores.map(Number);
+      if ((rellenos > 0 && rellenos < 3) || edadAlReves || tarifaFueraDeRango({ edadMinima, edadMaxima, precioHora })) {
         fila.classList.add('fila-tarifa--error');
       }
     });

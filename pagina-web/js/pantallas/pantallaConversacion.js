@@ -6,10 +6,11 @@
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
 import {
-  obtenerChatPorId, obtenerOtroParticipante, enviarMensaje, marcarChatComoLeido,
+  obtenerChatPorId, obtenerOtroParticipante, enviarMensaje, eliminarMensaje, marcarChatComoLeido,
 } from '../datos/chats.js';
 import { EVENTO_NOVEDADES, TIPOS_NOVEDAD } from '../datos/avisosEnDirecto.js';
 import { actualizarNumerosAvisos } from '../componentes/barraNavegacion.js';
+import { preguntar } from '../componentes/dialogo.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { ICONOS } from '../componentes/iconos.js';
@@ -24,16 +25,25 @@ function crearHtmlMensaje(mensaje, usuarioActualId) {
   const tipo = mensaje.autorId === usuarioActualId ? 'enviado' : 'recibido';
   // Sin saltos de línea dentro del div: el CSS respeta los saltos (pre-line) del texto del mensaje
   const hora = `<span class="mensaje__hora">${formatearHoraMensaje(mensaje.fecha)}</span>`;
-  return `<div class="mensaje mensaje--${tipo}">${escaparHtml(mensaje.texto)}${hora}</div>`;
+  if (mensaje.eliminado) {
+    return `<div class="mensaje mensaje--${tipo} mensaje--eliminado">${t('conversacion.eliminado')}${hora}</div>`;
+  }
+  const globo = `<div class="mensaje mensaje--${tipo}">${escaparHtml(mensaje.texto)}${hora}</div>`;
+  // Los míos llevan una papelera al lado, por si me he equivocado
+  return tipo === 'recibido' ? globo : `
+    <div class="mensaje-mio">
+      <button type="button" class="boton-borrar" data-eliminar-mensaje="${mensaje.id}" aria-label="${t('conversacion.eliminar')}" title="${t('comun.borrar')}">${ICONOS.papelera}</button>
+      ${globo}
+    </div>`;
 }
 
-function pintarMensajes(contenedor, chatId, usuarioActualId) {
+function pintarMensajes(contenedor, chatId, usuarioActualId, { bajar = true } = {}) {
   const chat = obtenerChatPorId(chatId);
   const listaMensajes = contenedor.querySelector('#listaMensajes');
   listaMensajes.innerHTML = chat.mensajes.length
     ? chat.mensajes.map((mensaje) => crearHtmlMensaje(mensaje, usuarioActualId)).join('')
     : `<p class="texto-suave mensaje-vacio">${t('conversacion.primerMensaje')}</p>`;
-  window.scrollTo(0, document.body.scrollHeight);
+  if (bajar) window.scrollTo(0, document.body.scrollHeight);
   // Lo que se ve en pantalla ya está leído
   marcarChatComoLeido(chatId, usuarioActualId);
   actualizarNumerosAvisos();
@@ -85,7 +95,24 @@ export function pintarPantallaConversacion(contenedor, chatId) {
 
   const formulario = contenedor.querySelector('#formularioMensaje');
   const campoMensaje = contenedor.querySelector('#campoMensaje');
-  campoMensaje.focus();
+  // En el móvil no se abre el teclado solo: así se ve la conversación entera al entrar
+  if (!window.matchMedia('(pointer: coarse)').matches) campoMensaje.focus();
+  // Al pulsar "enviar" el teclado sigue abierto, para poder escribir otro mensaje
+  contenedor.querySelector('#botonEnviarMensaje').addEventListener('pointerdown', (evento) => evento.preventDefault());
+
+  contenedor.querySelector('#listaMensajes').addEventListener('click', async (evento) => {
+    const boton = evento.target.closest('[data-eliminar-mensaje]');
+    if (!boton) return;
+    const seguro = await preguntar({ titulo: t('conversacion.confirmarEliminar'), texto: t('conversacion.confirmarEliminarTexto'), textoBoton: t('comun.borrar') });
+    if (!seguro) return;
+    try {
+      await eliminarMensaje(chatId, Number(boton.dataset.eliminarMensaje));
+    } catch {
+      mostrarAviso(t('error.conexion'), 'error');
+      return;
+    }
+    pintarMensajes(contenedor, chatId, usuarioActual.id, { bajar: false });
+  });
 
   formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
@@ -111,6 +138,12 @@ export function pintarPantallaConversacion(contenedor, chatId) {
     }
   };
   window.addEventListener(EVENTO_NOVEDADES, alHaberNovedades);
+  // Al abrirse el teclado, el último mensaje sigue a la vista
+  const alCambiarAltura = () => { if (document.activeElement === campoMensaje) window.scrollTo(0, document.body.scrollHeight); };
+  window.visualViewport?.addEventListener('resize', alCambiarAltura);
   // Al salir de la pantalla, el router llama a esta función y se deja de escuchar
-  return () => window.removeEventListener(EVENTO_NOVEDADES, alHaberNovedades);
+  return () => {
+    window.removeEventListener(EVENTO_NOVEDADES, alHaberNovedades);
+    window.visualViewport?.removeEventListener('resize', alCambiarAltura);
+  };
 }

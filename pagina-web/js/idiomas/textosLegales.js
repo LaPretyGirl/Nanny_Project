@@ -56,6 +56,7 @@ export const TEXTOS_LEGALES = {
         'Autoridades, solo si la ley lo exige.',
       ]],
       ['Cuánto tiempo', [
+        'Puedes borrar tus mensajes: su texto se elimina para las dos personas. Si borras un chat, la otra persona lo conserva.',
         'Mientras tengas la cuenta. Si la borras (Ajustes → Eliminar cuenta), se borran tu perfil, foto, certificado, chats, peticiones y reseñas. Las denuncias pueden guardarse hasta 1 año más por seguridad.',
       ]],
       ['Tus derechos', [
@@ -132,6 +133,7 @@ export const TEXTOS_LEGALES = {
         'Autoritats, només si la llei ho exigeix.',
       ]],
       ['Quant de temps', [
+        'Pots esborrar els teus missatges: el text s\'elimina per a les dues persones. Si esborres un xat, l\'altra persona el conserva.',
         'Mentre tenguis el compte. Si l\'esborres (Ajustos → Eliminar compte), s\'esborren el teu perfil, foto, certificat, xats, peticions i ressenyes. Les denúncies es poden guardar fins a 1 any més per seguretat.',
       ]],
       ['Els teus drets', [
@@ -208,6 +210,7 @@ export const TEXTOS_LEGALES = {
         'Authorities, only when required by law.',
       ]],
       ['How long', [
+        'You can delete your messages: their text is removed for both people. If you delete a chat, the other person keeps it.',
         'While you have an account. If you delete it (Settings → Delete account), your profile, photo, certificate, chats, requests and reviews are deleted. Reports may be kept for up to 1 more year for safety.',
       ]],
       ['Your rights', [

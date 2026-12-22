@@ -101,6 +101,12 @@ pagina-web/
 
 - **Contratar**: en el perfil de una canguro, la familia pulsa **📅 Pedir canguro**. La canguro la ve en
   **Mi perfil → Mis reservas** y la acepta o rechaza. Cualquiera de las dos puede cancelar antes del servicio.
+- **Precio aproximado**: suma el precio por hora de cada niño según su edad y lo multiplica por las horas
+  (`logica/precioEstimado.js`). Si la canguro no tiene precio para alguna edad, se avisa y no se calcula.
+- **Cancelar una reserva aceptada**: las dos pueden, pero hay que escribir el motivo; se manda solo por el chat.
+- **Borrar**: en el chat, papelera junto a tus mensajes (se borran para las dos personas); en la lista, papelera
+  junto a cada chat (se quita solo de tu lista).
+- **Preguntas de "¿seguro?"**: usa `componentes/dialogo.js`, nunca `confirm()`: en algunos móviles no sale.
 - **Sin dinero en la app**: Cangur no cobra ni gestiona pagos. El precio se acuerda fuera (se avisa en pantalla).
 - **Reseñas**: solo puede dejarlas la familia que ha contratado a esa canguro por la app, y cuando el
   servicio ya ha terminado. Lo comprueba la web y también Supabase (no se puede saltar).

@@ -5,19 +5,23 @@
 
    Canguro + pendiente          → Aceptar / Rechazar
    Familia + pendiente          → Retirar petición
-   Aceptada y sin terminar      → Cancelar (las dos)
+   Aceptada y sin terminar      → Cancelar (las dos; hay que escribir el motivo)
    Familia + aceptada terminada → Dejar reseña
    Siempre (sin bloqueo)        → Escribir (abre el chat)
    ========================================================= */
 
-import { ESTADOS_CONTRATACION, haTerminado, cambiarEstadoContratacion } from '../datos/contrataciones.js';
+import {
+  ESTADOS_CONTRATACION, haTerminado, cambiarEstadoContratacion, cancelarReserva,
+} from '../datos/contrataciones.js';
 import { obtenerUsuarioPorId } from '../datos/usuarios.js';
 import { obtenerOCrearChatEntre } from '../datos/chats.js';
 import { hayBloqueoEntre } from '../datos/bloqueos.js';
 import { crearHtmlAvatar } from './avatar.js';
+import { preguntar } from './dialogo.js';
 import { mostrarAviso } from './aviso.js';
 import { ponerBotonCargando } from './botonCargando.js';
-import { escaparHtml, formatearDiaSemana } from '../utilidades/texto.js';
+import { escaparHtml, formatearDiaSemana, formatearImporte } from '../utilidades/texto.js';
+import { formatearEdades } from '../utilidades/edadesNinos.js';
 import { navegarA } from '../utilidades/navegacion.js';
 import { t, contarConPlural } from '../idiomas/idiomas.js';
 
@@ -88,9 +92,12 @@ export function crearHtmlTarjetaContratacion(contratacion, miId) {
         📅 ${escaparHtml(formatearDiaSemana(contratacion.fecha))} · 🕒 ${escaparHtml(contratacion.horaInicio)}–${escaparHtml(contratacion.horaFin)}
       </p>
       <p class="tarjeta-contratacion__ninos">
-        👧 ${contarConPlural(contratacion.numeroNinos, 'plural.ninos')}${contratacion.edadesNinos ? ` · ${escaparHtml(contratacion.edadesNinos)}` : ''}
+        👧 ${contarConPlural(contratacion.numeroNinos, 'plural.ninos')}${contratacion.edadesNinos ? ` · ${escaparHtml(formatearEdades(contratacion.edadesNinos))}` : ''}
       </p>
+      ${contratacion.precioEstimado !== null ? `<p class="tarjeta-contratacion__precio">💶 ${t('precio.aproximado')}: <strong>${formatearImporte(contratacion.precioEstimado)}</strong></p>` : ''}
       ${contratacion.notas ? `<p class="tarjeta-contratacion__notas">“${escaparHtml(contratacion.notas)}”</p>` : ''}
+      ${contratacion.motivoCancelacion ? `
+        <p class="tarjeta-contratacion__motivo"><strong>${contratacion.canceladaPor === miId ? t('contrataciones.cancelasteTu') : t('contrataciones.canceloOtra', { nombre: escaparHtml(otraPersona.nombre) })}</strong> ${escaparHtml(contratacion.motivoCancelacion)}</p>` : ''}
       <div class="tarjeta-contratacion__acciones">${crearHtmlBotonesAcciones(contratacion, miId)}</div>
     </article>`;
 }
@@ -100,8 +107,36 @@ const ESTADO_POR_ACCION = {
   aceptar: ESTADOS_CONTRATACION.ACEPTADA,
   rechazar: ESTADOS_CONTRATACION.RECHAZADA,
   retirar: ESTADOS_CONTRATACION.CANCELADA,
-  cancelar: ESTADOS_CONTRATACION.CANCELADA,
 };
+
+/** Pide el motivo, cancela y abre el chat, donde la otra persona ya lo tiene escrito */
+async function cancelarExplicando(contratacion, boton, alCambiar) {
+  const motivo = await preguntar({
+    titulo: t('contrataciones.cancelar.titulo'),
+    texto: t('contrataciones.cancelar.texto'),
+    textoBoton: t('contrataciones.cancelar.boton'),
+    campo: {
+      etiqueta: t('contrataciones.cancelar.motivo'),
+      ejemplo: t('contrataciones.cancelar.ejemplo'),
+      error: t('contrataciones.cancelar.error'),
+    },
+  });
+  if (!motivo) return;
+  ponerBotonCargando(boton, true);
+  let chatId;
+  try {
+    chatId = await cancelarReserva(contratacion.id, motivo, t('contrataciones.cancelar.mensaje', {
+      dia: formatearDiaSemana(contratacion.fecha), hora: contratacion.horaInicio, motivo,
+    }));
+  } catch {
+    ponerBotonCargando(boton, false);
+    mostrarAviso(t('error.conexion'), 'error');
+    return;
+  }
+  mostrarAviso(t('contrataciones.hecho.cancelar'), 'exito');
+  if (chatId) navegarA(`chats/${chatId}`);
+  else alCambiar();
+}
 
 /** Un solo "escuchador" para todos los botones de las tarjetas. alCambiar: volver a pintar */
 export function activarTarjetasContratacion(contenedor, contrataciones, miId, alCambiar) {
@@ -124,8 +159,13 @@ export function activarTarjetasContratacion(contenedor, contrataciones, miId, al
       return;
     }
 
-    if (['cancelar', 'rechazar', 'retirar'].includes(accion) && !confirm(t(`contrataciones.confirmar.${accion}`))) {
+    if (accion === 'cancelar') {
+      await cancelarExplicando(contratacion, boton, alCambiar);
       return;
+    }
+    if (['rechazar', 'retirar'].includes(accion)) {
+      const seguro = await preguntar({ titulo: t(`contrataciones.confirmar.${accion}`), textoBoton: t(`contrataciones.${accion}`) });
+      if (!seguro) return;
     }
     ponerBotonCargando(boton, true);
     try {

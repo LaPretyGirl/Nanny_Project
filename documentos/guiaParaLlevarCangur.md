@@ -37,7 +37,8 @@ Abre una en el navegador normal y la otra en una **ventana de incógnito** (o en
 3. Toca el 🤍 de una tarjeta para guardarla. Con **❤️ Favoritas** ves solo las guardadas.
 4. Abre el perfil de **tu canguro de prueba** y pulsa **💬 Enviar mensaje**.
    En la otra ventana aparecerá un numerito en **Chats**.
-5. Vuelve a su perfil y pulsa **Pedir canguro**: día, horas y número de niños → **Enviar petición**.
+5. Vuelve a su perfil y pulsa **Pedir canguro**: día, horas y la edad de cada niño. Verás el
+   **precio aproximado** → **Enviar petición**.
 
 > A los perfiles que ponen "Ejemplo" no se les puede pedir canguro: son inventados.
 
@@ -99,6 +100,8 @@ La canguro ve el resultado en su Perfil, pero **no le llega ningún aviso**. Si 
    ```
 
 2. Decide qué hacer. No le digas a la persona denunciada quién ha sido.
+   Ojo: cada persona puede borrar sus propios mensajes, y entonces solo queda "Mensaje eliminado".
+   Si la denuncia es seria, pide capturas a quien la hizo.
 3. Cuando acabes, en **Table Editor → denuncias**, pon `revisada` en `true`.
 
 > Si un niño puede estar en peligro, llama al **112** antes que nada, y **no borres la cuenta**:

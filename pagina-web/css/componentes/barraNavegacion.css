@@ -78,3 +78,7 @@
   from { transform: scale(0.4); }
   to { transform: scale(1); }
 }
+
+/* Mientras se escribe en el móvil, la barra se esconde (js/utilidades/teclado.js) */
+html[data-escribiendo] { --altura-barra-navegacion: 0px; }
+html[data-escribiendo] .barra-navegacion { display: none; }

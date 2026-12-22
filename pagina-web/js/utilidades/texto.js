@@ -40,6 +40,12 @@ export function formatearPrecio(euros) {
   return `${formatearNumero(euros, 2)} €`;
 }
 
+/** 37.5 → "37,50 €", 30 → "30 €" (para totales) */
+export function formatearImporte(euros) {
+  const decimales = Number.isInteger(euros) ? 0 : 2;
+  return `${euros.toLocaleString(obtenerLocaleActual(), { minimumFractionDigits: decimales, maximumFractionDigits: decimales })} €`;
+}
+
 /** "2026-12-21T..." → "21 dic 2026" */
 export function formatearFechaCorta(fechaIso) {
   return new Date(fechaIso).toLocaleDateString(obtenerLocaleActual(), {

@@ -5,11 +5,12 @@
    acuerda fuera de la app.
 
    Estados: pendiente → aceptada | rechazada | cancelada
-            aceptada  → cancelada (antes de que termine)
+            aceptada  → cancelada (antes de que termine, y explicando el motivo)
 
    Forma en la web:
    { id, familiaId, canguroId, fecha ('2026-12-24'), horaInicio ('20:00'), horaFin ('23:30'),
-     numeroNinos, edadesNinos, notas, estado, fechaCreacion, fechaRespuesta,
+     numeroNinos, edadesNinos ('1, 10'), notas, estado, fechaCreacion, fechaRespuesta,
+     precioEstimado (lo calcula Supabase; null si falta alguna tarifa), motivoCancelacion, canceladaPor,
      terminaEn ('2026-12-24T23:30:00', hora de Menorca) }
 
    Reseñas: solo se puede reseñar a una canguro tras una
@@ -47,6 +48,9 @@ function convertirFilaEnContratacion(fila) {
     fechaCreacion: fila.fecha_creacion,
     fechaRespuesta: fila.fecha_respuesta,
     terminaEn: fila.termina_en,
+    precioEstimado: fila.precio_estimado === null || fila.precio_estimado === undefined ? null : Number(fila.precio_estimado),
+    motivoCancelacion: fila.motivo_cancelacion ?? '',
+    canceladaPor: fila.cancelada_por ?? null,
   };
 }
 
@@ -141,7 +145,17 @@ export async function pedirContratacion({ familiaId, canguroId, fecha, horaInici
   return contratacion;
 }
 
-/** Aceptar, rechazar o cancelar (Supabase comprueba quién puede hacer cada cosa) */
+/**
+ * Cancela una reserva ACEPTADA y manda el motivo por el chat, todo a la vez.
+ * Devuelve el id del chat (null si hay un bloqueo: se cancela sin mensaje).
+ */
+export async function cancelarReserva(contratacionId, motivo, mensaje) {
+  return comprobarRespuesta(await supabase.rpc('cancelar_contratacion', {
+    contratacion_id: contratacionId, motivo, mensaje,
+  }));
+}
+
+/** Aceptar, rechazar o retirar una petición (Supabase comprueba quién puede hacer cada cosa) */
 export async function cambiarEstadoContratacion(contratacionId, estadoNuevo) {
   const fila = comprobarRespuesta(await supabase
     .from('contrataciones')

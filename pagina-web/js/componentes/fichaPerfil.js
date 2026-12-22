@@ -8,6 +8,7 @@ import { crearHtmlAvatar } from './avatar.js';
 import { crearHtmlEstrellas } from './estrellas.js';
 import { crearHtmlEtiquetas } from './grupoChips.js';
 import { crearHtmlInsigniaCertificado } from './insigniaCertificado.js';
+import { formatearEdades } from '../utilidades/edadesNinos.js';
 import { escaparHtml, formatearPrecio } from '../utilidades/texto.js';
 import { calcularResumenPuntuacion } from '../datos/resenas.js';
 import { t } from '../idiomas/idiomas.js';
@@ -91,7 +92,7 @@ export function crearHtmlFichaCliente(cliente) {
       ${crearHtmlDato(t('ficha.sobreNosotros'), cliente.descripcion
         ? `<p class="ficha-descripcion">${escaparHtml(cliente.descripcion)}</p>`
         : `<span class="texto-suave">${t('ficha.sinDescripcionFamilia')}</span>`)}
-      ${cliente.edadesNinos ? crearHtmlDato(t('ficha.edadesNinos'), `<span>${escaparHtml(cliente.edadesNinos)}</span>`) : ''}
+      ${cliente.edadesNinos ? crearHtmlDato(t('ficha.edadesNinos'), `<span>${escaparHtml(formatearEdades(cliente.edadesNinos))}</span>`) : ''}
       ${idiomas.length ? crearHtmlDato(t('ficha.idiomasCasa'), crearHtmlEtiquetas(idiomas, 'cielo')) : ''}
     </section>`;
 }

@@ -8,6 +8,7 @@ import { obtenerIdsBloqueadosPor, desbloquearUsuario } from '../datos/bloqueos.j
 import { ROLES, NOMBRE_APP, VERSION_APP } from '../datos/constantes.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
+import { preguntar } from '../componentes/dialogo.js';
 import { crearHtmlSelectorAspecto, activarSelectorAspecto } from '../componentes/selectorAspecto.js';
 import { crearHtmlTarjetaInstalarApp, activarTarjetaInstalarApp } from '../componentes/tarjetaInstalarApp.js';
 import { mostrarAviso } from '../componentes/aviso.js';
@@ -129,7 +130,8 @@ export function pintarPantallaAjustes(contenedor) {
 
   const botonEliminarCuenta = contenedor.querySelector('#botonEliminarCuenta');
   botonEliminarCuenta.addEventListener('click', async () => {
-    if (!confirm(t('ajustes.confirmarEliminarCuenta'))) return;
+    const seguro = await preguntar({ titulo: t('ajustes.eliminarCuenta'), texto: t('ajustes.confirmarEliminarCuenta'), textoBoton: t('ajustes.eliminarCuenta') });
+    if (!seguro) return;
     ponerBotonCargando(botonEliminarCuenta, true);
     try {
       await eliminarCuenta();

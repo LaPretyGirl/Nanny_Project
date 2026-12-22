@@ -10,7 +10,8 @@ supabase/
     ├── 20261222120100_perfiles_ejemplo.sql             6 canguros y 4 familias inventadas, con reseñas
     ├── 20261223100000_contrataciones_y_confianza.sql   Contratar, reseñas solo tras contratar, bloqueos,
     │                                                   denuncias, certificados, 18+, entrar con Google
-    └── 20261224100000_avisos_y_favoritos.sql           Mensajes sin leer, favoritos, peticiones en directo
+    ├── 20261224100000_avisos_y_favoritos.sql           Mensajes sin leer, favoritos, peticiones en directo
+    └── 20261225100000_borrar_mensajes_y_cancelar.sql   Borrar mensajes y chats, cancelar con motivo, precio estimado
 ```
 
 Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
@@ -24,7 +25,7 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 | `chats`     | Cada conversación entre dos personas                              | Solo esas dos personas         |
 | `mensajes`  | Los mensajes de cada chat                                         | Solo esas dos personas         |
 | `contrataciones` | Peticiones de canguro: día, horas, niños, notas y estado     | Solo la familia y la canguro   |
-| `chats_leidos` | Hasta cuándo ha leído cada persona cada chat                   | Solo esa persona               |
+| `chats_leidos` | Hasta cuándo ha leído (o borrado) cada persona cada chat       | Solo esa persona               |
 | `favoritos` | Canguros guardadas con el corazón                                 | Solo quien las guarda          |
 | `bloqueos`  | Quién ha bloqueado a quién                                        | Las dos personas implicadas    |
 | `denuncias` | Denuncias: motivo y detalle                                       | **Nadie** desde la web: solo tú, en el panel |
@@ -49,6 +50,11 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 - **Edad**: mínimo 18 años.
 - **Rol**: se elige una sola vez. **Certificado**: la persona solo puede ponerlo "pendiente";
   "verificado" o "rechazado" solo se pone desde el panel (función `proteger_campos_del_perfil`).
+- **Cancelar** una reserva aceptada: hay que escribir el motivo, que se guarda en `motivo_cancelacion` y se manda
+  por el chat (función `cancelar_contratacion`).
+- **Borrar mensajes**: solo los propios. El texto se borra de verdad y queda "Mensaje eliminado" (función `eliminar_mensaje`).
+  Borrar un chat solo lo quita de la lista de quien lo borra.
+- **Precio estimado**: lo calcula Supabase al pedir, con las tarifas de ese momento (función `preparar_contratacion_nueva`).
 - **Sin pagos**: no hay ninguna tabla de dinero. El pago se acuerda fuera de la app.
 
 ## Cómo instalar o actualizar las tablas
@@ -58,6 +64,7 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 3. Haz lo mismo con `migrations/20261222120100_perfiles_ejemplo.sql` (si quieres los perfiles de ejemplo).
 4. Y con `migrations/20261223100000_contrataciones_y_confianza.sql`.
 5. Y con `migrations/20261224100000_avisos_y_favoritos.sql`.
+6. Y con `migrations/20261225100000_borrar_mensajes_y_cancelar.sql`.
 
 Si sale `Success. No rows returned`, está bien.
 

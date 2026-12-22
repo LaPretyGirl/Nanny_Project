@@ -4,11 +4,14 @@
    los chats de quien ha iniciado sesión.
 
    Forma en la web: { id, participantes: [usuarioIdA, usuarioIdB], fechaCreacion,
-                      mensajes: [{ id, autorId, texto, fecha }] }
+                      mensajes: [{ id, autorId, texto, fecha, eliminado }] }
 
    Mensajes sin leer: la tabla "chats_leidos" guarda hasta cuándo
    ha leído cada persona cada chat. Los mensajes nuevos llegan
    en directo con avisosEnDirecto.js.
+
+   Borrar un mensaje lo quita para las dos personas (queda "Mensaje eliminado").
+   Borrar un chat solo lo quita de MI lista: "borrado_hasta" en "chats_leidos".
    ========================================================= */
 
 import { supabase, comprobarRespuesta } from './conexionSupabase.js';
@@ -17,7 +20,7 @@ import { obtenerUsuarioPorId } from './usuarios.js';
 const CODIGO_ERROR_YA_EXISTE = '23505';
 
 function convertirFilaEnMensaje(fila) {
-  return { id: fila.id, autorId: fila.autor_id, texto: fila.texto, fecha: fila.fecha };
+  return { id: fila.id, autorId: fila.autor_id, texto: fila.texto, fecha: fila.fecha, eliminado: fila.eliminado ?? false };
 }
 
 function ordenarPorFecha(mensajes) {
@@ -38,21 +41,31 @@ function convertirFilaEnChat(fila) {
 let chatsCargados = [];
 /** chatId → fecha (ISO) hasta la que he leído */
 let leidoHastaPorChat = {};
+/** chatId → fecha (ISO) hasta la que he borrado el chat de mi lista */
+let borradoHastaPorChat = {};
+
+function quitarMensajesBorrados(chat) {
+  const borradoHasta = borradoHastaPorChat[chat.id];
+  return borradoHasta
+    ? { ...chat, mensajes: chat.mensajes.filter((mensaje) => new Date(mensaje.fecha) > new Date(borradoHasta)) }
+    : chat;
+}
 
 export function vaciarChatsCargados() {
   chatsCargados = [];
   leidoHastaPorChat = {};
+  borradoHastaPorChat = {};
 }
 
 export async function cargarChats() {
   const [filasChats, filasLeidos] = await Promise.all([
     supabase.from('chats').select('*, mensajes(*)'),
-    supabase.from('chats_leidos').select('chat_id, leido_hasta'),
+    supabase.from('chats_leidos').select('*'),
   ]);
-  chatsCargados = comprobarRespuesta(filasChats).map(convertirFilaEnChat);
-  leidoHastaPorChat = Object.fromEntries(
-    comprobarRespuesta(filasLeidos).map((fila) => [fila.chat_id, fila.leido_hasta]),
-  );
+  const leidos = comprobarRespuesta(filasLeidos);
+  leidoHastaPorChat = Object.fromEntries(leidos.map((fila) => [fila.chat_id, fila.leido_hasta]));
+  borradoHastaPorChat = Object.fromEntries(leidos.map((fila) => [fila.chat_id, fila.borrado_hasta]));
+  chatsCargados = comprobarRespuesta(filasChats).map(convertirFilaEnChat).map(quitarMensajesBorrados);
 }
 
 export function obtenerChatPorId(chatId) {
@@ -64,6 +77,8 @@ export function obtenerChatsDeUsuario(usuarioId) {
   const fechaUltimoMensaje = (chat) => chat.mensajes.at(-1)?.fecha ?? chat.fechaCreacion;
   return chatsCargados
     .filter((chat) => chat.participantes.includes(usuarioId))
+    // Un chat que he borrado no sale hasta que haya mensajes nuevos
+    .filter((chat) => !borradoHastaPorChat[chat.id] || chat.mensajes.length > 0)
     .sort((a, b) => fechaUltimoMensaje(b).localeCompare(fechaUltimoMensaje(a)));
 }
 
@@ -79,7 +94,7 @@ export function obtenerOtroParticipante(chat, usuarioId) {
 export function contarSinLeerDelChat(chat, usuarioId) {
   const leidoHasta = leidoHastaPorChat[chat.id] ? new Date(leidoHastaPorChat[chat.id]) : null;
   return chat.mensajes.filter(
-    (mensaje) => mensaje.autorId !== usuarioId && (!leidoHasta || new Date(mensaje.fecha) > leidoHasta),
+    (mensaje) => mensaje.autorId !== usuarioId && !mensaje.eliminado && (!leidoHasta || new Date(mensaje.fecha) > leidoHasta),
   ).length;
 }
 
@@ -148,6 +163,30 @@ export async function enviarMensaje(chatId, autorId, texto) {
   return mensaje;
 }
 
+/* ---------- Borrar ---------- */
+
+function marcarMensajeEliminado(chat, mensajeId) {
+  chat.mensajes = chat.mensajes.map((mensaje) =>
+    (mensaje.id === mensajeId ? { ...mensaje, texto: '', eliminado: true } : mensaje));
+}
+
+/** Elimina un mensaje MÍO para las dos personas (Supabase comprueba que es mío) */
+export async function eliminarMensaje(chatId, mensajeId) {
+  comprobarRespuesta(await supabase.rpc('eliminar_mensaje', { mensaje_id: mensajeId }));
+  marcarMensajeEliminado(obtenerChatPorId(chatId), mensajeId);
+}
+
+/** Quita un chat de mi lista. La otra persona lo sigue teniendo */
+export async function borrarChatDeMiLista(chatId, usuarioId) {
+  const chat = obtenerChatPorId(chatId);
+  const hasta = chat.mensajes.at(-1)?.fecha ?? chat.fechaCreacion;
+  comprobarRespuesta(await supabase.from('chats_leidos')
+    .upsert({ chat_id: chatId, usuario_id: usuarioId, leido_hasta: hasta, borrado_hasta: hasta }));
+  leidoHastaPorChat[chatId] = hasta;
+  borradoHastaPorChat[chatId] = hasta;
+  chatsCargados = chatsCargados.map((otro) => (otro.id === chatId ? { ...otro, mensajes: [] } : otro));
+}
+
 /* ---------- Mensajes en directo (los recibe avisosEnDirecto.js) ---------- */
 
 /**
@@ -159,4 +198,10 @@ export function anadirMensajeRecibido(fila) {
     return 'chatDesconocido';
   }
   return anadirMensajeAlChat(fila.chat_id, convertirFilaEnMensaje(fila)) ? 'nuevo' : 'repetido';
+}
+
+/** La otra persona ha eliminado un mensaje: se quita también aquí */
+export function aplicarMensajeCambiado(fila) {
+  const chat = obtenerChatPorId(fila.chat_id);
+  if (chat && fila.eliminado) marcarMensajeEliminado(chat, fila.id);
 }

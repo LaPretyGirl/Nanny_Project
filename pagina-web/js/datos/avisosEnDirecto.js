@@ -12,7 +12,7 @@
    ========================================================= */
 
 import { supabase } from './conexionSupabase.js';
-import { anadirMensajeRecibido, cargarChats } from './chats.js';
+import { anadirMensajeRecibido, aplicarMensajeCambiado, cargarChats } from './chats.js';
 import { aplicarContratacionRecibida } from './contrataciones.js';
 
 export const EVENTO_NOVEDADES = 'cangurNovedades';
@@ -43,6 +43,10 @@ export function empezarAvisosEnDirecto(usuarioId) {
       if (resultado !== 'repetido') {
         avisarDeNovedad({ tipo: TIPOS_NOVEDAD.MENSAJE, chatId: fila.chat_id, autorId: fila.autor_id });
       }
+    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'mensajes' }, ({ new: fila }) => {
+      aplicarMensajeCambiado(fila);
+      avisarDeNovedad({ tipo: TIPOS_NOVEDAD.MENSAJE, chatId: fila.chat_id, autorId: fila.autor_id });
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'contrataciones' }, ({ new: fila }) => {
       if (fila?.id) {

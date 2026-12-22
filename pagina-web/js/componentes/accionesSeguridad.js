@@ -7,6 +7,7 @@
    ========================================================= */
 
 import { bloquearUsuario } from '../datos/bloqueos.js';
+import { preguntar } from './dialogo.js';
 import { mostrarAviso } from './aviso.js';
 import { ponerBotonCargando } from './botonCargando.js';
 import { escaparHtml } from '../utilidades/texto.js';
@@ -29,7 +30,12 @@ export function crearHtmlAccionesSeguridad(otraPersona) {
 export function activarAccionesSeguridad(contenedor, { miId, otraPersona, rutaAlTerminar }) {
   const botonBloquear = contenedor.querySelector('#botonBloquear');
   botonBloquear?.addEventListener('click', async () => {
-    if (!confirm(t('seguridad.confirmarBloqueo', { nombre: otraPersona.nombre }))) return;
+    const seguro = await preguntar({
+      titulo: t('seguridad.bloquear'),
+      texto: t('seguridad.confirmarBloqueo', { nombre: otraPersona.nombre }),
+      textoBoton: t('seguridad.bloquear'),
+    });
+    if (!seguro) return;
     ponerBotonCargando(botonBloquear, true);
     try {
       await bloquearUsuario(miId, otraPersona.id);

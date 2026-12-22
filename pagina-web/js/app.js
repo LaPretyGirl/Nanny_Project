@@ -11,10 +11,12 @@ import { aplicarIdiomaAlDocumento } from './idiomas/idiomas.js';
 import { prepararSesion } from './datos/sesion.js';
 import { borrarDatosAntiguosDelPrototipo } from './datos/almacenamiento.js';
 import { prepararInstalacionApp } from './utilidades/instalacionApp.js';
+import { prepararTeclado } from './utilidades/teclado.js';
 import { aplicarAspecto } from './utilidades/aspecto.js';
 
 prepararInstalacionApp(); // antes de esperar a nada, para no perder el aviso de instalar
 aplicarAspecto();
+prepararTeclado();
 aplicarIdiomaAlDocumento();
 borrarDatosAntiguosDelPrototipo();
 await prepararSesion();

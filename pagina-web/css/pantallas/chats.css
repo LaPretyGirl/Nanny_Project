@@ -85,6 +85,9 @@
 
 /* ---------- Conversación ---------- */
 
+/* La casilla de escribir queda pegada a la barra (o al teclado) */
+.contenido-pantalla:has(.pantalla-conversacion) { padding-bottom: var(--altura-barra-navegacion); }
+
 .pantalla-conversacion {
   min-height: calc(100dvh - var(--altura-barra-navegacion));
   padding-bottom: 0;
@@ -164,3 +167,27 @@
 .formulario-mensaje .campo__entrada {
   border-radius: var(--radio-redondo);
 }
+
+/* ---------- Borrar mensajes y chats ---------- */
+
+.boton-borrar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radio-redondo);
+  background: transparent;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+}
+.boton-borrar:hover { background: var(--color-error-fondo); color: var(--color-error); }
+.boton-borrar svg { width: 19px; height: 19px; }
+
+.fila-chat-envoltorio { display: flex; align-items: center; gap: var(--espacio-1); }
+.fila-chat-envoltorio .fila-chat { flex: 1; min-width: 0; }
+
+.mensaje-mio { align-self: flex-end; max-width: 92%; display: flex; align-items: center; }
+.mensaje-mio .mensaje { max-width: none; min-width: 0; overflow-wrap: anywhere; }
+.mensaje--eliminado { background: transparent; border: 2px dashed var(--color-arena); color: var(--color-texto-suave); font-style: italic; }

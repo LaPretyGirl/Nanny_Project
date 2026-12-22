@@ -4,6 +4,7 @@
    Los resultados se actualizan solos al cambiar cualquier filtro.
    ========================================================= */
 
+import { crearHtmlOpcionesEdad } from '../componentes/selectorNinos.js';
 import { activarBotonesFavorito } from '../componentes/botonFavorito.js';
 import { contarFavoritas } from '../datos/favoritos.js';
 import { obtenerUsuarioActual } from '../datos/sesion.js';
@@ -78,8 +79,9 @@ function crearHtmlFormularioFiltraje(filtros) {
         <div class="formulario__fila">
           <label class="campo">
             <span class="campo__etiqueta">${t('busqueda.edadNino')}</span>
-            <input id="filtrajeEdadNino" name="edadNino" type="number" min="0" max="17" class="campo__entrada"
-                   placeholder="${t('busqueda.edadNinoEjemplo')}" value="${filtros.edadNino}">
+            <select id="filtrajeEdadNino" name="edadNino" class="campo__entrada">
+              ${crearHtmlOpcionesEdad(filtros.edadNino, t('busqueda.cualquiera'))}
+            </select>
           </label>
           <label class="campo">
             <span class="campo__etiqueta">${t('busqueda.precioMaximo')}</span>
