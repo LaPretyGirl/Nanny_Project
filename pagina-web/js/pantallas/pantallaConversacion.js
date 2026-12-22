@@ -2,6 +2,7 @@
    PANTALLA: CONVERSACIÓN (un chat abierto)
    Los mensajes de la otra persona aparecen solos, en directo
    (avisosEnDirecto.js), y al verlos se marcan como leídos.
+   Para borrar un mensaje mío hay que mantenerlo pulsado.
    ========================================================= */
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
@@ -20,6 +21,8 @@ import { ROLES } from '../datos/constantes.js';
 import { escaparHtml, formatearHoraMensaje } from '../utilidades/texto.js';
 import { t } from '../idiomas/idiomas.js';
 import { navegarA } from '../utilidades/navegacion.js';
+import { activarPulsacionLarga } from '../utilidades/pulsacionLarga.js';
+import { ensenarConsejoUnaVez } from '../utilidades/consejos.js';
 
 function crearHtmlMensaje(mensaje, usuarioActualId) {
   const tipo = mensaje.autorId === usuarioActualId ? 'enviado' : 'recibido';
@@ -28,13 +31,9 @@ function crearHtmlMensaje(mensaje, usuarioActualId) {
   if (mensaje.eliminado) {
     return `<div class="mensaje mensaje--${tipo} mensaje--eliminado">${t('conversacion.eliminado')}${hora}</div>`;
   }
-  const globo = `<div class="mensaje mensaje--${tipo}">${escaparHtml(mensaje.texto)}${hora}</div>`;
-  // Los míos llevan una papelera al lado, por si me he equivocado
-  return tipo === 'recibido' ? globo : `
-    <div class="mensaje-mio">
-      <button type="button" class="boton-borrar" data-eliminar-mensaje="${mensaje.id}" aria-label="${t('conversacion.eliminar')}" title="${t('comun.borrar')}">${ICONOS.papelera}</button>
-      ${globo}
-    </div>`;
+  // Los míos se pueden borrar manteniéndolos pulsados
+  const extras = tipo === 'enviado' ? `data-eliminar-mensaje="${mensaje.id}" tabindex="0"` : '';
+  return `<div class="mensaje mensaje--${tipo} ${extras && 'mantener-pulsado'}" ${extras}>${escaparHtml(mensaje.texto)}${hora}</div>`;
 }
 
 function pintarMensajes(contenedor, chatId, usuarioActualId, { bajar = true } = {}) {
@@ -100,13 +99,12 @@ export function pintarPantallaConversacion(contenedor, chatId) {
   // Al pulsar "enviar" el teclado sigue abierto, para poder escribir otro mensaje
   contenedor.querySelector('#botonEnviarMensaje').addEventListener('pointerdown', (evento) => evento.preventDefault());
 
-  contenedor.querySelector('#listaMensajes').addEventListener('click', async (evento) => {
-    const boton = evento.target.closest('[data-eliminar-mensaje]');
-    if (!boton) return;
+  if (chat.mensajes.some((mensaje) => mensaje.autorId === usuarioActual.id)) ensenarConsejoUnaVez('conversacion.consejoBorrar');
+  activarPulsacionLarga(contenedor.querySelector('#listaMensajes'), '[data-eliminar-mensaje]', async (globo) => {
     const seguro = await preguntar({ titulo: t('conversacion.confirmarEliminar'), texto: t('conversacion.confirmarEliminarTexto'), textoBoton: t('comun.borrar') });
     if (!seguro) return;
     try {
-      await eliminarMensaje(chatId, Number(boton.dataset.eliminarMensaje));
+      await eliminarMensaje(chatId, Number(globo.dataset.eliminarMensaje));
     } catch {
       mostrarAviso(t('error.conexion'), 'error');
       return;

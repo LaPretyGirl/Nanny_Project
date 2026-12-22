@@ -10,7 +10,7 @@
 import { t } from '../idiomas/idiomas.js';
 
 export const NOMBRE_APP = 'Cangur';
-export const VERSION_APP = '0.9.0';
+export const VERSION_APP = '0.10.0';
 
 /** Edad mínima para usar la app (canguros y familias). También lo comprueba Supabase. */
 export const EDAD_MINIMA = 18;

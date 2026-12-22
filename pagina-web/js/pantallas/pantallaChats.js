@@ -3,6 +3,7 @@
    Segunda pestaña de la barra. Los chats con mensajes sin leer
    salen resaltados con su numerito, y la lista se pone al día
    sola cuando llega un mensaje.
+   Para borrar un chat hay que mantenerlo pulsado.
    ========================================================= */
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
@@ -15,7 +16,7 @@ import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { actualizarNumerosAvisos } from '../componentes/barraNavegacion.js';
 import { preguntar } from '../componentes/dialogo.js';
 import { mostrarAviso } from '../componentes/aviso.js';
-import { ICONOS } from '../componentes/iconos.js';
+import { activarPulsacionLarga } from '../utilidades/pulsacionLarga.js';
 import { escaparHtml, formatearHoraMensaje } from '../utilidades/texto.js';
 import { t } from '../idiomas/idiomas.js';
 
@@ -29,8 +30,7 @@ function crearHtmlFilaChat(chat, usuarioActual) {
   const sinLeer = contarSinLeerDelChat(chat, usuarioActual.id);
 
   return `
-    <div class="fila-chat-envoltorio">
-    <a href="#/chats/${encodeURIComponent(chat.id)}" class="fila-chat ${sinLeer ? 'fila-chat--sin-leer' : ''}">
+    <a href="#/chats/${encodeURIComponent(chat.id)}" class="fila-chat mantener-pulsado ${sinLeer ? 'fila-chat--sin-leer' : ''}" data-chat="${chat.id}">
       ${crearHtmlAvatar(otraPersona, 'mediano')}
       <div class="fila-chat__info">
         <div class="fila-chat__nombre">${escaparHtml(otraPersona.nombre)}</div>
@@ -40,10 +40,7 @@ function crearHtmlFilaChat(chat, usuarioActual) {
         ${ultimoMensaje ? `<span class="fila-chat__hora">${formatearHoraMensaje(ultimoMensaje.fecha)}</span>` : ''}
         ${sinLeer ? `<span class="fila-chat__sin-leer" aria-label="${t('nav.avisos', { numero: sinLeer })}">${sinLeer}</span>` : ''}
       </div>
-    </a>
-    <button type="button" class="boton-borrar" data-borrar-chat="${chat.id}"
-            aria-label="${t('chats.borrar', { nombre: escaparHtml(otraPersona.nombre) })}" title="${t('comun.borrar')}">${ICONOS.papelera}</button>
-    </div>`;
+    </a>`;
 }
 
 export function pintarPantallaChats(contenedor) {
@@ -68,13 +65,13 @@ export function pintarPantallaChats(contenedor) {
       ${contenido}
     </section>`;
 
-  contenedor.querySelector('#listaChats')?.addEventListener('click', async (evento) => {
-    const boton = evento.target.closest('[data-borrar-chat]');
-    if (!boton) return;
+  const listaChats = contenedor.querySelector('#listaChats');
+  if (!listaChats) return;
+  activarPulsacionLarga(listaChats, '[data-chat]', async (fila) => {
     const seguro = await preguntar({ titulo: t('chats.confirmarBorrar'), texto: t('chats.confirmarBorrarTexto'), textoBoton: t('comun.borrar') });
     if (!seguro) return;
     try {
-      await borrarChatDeMiLista(boton.dataset.borrarChat, usuarioActual.id);
+      await borrarChatDeMiLista(fila.dataset.chat, usuarioActual.id);
     } catch {
       mostrarAviso(t('error.conexion'), 'error');
       return;

@@ -37,6 +37,7 @@ import { pintarPantallaElegirRol } from './pantallas/pantallaElegirRol.js';
 import { pintarPantallaContratar } from './pantallas/pantallaContratar.js';
 import { pintarPantallaContratacionesEnDirecto } from './pantallas/pantallaContrataciones.js';
 import { pintarPantallaResena } from './pantallas/pantallaResena.js';
+import { pintarPantallaRevisarCertificados } from './pantallas/pantallaRevisarCertificados.js';
 import { pintarPantallaDenunciar } from './pantallas/pantallaDenunciar.js';
 import { pintarPantallaTutorial } from './pantallas/pantallaTutorial.js';
 import { pintarPantallaPrivacidad, pintarPantallaCondiciones } from './pantallas/pantallaLegal.js';
@@ -62,6 +63,7 @@ const RUTAS = [
   { patron: /^busqueda$/, pintar: pintarPantallaBusqueda, seccion: 'busqueda' },
   { patron: /^canguro\/([\w-]+)$/, pintar: pintarPantallaDetalleCanguro, seccion: 'busqueda' },
   { patron: /^ajustes$/, pintar: pintarPantallaAjustes, seccion: 'ajustes' },
+  { patron: /^revisar-certificados$/, pintar: pintarPantallaRevisarCertificados, seccion: 'ajustes' },
   { patron: /^elegir-rol$/, pintar: pintarPantallaElegirRol, seccion: null },
   { patron: /^contratar\/([\w-]+)$/, pintar: pintarPantallaContratar, seccion: 'busqueda' },
   { patron: /^contrataciones$/, pintar: pintarPantallaContratacionesEnDirecto, seccion: 'reservas' },

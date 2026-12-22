@@ -2,8 +2,8 @@
    CERTIFICADO DE DELITOS DE NATURALEZA SEXUAL
    Obligatorio en España para trabajar con menores. La canguro
    lo sube (PDF o foto) a la carpeta PRIVADA "certificados":
-   solo ella y quien lo revisa (desde el panel de Supabase)
-   pueden verlo.
+   solo ella y quien administra (administracion.js) pueden verlo,
+   y se borra en cuanto se revisa.
 
    Estados (columna certificado_estado del perfil):
    null         → no lo ha subido
@@ -16,7 +16,7 @@
 import { supabase, comprobarRespuesta } from './conexionSupabase.js';
 import { guardarFilaDelPerfil } from './usuarios.js';
 
-const CARPETA_CERTIFICADOS = 'certificados';
+export const CARPETA_CERTIFICADOS = 'certificados';
 
 export const ESTADOS_CERTIFICADO = {
   PENDIENTE: 'pendiente',

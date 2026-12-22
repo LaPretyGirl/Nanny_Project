@@ -4,7 +4,8 @@
    Para añadir un botón nuevo, añádelo a BOTONES_BARRA.
 
    Numeritos (avisos): Chats → mensajes sin leer;
-   Reservas → peticiones por contestar / respuestas nuevas.
+   Reservas → peticiones por contestar / respuestas nuevas;
+   Ajustes → certificados por revisar (solo quien administra).
    También salen en el título de la pestaña y en el icono
    de la app instalada.
    ========================================================= */
@@ -21,7 +22,7 @@ const BOTONES_BARRA = [
   { id: 'botonChat', seccion: 'chats', ruta: 'chats', claveTexto: 'nav.chats', icono: ICONOS.chat, aviso: 'chats' },
   { id: 'botonBusqueda', seccion: 'busqueda', ruta: 'busqueda', claveTexto: 'nav.buscar', icono: ICONOS.busqueda },
   { id: 'botonReservas', seccion: 'reservas', ruta: 'contrataciones', claveTexto: 'nav.reservas', icono: ICONOS.reservas, aviso: 'reservas' },
-  { id: 'botonAjustes', seccion: 'ajustes', ruta: 'ajustes', claveTexto: 'nav.ajustes', icono: ICONOS.ajustes },
+  { id: 'botonAjustes', seccion: 'ajustes', ruta: 'ajustes', claveTexto: 'nav.ajustes', icono: ICONOS.ajustes, aviso: 'ajustes' },
 ];
 
 /**

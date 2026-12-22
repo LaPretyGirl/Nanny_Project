@@ -56,7 +56,7 @@ export function crearHtmlCabeceraPerfil(usuario) {
         ${esCanguro && usuario.experienciaAnos ? crearHtmlEtiquetas([t('perfil.experiencia', { anos: usuario.experienciaAnos })], 'cielo') : ''}
         ${esCanguro ? crearHtmlInsigniaCertificado(usuario) : ''}
       </div>
-      ${esCanguro ? crearHtmlEstrellas(resumen.media, resumen.total) : ''}
+      ${esCanguro ? `<button type="button" class="cabecera-perfil__puntuacion" data-ver-resenas>${crearHtmlEstrellas(resumen.media, resumen.total)}</button>` : ''}
       ${usuario.esEjemplo ? `<p class="aviso-ejemplo">${t('perfil.avisoEjemplo')}</p>` : ''}
     </header>`;
 }

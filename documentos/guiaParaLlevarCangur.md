@@ -58,7 +58,8 @@ Borra las dos cuentas de prueba en **Ajustes → Eliminar mi cuenta**. Así no s
 
 ## 2. Tu trabajo como responsable
 
-**Nadie te avisa** cuando llega un certificado o una denuncia: tienes que entrar tú a mirar.
+Los certificados pendientes salen con un numerito en **Ajustes**. De las denuncias **nadie te avisa**: tienes que
+entrar tú a mirar.
 Con la app abierta al público, lo recomendable es:
 
 - **Cada día**: denuncias.
@@ -66,26 +67,15 @@ Con la app abierta al público, lo recomendable es:
 
 ### Revisar certificados
 
-1. En Supabase abre **SQL Editor**, pega esto y pulsa **Run**:
+En la web, con tu cuenta: **Ajustes → Revisar certificados**. Si hay alguno pendiente, el botón Ajustes lleva un numerito.
 
-   ```sql
-   select id, nombre, certificado_archivo
-   from public.perfiles
-   where certificado_estado = 'pendiente';
-   ```
+1. Abre el certificado. Mira que el **nombre** sea el de esa persona y que diga que **no constan** delitos.
+2. Copia el código que empieza por **SD:** y compruébalo en la web del Ministerio (hay un enlace en la pantalla).
+   Pide también el DNI o NIE que sale en el documento. Un PDF se puede falsificar; lo que enseña el Ministerio, no.
+3. Pulsa **Es válido** o **No vale**. En ese momento **el archivo se borra para siempre**.
 
-2. Copia el `id`. Ve a **Storage → certificados**, abre la carpeta que se llama igual y mira el archivo.
-3. Comprueba que:
-   - es el certificado del **Registro Central de Delincuentes Sexuales** y dice que **no constan** antecedentes;
-   - el **nombre** es el de esa persona;
-   - es **reciente**.
-4. En **Table Editor → perfiles**, busca esa fila y cambia `certificado_estado`:
-   - `verificado` → sale la insignia **✅ Certificado** en su perfil;
-   - `rechazado` → verá que no era válido y podrá subir otro.
-
-La canguro ve el resultado en su Perfil, pero **no le llega ningún aviso**. Si quieres, escríbele tú.
-
-> Es un documento muy delicado: no lo descargues ni lo reenvíes. Ante la duda, no lo verifiques.
+> No descargues ni reenvíes ningún certificado. Si no puedes comprobar el código, no lo des por bueno.
+> El certificado solo vale para el día en que se hizo: es buena idea pedir uno nuevo cada año.
 
 ### Revisar denuncias
 

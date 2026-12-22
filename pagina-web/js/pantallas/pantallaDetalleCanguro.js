@@ -1,6 +1,7 @@
 /* =========================================================
    PANTALLA: PERFIL DE UNA CANGURO
    Se abre al pulsar una tarjeta en la búsqueda.
+   Dos pestañas: Perfil y Reseñas.
    Desde aquí una familia puede:
    - contratarla (pedirle un día y unas horas)
    - enviarle un mensaje
@@ -12,13 +13,14 @@ import { obtenerUsuarioActual } from '../datos/sesion.js';
 import { obtenerUsuarioPorId } from '../datos/usuarios.js';
 import { obtenerOCrearChatEntre } from '../datos/chats.js';
 import { obtenerContratacionesDeUsuario, sePuedeResenar } from '../datos/contrataciones.js';
-import { obtenerResenaDeServicio } from '../datos/resenas.js';
+import { obtenerResenaDeServicio, calcularResumenPuntuacion } from '../datos/resenas.js';
 import { hayBloqueoEntre } from '../datos/bloqueos.js';
 import { ROLES } from '../datos/constantes.js';
 import { obtenerMotivoNoPuedeContratar } from './pantallaContratar.js';
 import { crearHtmlBotonFavorito, activarBotonesFavorito } from '../componentes/botonFavorito.js';
 import { crearHtmlAccionesSeguridad, activarAccionesSeguridad } from '../componentes/accionesSeguridad.js';
 import { crearHtmlCabeceraPerfil, crearHtmlFichaCanguro } from '../componentes/fichaPerfil.js';
+import { crearHtmlPestanasPerfil, activarPestanasPerfil } from '../componentes/pestanasPerfil.js';
 import { crearHtmlSeccionResenas } from '../componentes/listaResenas.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { ponerBotonCargando } from '../componentes/botonCargando.js';
@@ -71,7 +73,6 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
              class="boton boton--principal ${motivoNoPuedeContratar ? 'boton--desactivado' : ''}"
              ${motivoNoPuedeContratar ? 'aria-disabled="true"' : ''}>📅 ${t('detalle.contratar')}</a>` : ''}
         <button type="button" id="botonEnviarMensajeCanguro" class="boton ${mostrarBotonContratar ? 'boton--secundario' : 'boton--principal'}">${t('detalle.enviarMensaje')}</button>
-        <a href="#seccionResenas" id="botonVerResenas" class="boton boton--secundario">${t('detalle.verResenas')}</a>
       </div>
       ${mostrarBotonContratar && motivoNoPuedeContratar ? `<p class="texto-suave acciones-perfil__nota">${t(motivoNoPuedeContratar)}</p>` : ''}`;
   }
@@ -87,12 +88,14 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
 
       ${htmlAcciones}
 
-      ${crearHtmlFichaCanguro(canguro)}
-      ${crearHtmlSeccionResenas(canguro.id)}
-      ${htmlResena}
-      ${esMiPerfil || canguro.esEjemplo ? '' : crearHtmlAccionesSeguridad(canguro)}
+      ${crearHtmlPestanasPerfil({
+    htmlPerfil: crearHtmlFichaCanguro(canguro) + (esMiPerfil || canguro.esEjemplo ? '' : crearHtmlAccionesSeguridad(canguro)),
+    htmlResenas: htmlResena + crearHtmlSeccionResenas(canguro.id),
+    totalResenas: calcularResumenPuntuacion(canguro.id).total,
+  })}
     </section>`;
 
+  activarPestanasPerfil(contenedor);
   if (esMiPerfil) {
     return;
   }
@@ -120,11 +123,5 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
       ponerBotonCargando(botonEnviarMensaje, false);
       mostrarAviso(t('error.conexion'), 'error');
     }
-  });
-
-  // --- "Reseñas" baja hasta la sección sin cambiar la ruta ---
-  contenedor.querySelector('#botonVerResenas').addEventListener('click', (evento) => {
-    evento.preventDefault();
-    contenedor.querySelector('#seccionResenas').scrollIntoView({ behavior: 'smooth' });
   });
 }

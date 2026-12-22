@@ -168,26 +168,15 @@
   border-radius: var(--radio-redondo);
 }
 
-/* ---------- Borrar mensajes y chats ---------- */
+/* ---------- Borrar mensajes y chats (utilidades/pulsacionLarga.js) ---------- */
 
-.boton-borrar {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border: none;
-  border-radius: var(--radio-redondo);
-  background: transparent;
-  color: var(--color-texto-suave);
-  cursor: pointer;
+.mantener-pulsado {
+  -webkit-touch-callout: none; /* sin el menú del iPhone */
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y;
+  transition: transform 0.35s ease, filter 0.35s ease;
 }
-.boton-borrar:hover { background: var(--color-error-fondo); color: var(--color-error); }
-.boton-borrar svg { width: 19px; height: 19px; }
+.mantener-pulsado--activo { transform: scale(0.96); filter: brightness(0.94); }
 
-.fila-chat-envoltorio { display: flex; align-items: center; gap: var(--espacio-1); }
-.fila-chat-envoltorio .fila-chat { flex: 1; min-width: 0; }
-
-.mensaje-mio { align-self: flex-end; max-width: 92%; display: flex; align-items: center; }
-.mensaje-mio .mensaje { max-width: none; min-width: 0; overflow-wrap: anywhere; }
 .mensaje--eliminado { background: transparent; border: 2px dashed var(--color-arena); color: var(--color-texto-suave); font-style: italic; }

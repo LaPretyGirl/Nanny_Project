@@ -29,7 +29,7 @@ function crearHtmlResena(resena) {
     </article>`;
 }
 
-export function crearHtmlSeccionResenas(canguroId, titulo = t('resenas.titulo')) {
+export function crearHtmlSeccionResenas(canguroId) {
   const resenas = obtenerResenasDeCanguro(canguroId);
   const { media, total } = calcularResumenPuntuacion(canguroId);
 
@@ -46,7 +46,6 @@ export function crearHtmlSeccionResenas(canguroId, titulo = t('resenas.titulo'))
 
   return `
     <section class="seccion" id="seccionResenas">
-      <h2 class="titulo-seccion">${titulo}</h2>
       ${resumen}
       ${lista}
     </section>`;

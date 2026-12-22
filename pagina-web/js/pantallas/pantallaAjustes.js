@@ -8,6 +8,7 @@ import { obtenerIdsBloqueadosPor, desbloquearUsuario } from '../datos/bloqueos.j
 import { ROLES, NOMBRE_APP, VERSION_APP } from '../datos/constantes.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
+import { administra, obtenerCertificadosPendientes } from '../datos/administracion.js';
 import { preguntar } from '../componentes/dialogo.js';
 import { crearHtmlSelectorAspecto, activarSelectorAspecto } from '../componentes/selectorAspecto.js';
 import { crearHtmlTarjetaInstalarApp, activarTarjetaInstalarApp } from '../componentes/tarjetaInstalarApp.js';
@@ -57,6 +58,14 @@ export function pintarPantallaAjustes(contenedor) {
           <div class="texto-suave">${textoRol} · ${escaparHtml(usuario.email ?? '')}</div>
         </div>
       </div>
+
+      ${administra(usuario.id) ? `
+        <section class="seccion">
+          <h2 class="titulo-seccion">${t('revision.seccion')}</h2>
+          <div class="lista-ajustes">
+            ${crearHtmlOpcionAjuste({ id: 'botonRevisarCertificados', icono: '🛡️', texto: t('revision.titulo'), detalle: t('revision.pendientes', { numero: obtenerCertificadosPendientes(usuario.id).length }), href: '#/revisar-certificados' })}
+          </div>
+        </section>` : ''}
 
       <section class="seccion">
         <h2 class="titulo-seccion">${t('aspecto.titulo')}</h2>

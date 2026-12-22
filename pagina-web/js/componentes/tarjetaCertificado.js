@@ -30,6 +30,7 @@ export function crearHtmlTarjetaCertificado(usuario) {
       ${yaVerificado ? '' : `
         <p class="texto-suave">${t('certificado.explicacion')}
           <a href="${ENLACE_PEDIR_CERTIFICADO}" target="_blank" rel="noopener">${t('certificado.comoPedirlo')}</a></p>`}
+      ${yaVerificado ? '' : `<p class="campo__ayuda">💡 ${t('certificado.codigo')}</p>`}
       <label class="boton ${yaVerificado ? 'boton--suave' : 'boton--secundario'} boton--pequeno" id="botonSubirCertificado">
         📎 ${t(usuario.certificadoEstado ? 'certificado.subirOtro' : 'certificado.subir')}
         <input type="file" id="campoCertificado" accept="application/pdf,image/jpeg,image/png" hidden>

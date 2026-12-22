@@ -77,3 +77,9 @@
   color: var(--color-marron-oscuro);
   font-size: 0.9rem;
 }
+
+/* --- Revisar certificados (solo quien administra) --- */
+.revision-certificado { display: flex; flex-direction: column; gap: var(--espacio-3); }
+.revision-certificado__persona { display: flex; align-items: center; gap: var(--espacio-3); }
+.revision-certificado__botones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espacio-2); }
+.revision-certificado__pasos { padding-left: 1.4rem; margin: var(--espacio-3) 0; display: flex; flex-direction: column; gap: var(--espacio-2); }

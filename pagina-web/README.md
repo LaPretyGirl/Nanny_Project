@@ -53,6 +53,7 @@ pagina-web/
 │   │   ├── favoritos.js       Canguros guardadas con el corazón ❤️
 │   │   ├── avisosEnDirecto.js Escucha mensajes y peticiones nuevas (lanza EVENTO_NOVEDADES)
 │   │   ├── denuncias.js       Enviar una denuncia (se revisan en el panel de Supabase)
+│   │   ├── administracion.js  Revisar certificados (solo cuentas de la tabla administradores)
 │   │   ├── certificados.js    Subir el certificado de delitos sexuales (carpeta privada)
 │   │   ├── constantes.js      Pueblos, idiomas, disponibilidad… → añade opciones aquí
 │   │   └── almacenamiento.js  Preferencias de este navegador (idioma y rol elegido al ir a Google)
@@ -93,6 +94,7 @@ pagina-web/
 | `#/contrataciones`   | `pantallas/pantallaContrataciones.js`  | 4ª pestaña, mis reservas: contestar, cancelar, dejar reseña |
 | `#/resena/ID`        | `pantallas/pantallaResena.js`          | Reseña de un servicio terminado (ID de la contratación) |
 | `#/denunciar/ID`     | `pantallas/pantallaDenunciar.js`       | Denunciar a alguien (y bloquearla a la vez) |
+| `#/revisar-certificados` | `pantallas/pantallaRevisarCertificados.js` | Aceptar o rechazar certificados (solo administradoras) |
 | `#/elegir-rol`       | `pantallas/pantallaElegirRol.js`       | Cuentas nuevas de Google: ¿canguro o familia? |
 | `#/tutorial`         | `pantallas/pantallaTutorial.js`        | Tutorial paso a paso (familia o canguro), con y sin sesión |
 | `#/privacidad`       | `pantallas/pantallaLegal.js`           | Política de privacidad (con y sin sesión) |
@@ -105,8 +107,8 @@ pagina-web/
 - **Precio aproximado**: suma el precio por hora de cada niño según su edad y lo multiplica por las horas
   (`logica/precioEstimado.js`). Si la canguro no tiene precio para alguna edad, se avisa y no se calcula.
 - **Cancelar una reserva aceptada**: las dos pueden, pero hay que escribir el motivo; se manda solo por el chat.
-- **Borrar**: en el chat, papelera junto a tus mensajes (se borran para las dos personas); en la lista, papelera
-  junto a cada chat (se quita solo de tu lista).
+- **Borrar**: mantener pulsado un mensaje tuyo (se borra para las dos personas) o un chat de la lista (se quita
+  solo de la tuya). En el ordenador, clic derecho. Ver `utilidades/pulsacionLarga.js`.
 - **Preguntas de "¿seguro?"**: usa `componentes/dialogo.js`, nunca `confirm()`: en algunos móviles no sale.
 - **Sin dinero en la app**: Cangur no cobra ni gestiona pagos. El precio se acuerda fuera (se avisa en pantalla).
 - **Reseñas**: solo puede dejarlas la familia que ha contratado a esa canguro por la app, y cuando el
@@ -116,6 +118,7 @@ pagina-web/
   reservas aceptadas a la vez. Pedir a dos canguros distintas a la misma hora sí se puede.
 - **Certificado de delitos sexuales**: la canguro lo sube desde Mi perfil; cuando se revisa, sale la insignia
   **✅ Certificado** en su tarjeta y su perfil, y se puede filtrar "solo verificadas" en la búsqueda.
+  Se revisa en **Ajustes → Revisar certificados** (solo administradoras); al decidir, el archivo se borra.
 - **Denunciar y bloquear**: desplegable **🛡️ Seguridad** en el perfil de una canguro y en cada chat.
   Con un bloqueo, ninguna de las dos puede escribir ni contratar a la otra, y dejan de verse.
 - **Solo mayores de 18** y hay que aceptar las condiciones al crear la cuenta (con email o con Google).

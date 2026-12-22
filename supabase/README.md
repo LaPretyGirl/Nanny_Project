@@ -12,7 +12,8 @@ supabase/
     │                                                   denuncias, certificados, 18+, entrar con Google
     ├── 20261224100000_avisos_y_favoritos.sql           Mensajes sin leer, favoritos, peticiones en directo
     ├── 20261225100000_borrar_mensajes_y_cancelar.sql   Borrar mensajes y chats, cancelar con motivo, precio estimado
-    └── 20261226100000_resenas_por_servicio_y_horarios.sql  Una reseña por servicio, sin dos reservas a la vez
+    ├── 20261226100000_resenas_por_servicio_y_horarios.sql  Una reseña por servicio, sin dos reservas a la vez
+    └── 20261227100000_revisar_certificados.sql        Administradoras y revisión de certificados desde la web
 ```
 
 Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
@@ -28,6 +29,7 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 | `contrataciones` | Peticiones de canguro: día, horas, niños, notas y estado     | Solo la familia y la canguro   |
 | `chats_leidos` | Hasta cuándo ha leído (o borrado) cada persona cada chat       | Solo esa persona               |
 | `favoritos` | Canguros guardadas con el corazón                                 | Solo quien las guarda          |
+| `administradores` | Cuentas que pueden revisar certificados                     | **Nadie** desde la web         |
 | `bloqueos`  | Quién ha bloqueado a quién                                        | Las dos personas implicadas    |
 | `denuncias` | Denuncias: motivo y detalle                                       | **Nadie** desde la web: solo tú, en el panel |
 
@@ -68,6 +70,7 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 5. Y con `migrations/20261224100000_avisos_y_favoritos.sql`.
 6. Y con `migrations/20261225100000_borrar_mensajes_y_cancelar.sql`.
 7. Y con `migrations/20261226100000_resenas_por_servicio_y_horarios.sql`.
+8. Y con `migrations/20261227100000_revisar_certificados.sql`.
 
 Si sale `Success. No rows returned`, está bien.
 
@@ -86,23 +89,18 @@ En **Authentication → URL Configuration**:
 
 ## Revisar certificados
 
-Cuando una canguro sube su certificado, queda **pendiente**. Para revisarlo:
+Se hace **desde la web**: Ajustes → **Revisar certificados** (el botón Ajustes lleva un numerito si hay pendientes).
+Al aceptar o rechazar, el archivo se borra; solo quedan el resultado y la fecha (`certificado_revisado_en`).
 
-1. **Storage → certificados →** carpeta con el id de la canguro → abre el archivo.
-   (Para saber de quién es: **Table Editor → perfiles**, busca ese `id`.)
-2. Comprueba que es el certificado **negativo** del Registro Central de Delincuentes Sexuales, que el nombre
-   coincide y que es reciente.
-3. En **Table Editor → perfiles**, en esa fila, cambia `certificado_estado` a `verificado`
-   (o a `rechazado` si no vale; la canguro verá que tiene que subir otro).
-
-O en el SQL Editor:
+Para que una cuenta pueda hacerlo, en el SQL Editor (con el email con el que entra en Cangur):
 
 ```sql
--- Ver los pendientes
-select id, nombre, certificado_archivo from public.perfiles where certificado_estado = 'pendiente';
--- Verificar uno
-update public.perfiles set certificado_estado = 'verificado' where id = 'ID-DE-LA-CANGURO';
+insert into public.administradores (usuario_id)
+select id from auth.users where email = 'EMAIL-DE-LA-CUENTA'
+on conflict do nothing;
 ```
+
+Para quitarle el permiso, borra su fila en **Table Editor → administradores**.
 
 ## Revisar denuncias
 
