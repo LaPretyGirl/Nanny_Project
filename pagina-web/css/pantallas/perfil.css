@@ -135,7 +135,7 @@
   flex-direction: column;
   gap: var(--espacio-2);
   padding: var(--espacio-4);
-  background: #fff;
+  background: var(--color-campo);
   border-radius: var(--radio-mediano);
   border-left: 5px solid var(--color-aguamarina);
 }

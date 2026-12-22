@@ -1,0 +1,49 @@
+/* =========================================================
+   TEMA OSCURO Y TAMAÑO DE LETRA
+   Los pone js/utilidades/aspecto.js en <html data-tema data-letra>.
+   Oscuro = marrones cálidos, nunca negro. Solo cambian los
+   colores: los nombres son los mismos que en variables.css
+   (ojo: aquí "crema" es oscuro y "marrón oscuro" es claro).
+   ========================================================= */
+
+html[data-tema='oscuro'] {
+  color-scheme: dark;
+
+  --color-aguamarina: #6cc4b5;
+  --color-aguamarina-oscuro: #8adccd;
+  --color-aguamarina-claro: #2f4f49;
+  --color-aguamarina-hover: #82d3c5;
+  --color-aguamarina-claro-hover: #3a605a;
+  --color-sombra-boton: #35766b;
+
+  --color-beige: #2b211b;
+  --color-arena: #5e4a3c;
+  --color-crema: #3b2e26;
+  --color-campo: #33271f;
+  --color-fondo-app: rgba(51, 39, 32, 0.8);
+  --color-marron: #d9bb9f;
+  --color-marron-oscuro: #f6e8d8;
+
+  --color-melocoton: #6f4633;
+  --color-lila: #51456b;
+  --color-mantequilla: #64512a;
+  --color-rosa: #6b3f4d;
+  --color-cielo: #35536a;
+  --color-texto-lila: #e6dcfa;
+  --color-texto-cielo: #d5ebfa;
+  --color-texto-rosa: #fbdbe5;
+
+  --color-texto: #f3e7da;
+  --color-texto-suave: #c9b5a2;
+  --color-error: #f3a294;
+  --color-error-fondo: #5c332c;
+  --color-exito: #86d8ba;
+  --color-exito-fondo: #2c4f42;
+
+  --sombra-suave: 0 2px 10px rgba(20, 13, 9, 0.25);
+  --sombra-media: 0 8px 24px rgba(20, 13, 9, 0.35);
+}
+
+/* Todo lo escrito en "rem" crece a la vez */
+html[data-letra='grande'] { font-size: 115%; }
+html[data-letra='muyGrande'] { font-size: 130%; }

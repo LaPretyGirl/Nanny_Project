@@ -64,7 +64,7 @@
   height: 26px;
   border-radius: var(--radio-redondo);
   background: var(--color-aguamarina);
-  color: var(--color-marron-oscuro);
+  color: var(--color-sobre-aguamarina);
   font-weight: 800;
   font-size: 0.85rem;
   display: grid;

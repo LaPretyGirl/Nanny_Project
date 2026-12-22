@@ -1,0 +1,48 @@
+/* =========================================================
+   PANTALLA: TUTORIAL (letra y botones más grandes de lo normal)
+   y su tarjeta de invitación en Mi perfil
+   ========================================================= */
+
+.pantalla-tutorial h1 { font-size: 1.7rem; line-height: 1.2; color: var(--color-marron-oscuro); outline: none; }
+
+.pantalla-tutorial__cabecera { display: flex; justify-content: space-between; align-items: center; font-size: 1.05rem; }
+.pantalla-tutorial__cabecera a { padding: var(--espacio-2); }
+
+.pantalla-tutorial__progreso { width: 100%; height: 12px; border: none; border-radius: var(--radio-redondo); overflow: hidden; background: var(--color-arena); appearance: none; }
+.pantalla-tutorial__progreso::-webkit-progress-bar { background: var(--color-arena); }
+.pantalla-tutorial__progreso::-webkit-progress-value { background: var(--color-aguamarina); }
+.pantalla-tutorial__progreso::-moz-progress-bar { background: var(--color-aguamarina); }
+
+.pantalla-tutorial__frases { padding-left: 1.6rem; display: flex; flex-direction: column; gap: var(--espacio-3); font-size: 1.2rem; }
+.pantalla-tutorial__frases li::marker { font-weight: 800; color: var(--color-aguamarina-oscuro); }
+
+/* Siempre a mano, sin tener que bajar */
+.pantalla-tutorial__botones {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) 0 calc(var(--espacio-3) + env(safe-area-inset-bottom));
+}
+.pantalla-tutorial__botones .boton { flex: 1; min-height: 58px; padding-inline: var(--espacio-3); font-size: 1.15rem; text-align: center; }
+
+.pantalla-tutorial__rol { display: flex; align-items: center; gap: var(--espacio-4); font-size: 1.3rem; font-weight: 800; text-decoration: none; color: var(--color-marron-oscuro); }
+.pantalla-tutorial__rol span { font-size: 2.4rem; }
+
+/* Dibujo de cada paso */
+.dibujo-tutorial { border: 3px solid var(--color-arena); border-radius: var(--radio-grande); background: var(--color-crema); overflow: hidden; pointer-events: none; }
+.dibujo-tutorial__piezas { min-height: 130px; padding: var(--espacio-4); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--espacio-3); }
+.dibujo-tutorial__piezas .mensaje--recibido { align-self: flex-start; }
+.dibujo-tutorial__piezas .mensaje--enviado { align-self: flex-end; }
+.dibujo-tutorial__fila { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--espacio-2); }
+.dibujo-tutorial__emoji { font-size: 2.4rem; line-height: 1.1; }
+.dibujo-tutorial__barra { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--espacio-1); padding: var(--espacio-2); border-top: 2px solid var(--color-arena); }
+.dibujo-tutorial__barra span { display: flex; flex-direction: column; align-items: center; padding: 6px 0; border: 3px solid transparent; border-radius: var(--radio-mediano); font-size: 0.8rem; color: var(--color-texto-suave); }
+.dibujo-tutorial__barra svg { width: 26px; height: 26px; }
+.dibujo-tutorial__barra .dibujo-tutorial__pestana--activa { border-color: var(--color-aguamarina-oscuro); background: var(--color-aguamarina-claro); color: var(--color-aguamarina-oscuro); }
+
+/* Invitación en Mi perfil */
+.tarjeta-tutorial { display: flex; flex-direction: column; gap: var(--espacio-3); background: var(--color-mantequilla); color: var(--color-marron-oscuro); font-size: 1.05rem; }
+.tarjeta-tutorial__botones { display: flex; flex-wrap: wrap; gap: var(--espacio-2); }
+
+.portada__tutorial { text-align: center; font-size: 1.05rem; }

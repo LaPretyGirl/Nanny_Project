@@ -57,7 +57,7 @@
   padding: 11px 14px;
   border: 2px solid var(--color-arena);
   border-radius: var(--radio-mediano);
-  background: #fff;
+  background: var(--color-campo);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -120,7 +120,7 @@ textarea.campo__entrada {
   padding: 6px 8px;
   border: 2px solid transparent;
   border-radius: var(--radio-pequeno);
-  background: #fff;
+  background: var(--color-campo);
   outline: none;
 }
 

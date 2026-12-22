@@ -50,6 +50,7 @@ export function pintarPantallaBienvenida(contenedor) {
               </div>
             </li>`).join('')}
         </ol>
+        <p class="portada__tutorial"><a href="#/tutorial" id="enlaceTutorial">📖 ${t('tutorial.enlacePortada')}</a></p>
       </section>
 
       <section class="portada__seccion tarjeta portada__canguros">

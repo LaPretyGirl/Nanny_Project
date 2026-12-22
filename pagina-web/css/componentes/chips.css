@@ -28,7 +28,7 @@
   padding: 7px 14px;
   border-radius: var(--radio-redondo);
   border: 2px solid var(--color-arena);
-  background: #fff;
+  background: var(--color-campo);
   font-weight: 700;
   font-size: 0.88rem;
   transition: all 0.15s ease;
@@ -42,7 +42,7 @@
 .chip input:checked + span {
   background: var(--color-aguamarina);
   border-color: var(--color-aguamarina);
-  color: var(--color-marron-oscuro);
+  color: var(--color-sobre-aguamarina);
 }
 
 .chip input:focus-visible + span {
@@ -62,10 +62,10 @@
 }
 
 .etiqueta--melocoton { background: var(--color-melocoton); color: var(--color-marron-oscuro); }
-.etiqueta--lila { background: var(--color-lila); color: #5b4a80; }
+.etiqueta--lila { background: var(--color-lila); color: var(--color-texto-lila); }
 .etiqueta--mantequilla { background: var(--color-mantequilla); color: var(--color-marron-oscuro); }
-.etiqueta--cielo { background: var(--color-cielo); color: #2d5f80; }
-.etiqueta--rosa { background: var(--color-rosa); color: #8a3c55; }
+.etiqueta--cielo { background: var(--color-cielo); color: var(--color-texto-cielo); }
+.etiqueta--rosa { background: var(--color-rosa); color: var(--color-texto-rosa); }
 .etiqueta--aguamarina { background: var(--color-aguamarina-claro); color: var(--color-aguamarina-oscuro); }
 
 /* Interruptor "❤️ Favoritas" de la búsqueda: rosa al activarlo */

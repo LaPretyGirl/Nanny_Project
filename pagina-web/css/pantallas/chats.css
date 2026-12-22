@@ -131,13 +131,14 @@
 
 .mensaje--recibido {
   align-self: flex-start;
-  background: #fff;
+  background: var(--color-campo);
   border-bottom-left-radius: 4px;
 }
 
 .mensaje--enviado {
   align-self: flex-end;
   background: var(--color-aguamarina);
+  color: var(--color-sobre-aguamarina);
   border-bottom-right-radius: 4px;
 }
 

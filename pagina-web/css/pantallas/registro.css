@@ -26,7 +26,7 @@
   font-size: 2.6rem;
   border-radius: 30px;
   background: var(--color-aguamarina);
-  box-shadow: 0 6px 0 var(--color-aguamarina-oscuro);
+  box-shadow: 0 6px 0 var(--color-sombra-boton);
   transform: rotate(-6deg);
 }
 

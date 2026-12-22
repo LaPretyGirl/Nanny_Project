@@ -60,7 +60,7 @@ textarea {
   max-width: var(--ancho-maximo-app);
   min-height: 100dvh;
   margin: 0 auto;
-  background: rgba(255, 250, 242, 0.75);
+  background: var(--color-fondo-app);
   box-shadow: var(--sombra-media);
 }
 

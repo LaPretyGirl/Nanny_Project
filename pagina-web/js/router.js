@@ -37,6 +37,7 @@ import { pintarPantallaElegirRol } from './pantallas/pantallaElegirRol.js';
 import { pintarPantallaContratar } from './pantallas/pantallaContratar.js';
 import { pintarPantallaContratacionesEnDirecto } from './pantallas/pantallaContrataciones.js';
 import { pintarPantallaDenunciar } from './pantallas/pantallaDenunciar.js';
+import { pintarPantallaTutorial } from './pantallas/pantallaTutorial.js';
 import { pintarPantallaPrivacidad, pintarPantallaCondiciones } from './pantallas/pantallaLegal.js';
 
 /**
@@ -45,6 +46,7 @@ import { pintarPantallaPrivacidad, pintarPantallaCondiciones } from './pantallas
  * seccion:  pestaña de la barra que se marca (null = sin barra)
  * publica:  true si es SOLO para quien no ha iniciado sesión (registro, entrar)
  * paraTodos: true si se ve con y sin sesión (textos legales; sin sesión, sin barra)
+ * sinRecargar: true si no necesita datos frescos (no los vuelve a descargar)
  */
 const RUTAS = [
   { patron: /^bienvenida$/, pintar: pintarPantallaBienvenida, seccion: null, publica: true },
@@ -63,6 +65,7 @@ const RUTAS = [
   { patron: /^contratar\/([\w-]+)$/, pintar: pintarPantallaContratar, seccion: 'busqueda' },
   { patron: /^contrataciones$/, pintar: pintarPantallaContratacionesEnDirecto, seccion: 'perfil' },
   { patron: /^denunciar\/([\w-]+)$/, pintar: pintarPantallaDenunciar, seccion: null },
+  { patron: /^tutorial(?:\/(canguro|cliente)(?:\/(\d+))?)?$/, pintar: pintarPantallaTutorial, seccion: null, paraTodos: true, sinRecargar: true },
   { patron: /^privacidad$/, pintar: pintarPantallaPrivacidad, seccion: 'ajustes', paraTodos: true },
   { patron: /^condiciones$/, pintar: pintarPantallaCondiciones, seccion: 'ajustes', paraTodos: true },
 ];
@@ -116,7 +119,9 @@ async function gestionarCambioDeRuta() {
   if (haySesion) {
     pintarCargando(contenidoPantalla);
     try {
-      await cargarDatosDeLaCuenta();
+      if (!(rutaEncontrada.sinRecargar && obtenerUsuarioActual())) {
+        await cargarDatosDeLaCuenta();
+      }
     } catch {
       mostrarAviso(t('error.conexion'), 'error');
     }

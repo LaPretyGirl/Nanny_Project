@@ -81,3 +81,6 @@
   font-size: 0.82rem;
   color: var(--color-texto-suave);
 }
+
+/* Los emails largos pasan a otra línea en vez de salirse */
+.resumen-cuenta > :last-child { min-width: 0; overflow-wrap: anywhere; }

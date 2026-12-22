@@ -22,7 +22,7 @@
 
 .indicador-pasos__punto--hecho {
   background: var(--color-aguamarina);
-  color: var(--color-marron-oscuro);
+  color: var(--color-sobre-aguamarina);
 }
 
 .indicador-pasos__punto--actual {

@@ -5,6 +5,7 @@
    ========================================================= */
 
 @import url('variables.css');
+@import url('temaOscuro.css');
 @import url('base.css');
 
 /* Componentes reutilizables */
@@ -31,3 +32,5 @@
 @import url('pantallas/legal.css');
 @import url('pantallas/bienvenida.css');
 @import url('componentes/instalarApp.css');
+@import url('componentes/selectorAspecto.css');
+@import url('pantallas/tutorial.css');

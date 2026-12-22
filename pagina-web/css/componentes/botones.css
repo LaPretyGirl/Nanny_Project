@@ -36,12 +36,12 @@
 
 .boton--principal {
   background: var(--color-aguamarina);
-  color: var(--color-marron-oscuro);
-  box-shadow: 0 4px 0 var(--color-aguamarina-oscuro);
+  color: var(--color-sobre-aguamarina);
+  box-shadow: 0 4px 0 var(--color-sombra-boton);
 }
 
 .boton--principal:hover {
-  background: #82d9ca;
+  background: var(--color-aguamarina-hover);
 }
 
 .boton--secundario {
@@ -60,7 +60,7 @@
 }
 
 .boton--suave:hover {
-  background: #c0ebe1;
+  background: var(--color-aguamarina-claro-hover);
 }
 
 .boton--peligro {

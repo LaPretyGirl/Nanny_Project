@@ -8,6 +8,7 @@ import { obtenerIdsBloqueadosPor, desbloquearUsuario } from '../datos/bloqueos.j
 import { ROLES, NOMBRE_APP, VERSION_APP } from '../datos/constantes.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
+import { crearHtmlSelectorAspecto, activarSelectorAspecto } from '../componentes/selectorAspecto.js';
 import { crearHtmlTarjetaInstalarApp, activarTarjetaInstalarApp } from '../componentes/tarjetaInstalarApp.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { ponerBotonCargando } from '../componentes/botonCargando.js';
@@ -57,6 +58,23 @@ export function pintarPantallaAjustes(contenedor) {
       </div>
 
       <section class="seccion">
+        <h2 class="titulo-seccion">${t('aspecto.titulo')}</h2>
+        ${crearHtmlSelectorAspecto()}
+      </section>
+
+      <section class="seccion">
+        <h2 class="titulo-seccion">${t('ajustes.seccionIdioma')}</h2>
+        <div class="tarjeta">${crearHtmlSelectorIdioma()}</div>
+      </section>
+
+      <section class="seccion">
+        <h2 class="titulo-seccion">${t('ajustes.seccionAyuda')}</h2>
+        <div class="lista-ajustes">
+          ${crearHtmlOpcionAjuste({ id: 'botonAjustesTutorial', icono: '📖', texto: t('tutorial.titulo'), detalle: t('tutorial.ajustesDetalle'), href: '#/tutorial' })}
+        </div>
+      </section>
+
+      <section class="seccion">
         <h2 class="titulo-seccion">${t('ajustes.seccionCuenta')}</h2>
         <div class="lista-ajustes">
           ${crearHtmlOpcionAjuste({ id: 'botonAjustesEditarPerfil', icono: '✏️', texto: t('ajustes.editarPerfil'), href: '#/perfil/editar' })}
@@ -66,11 +84,6 @@ export function pintarPantallaAjustes(contenedor) {
       </section>
 
       ${crearHtmlTarjetaInstalarApp()}
-
-      <section class="seccion">
-        <h2 class="titulo-seccion">${t('ajustes.seccionIdioma')}</h2>
-        <div class="tarjeta">${crearHtmlSelectorIdioma()}</div>
-      </section>
 
       <section class="seccion">
         <h2 class="titulo-seccion">${t('ajustes.seccionBloqueados')}</h2>
@@ -88,6 +101,7 @@ export function pintarPantallaAjustes(contenedor) {
       <p class="ajustes__version">${t('ajustes.version', { app: NOMBRE_APP, version: VERSION_APP })}<br>${t('ajustes.hechoEnMenorca')}</p>
     </section>`;
 
+  activarSelectorAspecto(contenedor);
   activarSelectorIdioma(contenedor);
 
   contenedor.querySelector('#listaBloqueados').addEventListener('click', async (evento) => {

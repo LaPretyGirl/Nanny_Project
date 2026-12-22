@@ -14,7 +14,6 @@ import { obtenerUsuarioActual } from '../datos/sesion.js';
 import { contarAvisos } from '../logica/avisos.js';
 import { t } from '../idiomas/idiomas.js';
 
-const TITULO_ORIGINAL = document.title;
 const MAXIMO_NUMERO_VISIBLE = 9; // más de 9 → "9+"
 
 const BOTONES_BARRA = [
@@ -66,7 +65,8 @@ export function actualizarNumerosAvisos() {
   });
 
   // Título de la pestaña: "(3) Cangur · …"
-  document.title = avisos.total ? `(${avisos.total}) ${TITULO_ORIGINAL}` : TITULO_ORIGINAL;
+  const titulo = `Cangur · ${t('app.lema')}`;
+  document.title = avisos.total ? `(${avisos.total}) ${titulo}` : titulo;
   // Numerito en el icono de la app instalada (si el móvil lo permite)
   if ('setAppBadge' in navigator) {
     (avisos.total ? navigator.setAppBadge(avisos.total) : navigator.clearAppBadge()).catch(() => {});

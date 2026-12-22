@@ -14,6 +14,7 @@ import {
 } from '../componentes/fichaPerfil.js';
 import { crearHtmlSeccionResenas } from '../componentes/listaResenas.js';
 import { crearHtmlTarjetaCompletarPerfil } from '../componentes/tarjetaCompletarPerfil.js';
+import { crearHtmlTarjetaTutorial, activarTarjetaTutorial } from '../componentes/tarjetaTutorial.js';
 import { crearHtmlTarjetaCertificado, activarTarjetaCertificado } from '../componentes/tarjetaCertificado.js';
 import { contarSolicitudesPendientes, contarRespuestasNuevas } from '../datos/contrataciones.js';
 import { t, contarConPlural } from '../idiomas/idiomas.js';
@@ -38,6 +39,7 @@ export function pintarPantallaPerfil(contenedor) {
   contenedor.innerHTML = `
     <section class="pantalla pantalla-perfil">
       ${crearHtmlCabeceraPerfil(usuario)}
+      ${crearHtmlTarjetaTutorial(usuario.id)}
       ${crearHtmlTarjetaCompletarPerfil(usuario)}
 
       <div class="acciones-perfil">
@@ -51,6 +53,7 @@ export function pintarPantallaPerfil(contenedor) {
       ${esCanguro ? crearHtmlSeccionResenas(usuario.id, t('perfil.loQueDicenDeTi')) : ''}
     </section>`;
 
+  activarTarjetaTutorial(contenedor, usuario.id);
   if (esCanguro) {
     activarTarjetaCertificado(contenedor, usuario, () => pintarPantallaPerfil(contenedor));
   }

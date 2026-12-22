@@ -12,7 +12,7 @@
   place-items: center;
   font-weight: 800;
   color: var(--color-marron-oscuro);
-  border: 3px solid #fff;
+  border: 3px solid var(--color-crema);
   box-shadow: var(--sombra-suave);
 }
 

@@ -1,20 +1,27 @@
 /* =========================================================
    VARIABLES
    Cambia aquí los colores y tamaños de toda la web.
+   El tema oscuro cambia estos mismos colores en temaOscuro.css.
    Paleta: aguamarina (principal) + tierra (beige/marrón) + pasteles.
    ========================================================= */
 
 :root {
   /* --- Color principal: aguamarina --- */
   --color-aguamarina: #6fcfbf;
-  --color-aguamarina-oscuro: #2f8f80;
+  --color-aguamarina-oscuro: #1d6f62;
   --color-aguamarina-claro: #d3f1ea;
+  --color-aguamarina-hover: #82d9ca;
+  --color-aguamarina-claro-hover: #c0ebe1;
+  --color-sombra-boton: #2f8f80;
+  --color-sobre-aguamarina: #463428; /* texto encima del aguamarina (igual en los dos temas) */
 
   /* --- Tonos tierra (fondos y textos) --- */
   --color-beige: #f4ecdf;
   --color-arena: #e8dac3;
   --color-crema: #fffaf2;
-  --color-marron: #9a7656;
+  --color-campo: #ffffff; /* fondo de los campos y chips */
+  --color-fondo-app: rgba(255, 250, 242, 0.75);
+  --color-marron: #78563b;
   --color-marron-oscuro: #5a4334;
 
   /* --- Pasteles de acento --- */
@@ -23,14 +30,17 @@
   --color-mantequilla: #fbe7a5;
   --color-rosa: #f7c8d6;
   --color-cielo: #c9e4f6;
+  --color-texto-lila: #5b4a80;
+  --color-texto-cielo: #2d5f80;
+  --color-texto-rosa: #8a3c55;
 
   /* --- Texto y estados --- */
   --color-texto: #46362b;
-  --color-texto-suave: #8b7a6a;
+  --color-texto-suave: #6d5d4f;
   --color-estrella: #f0b440;
-  --color-error: #c45a4c;
+  --color-error: #a64437;
   --color-error-fondo: #fbe3de;
-  --color-exito: #2f8f72;
+  --color-exito: #26765e;
   --color-exito-fondo: #d8f2e8;
 
   /* --- Tipografía --- */

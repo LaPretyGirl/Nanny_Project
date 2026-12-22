@@ -32,6 +32,7 @@ pagina-web/
 ├── css/
 │   ├── principal.css          Importa todos los demás CSS (es el único que carga index.html)
 │   ├── variables.css          🎨 COLORES, tamaños, sombras → cambia aquí el aspecto de toda la web
+│   ├── temaOscuro.css         🌙 Los mismos colores para el tema oscuro, y el tamaño de letra
 │   ├── base.css               Reset, fondo y estilos comunes de pantalla
 │   ├── componentes/           Un archivo por pieza reutilizable (botones, chips, tarjetas…)
 │   └── pantallas/             Un archivo por pantalla (registro, perfil, chats, búsqueda, ajustes)
@@ -92,6 +93,7 @@ pagina-web/
 | `#/contrataciones`   | `pantallas/pantallaContrataciones.js`  | Mis reservas: contestar, cancelar, dejar reseña |
 | `#/denunciar/ID`     | `pantallas/pantallaDenunciar.js`       | Denunciar a alguien (y bloquearla a la vez) |
 | `#/elegir-rol`       | `pantallas/pantallaElegirRol.js`       | Cuentas nuevas de Google: ¿canguro o familia? |
+| `#/tutorial`         | `pantallas/pantallaTutorial.js`        | Tutorial paso a paso (familia o canguro), con y sin sesión |
 | `#/privacidad`       | `pantallas/pantallaLegal.js`           | Política de privacidad (con y sin sesión) |
 | `#/condiciones`      | `pantallas/pantallaLegal.js`           | Condiciones de uso (con y sin sesión)   |
 
@@ -118,6 +120,13 @@ pagina-web/
 - **Instalar como app**: tarjeta en la portada y en Ajustes, con botón o con los pasos según el móvil.
   Sin internet se abre la app, pero los datos (chats, perfiles…) necesitan conexión.
   La copia guardada solo tiene archivos de la web, nunca datos de las personas.
+
+## Tutorial y aspecto
+
+- **Tutorial**: un paso por pantalla, con letra grande y dibujos de los botones. Se ofrece en la portada, en Mi perfil
+  (hasta verlo o decir que no) y en Ajustes. Los pasos están en `PASOS` de `pantallas/pantallaTutorial.js`.
+- **Aspecto** (Ajustes): tema claro, oscuro o como el móvil, y tres tamaños de letra. Se guarda en cada navegador.
+  Al añadir estilos, usa siempre las variables de color y tamaños de letra en `rem`: así funcionan solos.
 
 ## Registro por pasos
 

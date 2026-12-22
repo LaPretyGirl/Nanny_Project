@@ -1,0 +1,32 @@
+/* =========================================================
+   SELECTOR DE ASPECTO (tema y tamaño de letra, en Ajustes)
+   ========================================================= */
+
+.selector-aspecto { border: none; padding: 0; min-width: 0; }
+.selector-aspecto + .selector-aspecto { margin-top: var(--espacio-4); }
+.selector-aspecto legend { font-weight: 800; padding: 0; margin-bottom: var(--espacio-2); }
+.selector-aspecto__opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--espacio-2); }
+.selector-aspecto__opcion { position: relative; cursor: pointer; }
+.selector-aspecto__opcion input { position: absolute; opacity: 0; }
+.selector-aspecto__opcion span {
+  height: 100%;
+  min-height: 84px;
+  padding: var(--espacio-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-1);
+  border: 2px solid var(--color-arena);
+  border-radius: var(--radio-mediano);
+  background: var(--color-campo);
+  text-align: center;
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+.selector-aspecto__opcion i { font-style: normal; font-size: 1.4rem; font-weight: 800; }
+.selector-aspecto__opcion input:checked + span { border-color: var(--color-aguamarina-oscuro); background: var(--color-aguamarina-claro); }
+.selector-aspecto__opcion input:focus-visible + span { box-shadow: 0 0 0 4px var(--color-aguamarina); }
+.selector-aspecto__opcion .letra-normal { font-size: 16px; }
+.selector-aspecto__opcion .letra-grande { font-size: 23px; }
+.selector-aspecto__opcion .letra-muyGrande { font-size: 31px; }

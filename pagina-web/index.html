@@ -23,6 +23,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
+  <!-- Tema y tamaño de letra antes de pintar nada, para que no haya un destello claro (ver js/utilidades/aspecto.js) -->
+  <script>
+    try {
+      var tema = JSON.parse(localStorage.getItem('cangur.tema'));
+      if (tema === 'auto') tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+      document.documentElement.dataset.tema = tema || 'claro';
+      document.documentElement.dataset.letra = JSON.parse(localStorage.getItem('cangur.tamanoLetra')) || 'normal';
+    } catch (error) { /* sin almacenamiento: tema claro */ }
+  </script>
+
   <!-- Estilos: principal.css importa todos los demás -->
   <link rel="stylesheet" href="css/principal.css">
 
