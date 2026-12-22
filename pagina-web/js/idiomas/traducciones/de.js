@@ -274,7 +274,7 @@ export default {
   // --- Contrataciones, reseñas tras contratar, seguridad, certificado, Google, legal ---
   'google.o': 'oder',
   'google.continuar': 'Weiter mit Google',
-  'error.googleNoDisponible': 'Die Anmeldung mit Google ist noch nicht aktiviert. Nutze vorerst deine E-Mail.',
+  'error.googleNoDisponible': 'Google konnte nicht geladen werden. Lade die Seite neu oder melde dich mit deiner E-Mail an.',
   'legal.casilla': 'Ich bin mindestens 18 Jahre alt und akzeptiere die {condiciones} und die {privacidad}.',
   'legal.condiciones.enlace': 'Nutzungsbedingungen',
   'legal.privacidad.enlace': 'Datenschutzerklärung',

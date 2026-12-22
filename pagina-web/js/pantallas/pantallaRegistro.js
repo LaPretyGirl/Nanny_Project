@@ -23,6 +23,7 @@ import { ponerBotonCargando } from '../componentes/botonCargando.js';
 import { registrarCuenta } from '../datos/sesion.js';
 import { crearHtmlBotonGoogle, activarBotonGoogle } from '../componentes/botonGoogle.js';
 import { crearHtmlCasillaCondiciones } from '../componentes/casillaCondiciones.js';
+import { crearHtmlEnlacesLegales } from '../componentes/enlacesLegales.js';
 import { ROLES, NOMBRE_APP } from '../datos/constantes.js';
 import { t } from '../idiomas/idiomas.js';
 import { crearNombreDesdeEmail } from '../utilidades/texto.js';
@@ -30,7 +31,7 @@ import { navegarA } from '../utilidades/navegacion.js';
 
 /** Banderas al pie de las pantallas de entrada */
 function crearHtmlPieIdiomas() {
-  return `<footer class="registro__idiomas">${crearHtmlSelectorIdioma()}</footer>`;
+  return `<footer class="registro__idiomas">${crearHtmlSelectorIdioma()}${crearHtmlEnlacesLegales()}</footer>`;
 }
 
 /* ---------- #/registro: elegir rol ---------- */

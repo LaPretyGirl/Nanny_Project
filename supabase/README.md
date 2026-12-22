@@ -120,10 +120,15 @@ El botón ya está en la web; mientras no se active, avisa de que aún no está 
 se abre desde la web, así que Google pone "cangur-menorca.vercel.app" y no la dirección de Supabase.
 Para eso, en Google Cloud → Clientes → *Cangur web* → **Orígenes de JavaScript autorizados** tiene que estar
 `https://cangur-menorca.vercel.app`. El ID de cliente (público) está en `pagina-web/js/datos/conexionGoogle.js`.
-Si el botón de Google no carga, sale el nuestro y entra por la página de Supabase (plan B).
+Si la librería de Google no carga, sale nuestro botón y avisa de que recargue o entre con su email.
+La web **nunca** usa la página de Supabase para Google, así que en Google Cloud se puede quitar el dominio
+`uyebtpibvelgfkkdwelq.supabase.co` de "Dominios autorizados" y su URI de redireccionamiento.
 
 Para que Google ponga **"Cangur"** en lugar de la dirección hay que pedir la *verificación de marca*
-(Google Cloud → Google Auth Platform → Marca → Verificación), que tarda unos días.
+(Google Cloud → Google Auth Platform → **Centro de verificación**), que tarda unos días. Requisitos:
+- La web verificada en Google Search Console (✅ hecho: etiqueta `google-site-verification` en `index.html`).
+- Textos legales sin huecos (`pagina-web/js/idiomas/textosLegales.js`).
+- Solo `cangur-menorca.vercel.app` en "Dominios autorizados".
 
 Quien entra con Google desde "Crear cuenta" ya ha elegido canguro o familia; si entra desde "Iniciar sesión"
 sin tener cuenta, la web le pregunta qué es (pantalla `#/elegir-rol`).

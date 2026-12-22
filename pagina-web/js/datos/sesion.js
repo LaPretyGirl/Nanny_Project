@@ -7,7 +7,7 @@
    "Perfil" = nombre, foto, precios... (tabla perfiles, ver usuarios.js).
    ========================================================= */
 
-import { supabase, comprobarRespuesta, DIRECCION_SUPABASE, CLAVE_PUBLICA_SUPABASE } from './conexionSupabase.js';
+import { supabase, comprobarRespuesta } from './conexionSupabase.js';
 import {
   obtenerUsuarioPorId, cargarPerfiles, crearPerfilSiFalta, vaciarPerfilesCargados, confirmarRolYCondiciones,
 } from './usuarios.js';
@@ -130,17 +130,6 @@ export async function registrarCuenta({ email, contrasena, rol, nombre }) {
   return { necesitaConfirmarEmail: !data.session };
 }
 
-/** ¿Está activado "Entrar con Google" en Supabase? */
-async function estaGoogleActivado() {
-  try {
-    const respuesta = await fetch(`${DIRECCION_SUPABASE}/auth/v1/settings`, { headers: { apikey: CLAVE_PUBLICA_SUPABASE } });
-    const ajustes = await respuesta.json();
-    return Boolean(ajustes.external?.google);
-  } catch {
-    return false;
-  }
-}
-
 function guardarRolPendiente(rol) {
   if (rol) {
     guardarDato(CLAVES.ROL_PENDIENTE_GOOGLE, rol);
@@ -162,26 +151,6 @@ export async function iniciarSesionConTokenDeGoogle({ token, nonce, rol = null }
     throw traducirErrorDeCuenta(error);
   }
   recordarCuenta(data.session);
-}
-
-/**
- * PLAN B, si la librería de Google no carga: va a la página de Google pasando por
- * Supabase (ahí sale la dirección de Supabase). Al volver, Supabase ya tiene la sesión.
- * rol: el que eligió en la web ('canguro' / 'cliente'), o null si entra desde "Iniciar sesión"
- * (si la cuenta es nueva, se le preguntará después en #/elegir-rol).
- */
-export async function iniciarSesionConGoogle(rol = null) {
-  if (!(await estaGoogleActivado())) {
-    throw traducirErrorDeCuenta({ code: 'google_no_disponible' });
-  }
-  guardarRolPendiente(rol);
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: obtenerDireccionDeLaWeb() },
-  });
-  if (error) {
-    throw traducirErrorDeCuenta(error);
-  }
 }
 
 /** Comprueba email y contraseña. Si son correctos devuelve el usuario; si no, lanza un error de campo */

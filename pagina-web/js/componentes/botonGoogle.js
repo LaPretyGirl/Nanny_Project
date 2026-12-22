@@ -4,17 +4,18 @@
 
    - Normalmente pinta el botón OFICIAL de Google: la ventana
      se abre desde la web y pone "cangur-menorca.vercel.app".
-   - Si la librería de Google no carga, queda nuestro botón
-     (plan B): va a Google pasando por Supabase.
+   - Si la librería de Google no carga, queda nuestro botón y
+     al pulsarlo avisa de que recargue la página o use su email.
+     (No se usa la página de Supabase: así Google nunca muestra
+     la dirección de Supabase.)
    - En "Crear cuenta", mientras no se marque la casilla de
      18 años y condiciones, nuestro botón tapa al oficial y,
      al pulsarlo, marca la casilla en rojo.
    ========================================================= */
 
 import { cargarLibreriaGoogle, crearNonce, ID_CLIENTE_GOOGLE } from '../datos/conexionGoogle.js';
-import { iniciarSesionConTokenDeGoogle, iniciarSesionConGoogle } from '../datos/sesion.js';
+import { iniciarSesionConTokenDeGoogle } from '../datos/sesion.js';
 import { mostrarAviso } from './aviso.js';
-import { ponerBotonCargando } from './botonCargando.js';
 import { navegarA } from '../utilidades/navegacion.js';
 import { obtenerIdiomaActual, t } from '../idiomas/idiomas.js';
 
@@ -50,22 +51,15 @@ export async function activarBotonGoogle(contenedor, { rol = null, puedeSeguir =
   const botonPropio = zona.querySelector('#botonContinuarGoogle');
   let hayBotonOficial = false;
 
-  // Nuestro botón: si falta la casilla avisa; si no, plan B (por Supabase)
-  botonPropio.addEventListener('click', async () => {
+  // Nuestro botón: si falta la casilla, la marca en rojo; si Google no ha cargado, avisa
+  botonPropio.addEventListener('click', () => {
     if (!puedeSeguir()) return;
-    if (hayBotonOficial) return; // con casilla marcada, el botón oficial ya está destapado
-    ponerBotonCargando(botonPropio, true);
-    try {
-      await iniciarSesionConGoogle(rol); // la página se va a Google
-    } catch (error) {
-      ponerBotonCargando(botonPropio, false);
-      mostrarAviso(t(error.claveTraduccion ?? 'error.conexion'), 'error');
-    }
+    if (!hayBotonOficial) mostrarAviso(t('error.googleNoDisponible'), 'error');
   });
 
   const libreriaGoogle = await cargarLibreriaGoogle();
   if (!libreriaGoogle || !zona.isConnected) {
-    return; // se queda el plan B
+    return; // Google no ha cargado: se queda nuestro botón
   }
 
   const { nonce, nonceCifrado } = await crearNonce();

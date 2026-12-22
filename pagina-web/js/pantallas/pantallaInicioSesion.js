@@ -7,6 +7,7 @@
 
 import { iniciarSesion } from '../datos/sesion.js';
 import { crearHtmlBotonGoogle, activarBotonGoogle } from '../componentes/botonGoogle.js';
+import { crearHtmlEnlacesLegales } from '../componentes/enlacesLegales.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { ponerBotonCargando } from '../componentes/botonCargando.js';
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
@@ -46,7 +47,7 @@ export function pintarPantallaInicioSesion(contenedor) {
         ${t('inicioSesion.noTienesCuenta')} <a href="#/registro" id="enlaceRegistro">${t('inicioSesion.enlaceRegistro')}</a>
       </p>
 
-      <footer class="registro__idiomas">${crearHtmlSelectorIdioma()}</footer>
+      <footer class="registro__idiomas">${crearHtmlSelectorIdioma()}${crearHtmlEnlacesLegales()}</footer>
     </section>`;
 
   const formulario = contenedor.querySelector('#formularioInicioSesion');

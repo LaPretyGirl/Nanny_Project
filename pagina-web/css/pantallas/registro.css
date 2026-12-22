@@ -102,3 +102,14 @@
   text-align: center;
   color: var(--color-texto-suave);
 }
+
+/* Privacidad · Condiciones, debajo de las banderas */
+.enlaces-legales {
+  display: flex;
+  justify-content: center;
+  gap: var(--espacio-2);
+  margin-top: var(--espacio-3);
+  font-size: 0.8rem;
+  color: var(--color-texto-suave);
+}
+.enlaces-legales a { color: var(--color-texto-suave); }

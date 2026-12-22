@@ -274,7 +274,7 @@ export default {
   // --- Contrataciones, reseñas tras contratar, seguridad, certificado, Google, legal ---
   'google.o': 'ou',
   'google.continuar': 'Continuer avec Google',
-  'error.googleNoDisponible': 'La connexion avec Google n’est pas encore activée. Utilise ton e-mail pour l’instant.',
+  'error.googleNoDisponible': 'Impossible de charger Google. Recharge la page ou connecte-toi avec ton e-mail.',
   'legal.casilla': 'J’ai 18 ans ou plus et j’accepte les {condiciones} et la {privacidad}.',
   'legal.condiciones.enlace': 'conditions d’utilisation',
   'legal.privacidad.enlace': 'politique de confidentialité',
