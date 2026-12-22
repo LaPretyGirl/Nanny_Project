@@ -16,6 +16,7 @@ import { puedeResenar } from '../datos/contrataciones.js';
 import { hayBloqueoEntre } from '../datos/bloqueos.js';
 import { ROLES } from '../datos/constantes.js';
 import { obtenerMotivoNoPuedeContratar } from './pantallaContratar.js';
+import { crearHtmlBotonFavorito, activarBotonesFavorito } from '../componentes/botonFavorito.js';
 import { crearHtmlAccionesSeguridad, activarAccionesSeguridad } from '../componentes/accionesSeguridad.js';
 import { crearHtmlCabeceraPerfil, crearHtmlFichaCanguro } from '../componentes/fichaPerfil.js';
 import { crearHtmlSeccionResenas } from '../componentes/listaResenas.js';
@@ -89,6 +90,7 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
     <section class="pantalla pantalla-detalle-canguro">
       <header class="cabecera-pantalla">
         <a href="#/busqueda" id="botonVolverBusqueda" class="boton-volver" aria-label="${t('comun.volver')}">←</a>
+        ${esMiPerfil ? '' : crearHtmlBotonFavorito(canguro.id, 'boton-favorito--cabecera')}
       </header>
 
       ${crearHtmlCabeceraPerfil(canguro)}
@@ -108,6 +110,8 @@ export function pintarPantallaDetalleCanguro(contenedor, canguroId) {
   if (hayBloqueo) {
     return;
   }
+
+  activarBotonesFavorito(contenedor.querySelector('.cabecera-pantalla'));
 
   // --- Contratar desactivado: no navega ---
   contenedor.querySelector('#botonContratar[aria-disabled="true"]')?.addEventListener('click', (evento) => {

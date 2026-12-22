@@ -8,6 +8,7 @@ import { crearHtmlAvatar } from './avatar.js';
 import { crearHtmlEstrellas } from './estrellas.js';
 import { crearHtmlEtiquetas } from './grupoChips.js';
 import { crearHtmlInsigniaCertificado } from './insigniaCertificado.js';
+import { crearHtmlBotonFavorito } from './botonFavorito.js';
 import { escaparHtml, formatearPrecio } from '../utilidades/texto.js';
 import { t } from '../idiomas/idiomas.js';
 import { PUEBLOS_MENORCA, OPCIONES_DISPONIBILIDAD, VEHICULOS, obtenerTexto } from '../datos/constantes.js';
@@ -23,6 +24,7 @@ export function crearHtmlTarjetaCanguro({ canguro, media, total, precio }) {
   const vehiculos = (canguro.vehiculos ?? []).map((id) => obtenerTexto(VEHICULOS, id));
 
   return `
+    <div class="tarjeta-canguro-envoltorio">
     <a href="#/canguro/${encodeURIComponent(canguro.id)}" class="tarjeta-canguro">
       ${crearHtmlAvatar(canguro, 'mediano')}
       <div class="tarjeta-canguro__info">
@@ -41,5 +43,7 @@ export function crearHtmlTarjetaCanguro({ canguro, media, total, precio }) {
           ${canguro.esEjemplo ? crearHtmlEtiquetas([t('comun.ejemplo')], 'mantequilla') : ''}
         </div>
       </div>
-    </a>`;
+    </a>
+    ${crearHtmlBotonFavorito(canguro.id, 'boton-favorito--tarjeta')}
+    </div>`;
 }

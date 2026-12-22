@@ -35,7 +35,7 @@ export const TEXTOS_LEGALES = {
       ['Qué datos guardamos', [
         'Cuenta: email y contraseña (la contraseña se guarda cifrada; nadie puede leerla).',
         'Perfil: nombre, edad, género, pueblo, foto, idiomas, descripción y, si eres canguro, experiencia, zonas, horarios, vehículo y precios. Si eres familia, las edades de tus hijos e hijas (nunca nombres ni fotos de menores).',
-        'Uso de la app: mensajes de los chats, peticiones de canguro (día, horas, número de niños y notas), reseñas, bloqueos y denuncias.',
+        'Uso de la app: mensajes de los chats, peticiones de canguro (día, horas, número de niños y notas), reseñas, favoritas, bloqueos y denuncias.',
         'Certificado de delitos de naturaleza sexual: solo si eres canguro y decides subirlo. Se guarda en una carpeta privada que solo ves tú y quien lo revisa.',
         'No guardamos datos de pago: el dinero se acuerda fuera de Cangur.',
       ]],
@@ -111,7 +111,7 @@ export const TEXTOS_LEGALES = {
       ['Quines dades guardam', [
         'Compte: email i contrasenya (la contrasenya es guarda xifrada; ningú no la pot llegir).',
         'Perfil: nom, edat, gènere, poble, foto, idiomes, descripció i, si ets cangur, experiència, zones, horaris, vehicle i preus. Si ets família, les edats dels teus fills i filles (mai noms ni fotos de menors).',
-        'Ús de l\'app: missatges dels xats, peticions de cangur (dia, hores, nombre d\'infants i notes), ressenyes, bloquejos i denúncies.',
+        'Ús de l\'app: missatges dels xats, peticions de cangur (dia, hores, nombre d\'infants i notes), ressenyes, preferides, bloquejos i denúncies.',
         'Certificat de delictes de naturalesa sexual: només si ets cangur i decideixes pujar-lo. Es guarda en una carpeta privada que només veus tu i qui el revisa.',
         'No guardam dades de pagament: els doblers s\'acorden fora de Cangur.',
       ]],
@@ -187,7 +187,7 @@ export const TEXTOS_LEGALES = {
       ['What data we keep', [
         'Account: email and password (the password is stored encrypted; nobody can read it).',
         'Profile: name, age, gender, town, photo, languages, description and, if you are a babysitter, experience, areas, availability, vehicle and rates. If you are a family, your children\'s ages (never names or photos of children).',
-        'App use: chat messages, babysitting requests (day, hours, number of children and notes), reviews, blocks and reports.',
+        'App use: chat messages, babysitting requests (day, hours, number of children and notes), reviews, favourites, blocks and reports.',
         'Sexual offences certificate: only if you are a babysitter and choose to upload it. It is kept in a private folder that only you and the reviewer can see.',
         'We do not keep payment data: money is arranged outside Cangur.',
       ]],

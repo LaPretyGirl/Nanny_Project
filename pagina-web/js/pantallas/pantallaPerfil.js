@@ -15,13 +15,13 @@ import {
 import { crearHtmlSeccionResenas } from '../componentes/listaResenas.js';
 import { crearHtmlTarjetaCompletarPerfil } from '../componentes/tarjetaCompletarPerfil.js';
 import { crearHtmlTarjetaCertificado, activarTarjetaCertificado } from '../componentes/tarjetaCertificado.js';
-import { contarSolicitudesPendientes } from '../datos/contrataciones.js';
+import { contarSolicitudesPendientes, contarRespuestasNuevas } from '../datos/contrataciones.js';
 import { t, contarConPlural } from '../idiomas/idiomas.js';
 
 function crearHtmlAccesoReservas(usuario, esCanguro) {
-  const pendientes = esCanguro ? contarSolicitudesPendientes(usuario.id) : 0;
+  const pendientes = esCanguro ? contarSolicitudesPendientes(usuario.id) : contarRespuestasNuevas(usuario.id);
   const detalle = pendientes
-    ? contarConPlural(pendientes, 'plural.solicitudesPendientes')
+    ? contarConPlural(pendientes, esCanguro ? 'plural.solicitudesPendientes' : 'plural.respuestasNuevas')
     : t(esCanguro ? 'perfil.reservasDetalleCanguro' : 'perfil.reservasDetalleFamilia');
   return `
     <a href="#/contrataciones" id="botonMisReservas" class="tarjeta acceso-reservas ${pendientes ? 'acceso-reservas--aviso' : ''}">

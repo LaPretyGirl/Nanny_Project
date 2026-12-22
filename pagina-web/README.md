@@ -27,6 +27,8 @@ hay que abrirla desde un pequeño servidor local. Cualquiera de estas opciones v
 ```
 pagina-web/
 ├── index.html                 Página única: aquí se pintan todas las pantallas
+├── manifest.webmanifest       Nombre, colores e iconos para instalarla como app
+├── trabajadorSinConexion.js   Service worker: permite instalarla y abrirla sin internet
 ├── css/
 │   ├── principal.css          Importa todos los demás CSS (es el único que carga index.html)
 │   ├── variables.css          🎨 COLORES, tamaños, sombras → cambia aquí el aspecto de toda la web
@@ -47,6 +49,8 @@ pagina-web/
 │   │   ├── chats.js           Chats y mensajes, con mensajes en directo
 │   │   ├── contrataciones.js  Pedir canguro, aceptar/rechazar/cancelar; ¿puede reseñar?
 │   │   ├── bloqueos.js        Bloquear y desbloquear personas
+│   │   ├── favoritos.js       Canguros guardadas con el corazón ❤️
+│   │   ├── avisosEnDirecto.js Escucha mensajes y peticiones nuevas (lanza EVENTO_NOVEDADES)
 │   │   ├── denuncias.js       Enviar una denuncia (se revisan en el panel de Supabase)
 │   │   ├── certificados.js    Subir el certificado de delitos sexuales (carpeta privada)
 │   │   ├── constantes.js      Pueblos, idiomas, disponibilidad… → añade opciones aquí
@@ -56,19 +60,21 @@ pagina-web/
 │   │   ├── textosLegales.js   ⚖️ Privacidad y condiciones (es, ca, en) + datos de la responsable a rellenar
 │   │   └── traducciones/      Un archivo por idioma: es, ca, en, fr, it, de
 │   ├── logica/
+│   │   ├── avisos.js            Cuántos avisos hay (numeritos de la barra)
 │   │   ├── busquedaCanguros.js  Filtros y orden de la búsqueda (recomendados, puntuación…)
 │   │   └── validacionCuenta.js  Comprobar email y contraseña
 │   ├── componentes/           Piezas de HTML reutilizables (barra, avatar, estrellas, formulario…)
 │   ├── pantallas/             Una pantalla por archivo: pintarPantallaX(contenedor)
 │   ├── librerias/supabase.js  Librería oficial de Supabase en un solo archivo (no se edita)
-│   └── utilidades/            Funciones pequeñas (texto, imágenes, navegación)
-└── img/                       Imágenes de la web
+│   └── utilidades/            Funciones pequeñas (texto, imágenes, navegación, instalar como app)
+└── img/iconos/                Iconos del osito (app instalada y pestaña)
 ```
 
 ## Pantallas y rutas
 
 | Ruta                 | Archivo                                | Qué es                                  |
 |----------------------|----------------------------------------|-----------------------------------------|
+| `#/bienvenida`       | `pantallas/pantallaBienvenida.js`      | Portada: lo primero que se ve sin sesión |
 | `#/registro`         | `pantallas/pantallaRegistro.js`        | Elegir rol (canguro / familia)          |
 | `#/registro/canguro` | `pantallas/pantallaRegistro.js`        | Crear cuenta: solo email y contraseña   |
 | `#/registro/cliente` | `pantallas/pantallaRegistro.js`        | Crear cuenta: solo email y contraseña   |
@@ -102,6 +108,17 @@ pagina-web/
   Con un bloqueo, ninguna de las dos puede escribir ni contratar a la otra, y dejan de verse.
 - **Solo mayores de 18** y hay que aceptar las condiciones al crear la cuenta (con email o con Google).
 
+## Avisos, favoritos e instalar como app
+
+- **Numeritos de la barra**: Chats → mensajes sin leer. Perfil → peticiones por contestar (canguro) o
+  respuestas nuevas (familia). Se actualizan en directo y también salen en el título de la pestaña.
+  Solo avisan con la web o la app abierta: no son notificaciones del móvil.
+- **Favoritos**: corazón en cada tarjeta y en el perfil; el botón **❤️ Favoritas** de la búsqueda enseña solo
+  las guardadas. Son privados.
+- **Instalar como app**: tarjeta en la portada y en Ajustes, con botón o con los pasos según el móvil.
+  Sin internet se abre la app, pero los datos (chats, perfiles…) necesitan conexión.
+  La copia guardada solo tiene archivos de la web, nunca datos de las personas.
+
 ## Registro por pasos
 
 1. **Crear cuenta**: solo email y contraseña (con botón de ojo para verla).
@@ -117,7 +134,7 @@ Los campos que están mal se marcan **en rojo** con el motivo debajo (`component
 ## Cómo se guardan los datos
 
 - Antes de pintar cada pantalla (con sesión iniciada), el router descarga de Supabase los perfiles,
-  las reseñas, tus chats, tus reservas y tus bloqueos (`datos/cargaDatos.js`). Las pantallas los leen al momento.
+  las reseñas, tus chats, tus reservas, tus bloqueos y tus favoritas (`datos/cargaDatos.js`). Las pantallas los leen al momento.
 - Al guardar algo (perfil, reseña, mensaje), el botón se queda "cargando" hasta que Supabase
   responde (`componentes/botonCargando.js`). Si falla la conexión, sale un aviso y no se pierde lo escrito.
 - En Supabase las columnas van en minúsculas con guiones bajos (`experiencia_anos`); en la web,

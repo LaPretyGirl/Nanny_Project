@@ -8,6 +8,7 @@ import { obtenerIdsBloqueadosPor, desbloquearUsuario } from '../datos/bloqueos.j
 import { ROLES, NOMBRE_APP, VERSION_APP } from '../datos/constantes.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
+import { crearHtmlTarjetaInstalarApp, activarTarjetaInstalarApp } from '../componentes/tarjetaInstalarApp.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { ponerBotonCargando } from '../componentes/botonCargando.js';
 import { escaparHtml } from '../utilidades/texto.js';
@@ -63,6 +64,8 @@ export function pintarPantallaAjustes(contenedor) {
           ${crearHtmlOpcionAjuste({ id: 'botonEliminarCuenta', icono: '🗑️', texto: t('ajustes.eliminarCuenta'), detalle: t('ajustes.eliminarCuentaDetalle'), esPeligro: true })}
         </div>
       </section>
+
+      ${crearHtmlTarjetaInstalarApp()}
 
       <section class="seccion">
         <h2 class="titulo-seccion">${t('ajustes.seccionIdioma')}</h2>
@@ -122,6 +125,8 @@ export function pintarPantallaAjustes(contenedor) {
       return;
     }
     mostrarAviso(t('ajustes.cuentaEliminada'));
-    navegarA('registro');
+    navegarA('bienvenida');
   });
+
+  return activarTarjetaInstalarApp(contenedor);
 }

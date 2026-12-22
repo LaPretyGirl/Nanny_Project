@@ -1,12 +1,15 @@
 /* =========================================================
    PANTALLA: CONVERSACIÓN (un chat abierto)
-   Los mensajes de la otra persona aparecen solos, en directo.
+   Los mensajes de la otra persona aparecen solos, en directo
+   (avisosEnDirecto.js), y al verlos se marcan como leídos.
    ========================================================= */
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
 import {
-  obtenerChatPorId, obtenerOtroParticipante, enviarMensaje, escucharMensajesDelChat,
+  obtenerChatPorId, obtenerOtroParticipante, enviarMensaje, marcarChatComoLeido,
 } from '../datos/chats.js';
+import { EVENTO_NOVEDADES, TIPOS_NOVEDAD } from '../datos/avisosEnDirecto.js';
+import { actualizarNumerosAvisos } from '../componentes/barraNavegacion.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { ICONOS } from '../componentes/iconos.js';
@@ -31,6 +34,9 @@ function pintarMensajes(contenedor, chatId, usuarioActualId) {
     ? chat.mensajes.map((mensaje) => crearHtmlMensaje(mensaje, usuarioActualId)).join('')
     : `<p class="texto-suave mensaje-vacio">${t('conversacion.primerMensaje')}</p>`;
   window.scrollTo(0, document.body.scrollHeight);
+  // Lo que se ve en pantalla ya está leído
+  marcarChatComoLeido(chatId, usuarioActualId);
+  actualizarNumerosAvisos();
 }
 
 export function pintarPantallaConversacion(contenedor, chatId) {
@@ -98,6 +104,13 @@ export function pintarPantallaConversacion(contenedor, chatId) {
     pintarMensajes(contenedor, chatId, usuarioActual.id);
   });
 
+  // Mensaje nuevo en ESTE chat → se pinta (y queda leído)
+  const alHaberNovedades = ({ detail }) => {
+    if (detail.tipo === TIPOS_NOVEDAD.MENSAJE && detail.chatId === chatId) {
+      pintarMensajes(contenedor, chatId, usuarioActual.id);
+    }
+  };
+  window.addEventListener(EVENTO_NOVEDADES, alHaberNovedades);
   // Al salir de la pantalla, el router llama a esta función y se deja de escuchar
-  return escucharMensajesDelChat(chatId, () => pintarMensajes(contenedor, chatId, usuarioActual.id));
+  return () => window.removeEventListener(EVENTO_NOVEDADES, alHaberNovedades);
 }

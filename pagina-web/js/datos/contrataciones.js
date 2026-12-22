@@ -18,6 +18,7 @@
    ========================================================= */
 
 import { supabase, comprobarRespuesta } from './conexionSupabase.js';
+import { leerDato, guardarDato } from './almacenamiento.js';
 
 export const ESTADOS_CONTRATACION = {
   PENDIENTE: 'pendiente',
@@ -87,6 +88,35 @@ export function puedeResenar(familiaId, canguroId) {
       && contratacion.estado === ESTADOS_CONTRATACION.ACEPTADA
       && haTerminado(contratacion),
   );
+}
+
+/* ---------- Novedades (para los avisos) ---------- */
+
+/** Cada persona, en este navegador: hasta cuándo ha visto "Mis reservas" */
+const claveReservasVistas = (usuarioId) => `reservasVistasHasta.${usuarioId}`;
+
+/** Respuestas de canguros (aceptada / rechazada) que la familia aún no ha visto */
+export function contarRespuestasNuevas(familiaId) {
+  const vistoHasta = new Date(leerDato(claveReservasVistas(familiaId), 0));
+  return contratacionesCargadas.filter(
+    (contratacion) => contratacion.familiaId === familiaId
+      && [ESTADOS_CONTRATACION.ACEPTADA, ESTADOS_CONTRATACION.RECHAZADA].includes(contratacion.estado)
+      && contratacion.fechaRespuesta
+      && new Date(contratacion.fechaRespuesta) > vistoHasta,
+  ).length;
+}
+
+export function marcarReservasComoVistas(usuarioId) {
+  guardarDato(claveReservasVistas(usuarioId), new Date().toISOString());
+}
+
+/** Guarda en memoria una contratación que acaba de llegar o cambiar (en directo) */
+export function aplicarContratacionRecibida(fila) {
+  const contratacion = convertirFilaEnContratacion(fila);
+  const yaEstaba = contratacionesCargadas.some((una) => una.id === contratacion.id);
+  contratacionesCargadas = yaEstaba
+    ? contratacionesCargadas.map((una) => (una.id === contratacion.id ? contratacion : una))
+    : [...contratacionesCargadas, contratacion];
 }
 
 /* ---------- Guardar ---------- */

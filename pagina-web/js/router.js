@@ -16,24 +16,26 @@
 
 import { hayCuentaConectada, obtenerUsuarioActual, faltaElegirRol } from './datos/sesion.js';
 import { cargarDatosDeLaCuenta } from './datos/cargaDatos.js';
-import { pintarBarraNavegacion } from './componentes/barraNavegacion.js';
+import { pintarBarraNavegacion, actualizarNumerosAvisos } from './componentes/barraNavegacion.js';
+import { empezarAvisosEnDirecto, EVENTO_NOVEDADES } from './datos/avisosEnDirecto.js';
 import { mostrarAviso } from './componentes/aviso.js';
 import { navegarA } from './utilidades/navegacion.js';
 import { EVENTO_CAMBIO_IDIOMA, t } from './idiomas/idiomas.js';
 
+import { pintarPantallaBienvenida } from './pantallas/pantallaBienvenida.js';
 import { pintarPantallaRegistro, pintarPantallaRegistroCuenta } from './pantallas/pantallaRegistro.js';
 import { pintarPantallaInicioSesion } from './pantallas/pantallaInicioSesion.js';
 import { pintarPantallaPerfil } from './pantallas/pantallaPerfil.js';
 import { pintarPantallaCompletarPerfil } from './pantallas/pantallaCompletarPerfil.js';
 import { pintarPantallaEditarPerfil } from './pantallas/pantallaEditarPerfil.js';
-import { pintarPantallaChats } from './pantallas/pantallaChats.js';
+import { pintarPantallaChatsEnDirecto } from './pantallas/pantallaChats.js';
 import { pintarPantallaConversacion } from './pantallas/pantallaConversacion.js';
 import { pintarPantallaBusqueda } from './pantallas/pantallaBusqueda.js';
 import { pintarPantallaDetalleCanguro } from './pantallas/pantallaDetalleCanguro.js';
 import { pintarPantallaAjustes } from './pantallas/pantallaAjustes.js';
 import { pintarPantallaElegirRol } from './pantallas/pantallaElegirRol.js';
 import { pintarPantallaContratar } from './pantallas/pantallaContratar.js';
-import { pintarPantallaContrataciones } from './pantallas/pantallaContrataciones.js';
+import { pintarPantallaContratacionesEnDirecto } from './pantallas/pantallaContrataciones.js';
 import { pintarPantallaDenunciar } from './pantallas/pantallaDenunciar.js';
 import { pintarPantallaPrivacidad, pintarPantallaCondiciones } from './pantallas/pantallaLegal.js';
 
@@ -45,20 +47,21 @@ import { pintarPantallaPrivacidad, pintarPantallaCondiciones } from './pantallas
  * paraTodos: true si se ve con y sin sesión (textos legales; sin sesión, sin barra)
  */
 const RUTAS = [
+  { patron: /^bienvenida$/, pintar: pintarPantallaBienvenida, seccion: null, publica: true },
   { patron: /^registro$/, pintar: pintarPantallaRegistro, seccion: null, publica: true },
   { patron: /^registro\/(canguro|cliente)$/, pintar: pintarPantallaRegistroCuenta, seccion: null, publica: true },
   { patron: /^iniciar-sesion$/, pintar: pintarPantallaInicioSesion, seccion: null, publica: true },
   { patron: /^perfil$/, pintar: pintarPantallaPerfil, seccion: 'perfil' },
   { patron: /^perfil\/editar$/, pintar: pintarPantallaEditarPerfil, seccion: 'perfil' },
   { patron: /^completar-perfil\/([23])$/, pintar: pintarPantallaCompletarPerfil, seccion: 'perfil' },
-  { patron: /^chats$/, pintar: pintarPantallaChats, seccion: 'chats' },
+  { patron: /^chats$/, pintar: pintarPantallaChatsEnDirecto, seccion: 'chats' },
   { patron: /^chats\/([\w-]+)$/, pintar: pintarPantallaConversacion, seccion: 'chats' },
   { patron: /^busqueda$/, pintar: pintarPantallaBusqueda, seccion: 'busqueda' },
   { patron: /^canguro\/([\w-]+)$/, pintar: pintarPantallaDetalleCanguro, seccion: 'busqueda' },
   { patron: /^ajustes$/, pintar: pintarPantallaAjustes, seccion: 'ajustes' },
   { patron: /^elegir-rol$/, pintar: pintarPantallaElegirRol, seccion: null },
   { patron: /^contratar\/([\w-]+)$/, pintar: pintarPantallaContratar, seccion: 'busqueda' },
-  { patron: /^contrataciones$/, pintar: pintarPantallaContrataciones, seccion: 'perfil' },
+  { patron: /^contrataciones$/, pintar: pintarPantallaContratacionesEnDirecto, seccion: 'perfil' },
   { patron: /^denunciar\/([\w-]+)$/, pintar: pintarPantallaDenunciar, seccion: null },
   { patron: /^privacidad$/, pintar: pintarPantallaPrivacidad, seccion: 'ajustes', paraTodos: true },
   { patron: /^condiciones$/, pintar: pintarPantallaCondiciones, seccion: 'ajustes', paraTodos: true },
@@ -67,7 +70,7 @@ const RUTAS = [
 const RUTA_ELEGIR_ROL = 'elegir-rol';
 
 const RUTA_INICIO_CON_SESION = 'perfil';
-const RUTA_INICIO_SIN_SESION = 'registro';
+const RUTA_INICIO_SIN_SESION = 'bienvenida';
 
 function obtenerRutaActual() {
   return decodeURIComponent(window.location.hash.replace(/^#\/?/, ''));
@@ -134,6 +137,8 @@ async function gestionarCambioDeRuta() {
       navegarA(RUTA_INICIO_CON_SESION);
       return;
     }
+    // Mensajes y peticiones nuevas en directo (solo se conecta una vez)
+    empezarAvisosEnDirecto(obtenerUsuarioActual().id);
   }
 
   limpiarPantallaActual?.();
@@ -152,5 +157,9 @@ export function iniciarRouter() {
   window.addEventListener('hashchange', gestionarCambioDeRuta);
   // Al cambiar de idioma se vuelve a pintar la pantalla actual con los textos nuevos
   window.addEventListener(EVENTO_CAMBIO_IDIOMA, gestionarCambioDeRuta);
+  // Cuando llega un mensaje o una petición, se ponen al día los numeritos de la barra
+  window.addEventListener(EVENTO_NOVEDADES, () => {
+    if (hayCuentaConectada()) actualizarNumerosAvisos();
+  });
   gestionarCambioDeRuta();
 }

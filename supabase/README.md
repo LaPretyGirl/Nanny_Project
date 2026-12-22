@@ -8,8 +8,9 @@ supabase/
 └── migrations/
     ├── 20261222120000_estructura_inicial.sql          Tablas, seguridad (RLS), fotos y "eliminar mi cuenta"
     ├── 20261222120100_perfiles_ejemplo.sql             6 canguros y 4 familias inventadas, con reseñas
-    └── 20261223100000_contrataciones_y_confianza.sql   Contratar, reseñas solo tras contratar, bloqueos,
-                                                        denuncias, certificados, 18+, entrar con Google
+    ├── 20261223100000_contrataciones_y_confianza.sql   Contratar, reseñas solo tras contratar, bloqueos,
+    │                                                   denuncias, certificados, 18+, entrar con Google
+    └── 20261224100000_avisos_y_favoritos.sql           Mensajes sin leer, favoritos, peticiones en directo
 ```
 
 Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
@@ -23,6 +24,8 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 | `chats`     | Cada conversación entre dos personas                              | Solo esas dos personas         |
 | `mensajes`  | Los mensajes de cada chat                                         | Solo esas dos personas         |
 | `contrataciones` | Peticiones de canguro: día, horas, niños, notas y estado     | Solo la familia y la canguro   |
+| `chats_leidos` | Hasta cuándo ha leído cada persona cada chat                   | Solo esa persona               |
+| `favoritos` | Canguros guardadas con el corazón                                 | Solo quien las guarda          |
 | `bloqueos`  | Quién ha bloqueado a quién                                        | Las dos personas implicadas    |
 | `denuncias` | Denuncias: motivo y detalle                                       | **Nadie** desde la web: solo tú, en el panel |
 
@@ -54,6 +57,7 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 2. Copia **todo** el contenido de `migrations/20261222120000_estructura_inicial.sql`, pégalo y pulsa **Run**.
 3. Haz lo mismo con `migrations/20261222120100_perfiles_ejemplo.sql` (si quieres los perfiles de ejemplo).
 4. Y con `migrations/20261223100000_contrataciones_y_confianza.sql`.
+5. Y con `migrations/20261224100000_avisos_y_favoritos.sql`.
 
 Si sale `Success. No rows returned`, está bien.
 

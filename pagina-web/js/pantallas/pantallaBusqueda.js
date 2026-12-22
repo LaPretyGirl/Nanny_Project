@@ -4,6 +4,8 @@
    Los resultados se actualizan solos al cambiar cualquier filtro.
    ========================================================= */
 
+import { activarBotonesFavorito } from '../componentes/botonFavorito.js';
+import { contarFavoritas } from '../datos/favoritos.js';
 import { obtenerUsuarioActual } from '../datos/sesion.js';
 import {
   PUEBLOS_MENORCA, IDIOMAS, OPCIONES_DISPONIBILIDAD, GENEROS, ORDENES_BUSQUEDA, obtenerTexto,
@@ -54,12 +56,18 @@ function crearHtmlFormularioFiltraje(filtros) {
         </button>
       </div>
 
-      <label class="busqueda__orden">
-        ${t('busqueda.ordenarPor')}
-        <select id="filtrajeOrden" name="orden" class="campo__entrada">
-          ${crearHtmlOpciones(ORDENES_BUSQUEDA, filtros.orden)}
-        </select>
-      </label>
+      <div class="busqueda__fila-orden">
+        <label class="busqueda__orden">
+          ${t('busqueda.ordenarPor')}
+          <select id="filtrajeOrden" name="orden" class="campo__entrada">
+            ${crearHtmlOpciones(ORDENES_BUSQUEDA, filtros.orden)}
+          </select>
+        </label>
+        <label class="chip chip--favoritas">
+          <input type="checkbox" id="filtrajeSoloFavoritas" name="soloFavoritas" ${filtros.soloFavoritas ? 'checked' : ''}>
+          <span>❤️ ${t('favoritos.filtro')}</span>
+        </label>
+      </div>
 
       <div id="panelFiltraje" class="panel-filtraje" ${panelFiltrajeAbierto ? '' : 'hidden'}>
         <div class="campo">
@@ -133,6 +141,7 @@ function leerFiltros(formulario) {
     precioMaximo: datos.get('precioMaximo') ?? '',
     vehiculo: datos.get('vehiculo') ?? '',
     soloVerificadas: datos.get('soloVerificadas') === 'on',
+    soloFavoritas: datos.get('soloFavoritas') === 'on',
   };
 }
 
@@ -151,10 +160,11 @@ function pintarResultados(contenedor, usuarioActual) {
     : t('busqueda.resumenMenorca', { cantidad });
 
   if (resultados.length === 0) {
+    const sinFavoritas = filtrosActuales.soloFavoritas && contarFavoritas() === 0;
     listaResultados.innerHTML = `
       <div class="estado-vacio">
-        <div class="estado-vacio__emoji">🔍</div>
-        ${t('busqueda.sinResultados')}
+        <div class="estado-vacio__emoji">${sinFavoritas ? '🤍' : '🔍'}</div>
+        ${t(sinFavoritas ? 'favoritos.vacio' : 'busqueda.sinResultados')}
       </div>`;
     return;
   }
@@ -207,6 +217,11 @@ export function pintarPantallaBusqueda(contenedor) {
   contenedor.querySelector('#botonLimpiarFiltraje').addEventListener('click', () => {
     filtrosActuales = { ...FILTROS_INICIALES, pueblo: filtrosActuales.pueblo, orden: filtrosActuales.orden };
     pintarPantallaBusqueda(contenedor);
+  });
+
+  // Corazones: al quitar una favorita con el filtro "Favoritas" puesto, desaparece de la lista
+  activarBotonesFavorito(contenedor.querySelector('#listaResultados'), () => {
+    if (filtrosActuales.soloFavoritas) pintarResultados(contenedor, usuarioActual);
   });
 
   pintarResultados(contenedor, usuarioActual);

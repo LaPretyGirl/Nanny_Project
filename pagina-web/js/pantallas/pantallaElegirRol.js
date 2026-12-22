@@ -86,6 +86,6 @@ export function pintarPantallaElegirRol(contenedor) {
 
   contenedor.querySelector('#botonSalirElegirRol').addEventListener('click', async () => {
     await cerrarSesion();
-    navegarA('registro');
+    navegarA('bienvenida');
   });
 }

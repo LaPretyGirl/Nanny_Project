@@ -67,3 +67,9 @@
 .etiqueta--cielo { background: var(--color-cielo); color: #2d5f80; }
 .etiqueta--rosa { background: var(--color-rosa); color: #8a3c55; }
 .etiqueta--aguamarina { background: var(--color-aguamarina-claro); color: var(--color-aguamarina-oscuro); }
+
+/* Interruptor "❤️ Favoritas" de la búsqueda: rosa al activarlo */
+.chip--favoritas input:checked + span {
+  background: var(--color-rosa);
+  border-color: var(--color-rosa);
+}

@@ -50,3 +50,31 @@
   background: var(--color-aguamarina-claro);
   color: var(--color-aguamarina-oscuro);
 }
+
+/* Icono con su numerito de avisos encima */
+.barra-navegacion__icono {
+  position: relative;
+  display: inline-flex;
+}
+.barra-navegacion__numero {
+  position: absolute;
+  top: -6px;
+  right: -12px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: var(--radio-redondo);
+  background: var(--color-error);
+  color: var(--color-crema);
+  border: 2px solid var(--color-crema);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  animation: numero-aparece 0.25s ease;
+}
+.barra-navegacion__numero[hidden] { display: none; }
+@keyframes numero-aparece {
+  from { transform: scale(0.4); }
+  to { transform: scale(1); }
+}

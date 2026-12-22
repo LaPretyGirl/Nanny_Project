@@ -39,6 +39,7 @@ function crearHtmlPieIdiomas() {
 export function pintarPantallaRegistro(contenedor) {
   contenedor.innerHTML = `
     <section class="pantalla pantalla-registro">
+      <a href="#/bienvenida" id="botonVolverBienvenida" class="boton-volver registro__volver" aria-label="${t('comun.volver')}">←</a>
       <header class="registro__cabecera">
         <div class="registro__logo" aria-hidden="true">🧸</div>
         <h1 class="registro__titulo">${NOMBRE_APP}</h1>

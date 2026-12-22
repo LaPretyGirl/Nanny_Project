@@ -62,3 +62,12 @@
   letter-spacing: 0.5px;
   color: var(--color-marron);
 }
+
+/* Fila "Ordenar por" + interruptor "Favoritas" */
+.busqueda__fila-orden {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+.busqueda__fila-orden .busqueda__orden { flex: 1; min-width: 0; }
+.chip--favoritas { flex-shrink: 0; }

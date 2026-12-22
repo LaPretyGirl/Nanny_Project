@@ -12,6 +12,8 @@ import {
   obtenerUsuarioPorId, cargarPerfiles, crearPerfilSiFalta, vaciarPerfilesCargados, confirmarRolYCondiciones,
 } from './usuarios.js';
 import { leerDato, guardarDato, borrarDato, CLAVES } from './almacenamiento.js';
+import { pararAvisosEnDirecto } from './avisosEnDirecto.js';
+import { vaciarChatsCargados } from './chats.js';
 
 /** La cuenta con sesión iniciada: { id, email, datosRegistro: { rol, nombre } } o null */
 let cuentaConectada = null;
@@ -168,10 +170,17 @@ export async function iniciarSesion(email, contrasena) {
   return obtenerUsuarioActual();
 }
 
-export async function cerrarSesion() {
-  await supabase.auth.signOut();
+/** Al salir: deja de escuchar avisos y borra de memoria lo de esta cuenta */
+function olvidarDatosDeLaCuenta() {
+  pararAvisosEnDirecto();
   recordarCuenta(null);
   vaciarPerfilesCargados();
+  vaciarChatsCargados();
+}
+
+export async function cerrarSesion() {
+  await supabase.auth.signOut();
+  olvidarDatosDeLaCuenta();
 }
 
 async function borrarCertificadosDeLaCuenta(usuarioId) {
@@ -191,6 +200,5 @@ export async function eliminarCuenta() {
   comprobarRespuesta(await supabase.rpc('eliminar_mi_cuenta'));
   // La cuenta ya no existe en el servidor: solo hay que olvidar la sesión aquí
   await supabase.auth.signOut({ scope: 'local' });
-  recordarCuenta(null);
-  vaciarPerfilesCargados();
+  olvidarDatosDeLaCuenta();
 }

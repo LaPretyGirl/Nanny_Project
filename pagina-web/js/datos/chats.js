@@ -5,6 +5,10 @@
 
    Forma en la web: { id, participantes: [usuarioIdA, usuarioIdB], fechaCreacion,
                       mensajes: [{ id, autorId, texto, fecha }] }
+
+   Mensajes sin leer: la tabla "chats_leidos" guarda hasta cuándo
+   ha leído cada persona cada chat. Los mensajes nuevos llegan
+   en directo con avisosEnDirecto.js.
    ========================================================= */
 
 import { supabase, comprobarRespuesta } from './conexionSupabase.js';
@@ -32,10 +36,23 @@ function convertirFilaEnChat(fila) {
 /* ---------- Copia en memoria de mis chats ---------- */
 
 let chatsCargados = [];
+/** chatId → fecha (ISO) hasta la que he leído */
+let leidoHastaPorChat = {};
+
+export function vaciarChatsCargados() {
+  chatsCargados = [];
+  leidoHastaPorChat = {};
+}
 
 export async function cargarChats() {
-  const filas = comprobarRespuesta(await supabase.from('chats').select('*, mensajes(*)'));
-  chatsCargados = filas.map(convertirFilaEnChat);
+  const [filasChats, filasLeidos] = await Promise.all([
+    supabase.from('chats').select('*, mensajes(*)'),
+    supabase.from('chats_leidos').select('chat_id, leido_hasta'),
+  ]);
+  chatsCargados = comprobarRespuesta(filasChats).map(convertirFilaEnChat);
+  leidoHastaPorChat = Object.fromEntries(
+    comprobarRespuesta(filasLeidos).map((fila) => [fila.chat_id, fila.leido_hasta]),
+  );
 }
 
 export function obtenerChatPorId(chatId) {
@@ -54,6 +71,30 @@ export function obtenerChatsDeUsuario(usuarioId) {
 export function obtenerOtroParticipante(chat, usuarioId) {
   const otroId = chat.participantes.find((id) => id !== usuarioId);
   return obtenerUsuarioPorId(otroId);
+}
+
+/* ---------- Mensajes sin leer ---------- */
+
+/** Mensajes de la otra persona que llegaron después de la última vez que abrí el chat */
+export function contarSinLeerDelChat(chat, usuarioId) {
+  const leidoHasta = leidoHastaPorChat[chat.id] ? new Date(leidoHastaPorChat[chat.id]) : null;
+  return chat.mensajes.filter(
+    (mensaje) => mensaje.autorId !== usuarioId && (!leidoHasta || new Date(mensaje.fecha) > leidoHasta),
+  ).length;
+}
+
+/** Apunta que he leído el chat hasta su último mensaje (en memoria al momento; en Supabase sin esperar) */
+export function marcarChatComoLeido(chatId, usuarioId) {
+  const chat = obtenerChatPorId(chatId);
+  const ultimaFecha = chat?.mensajes.at(-1)?.fecha;
+  if (!ultimaFecha || contarSinLeerDelChat(chat, usuarioId) === 0) {
+    return;
+  }
+  leidoHastaPorChat[chatId] = ultimaFecha;
+  supabase
+    .from('chats_leidos')
+    .upsert({ chat_id: chatId, usuario_id: usuarioId, leido_hasta: ultimaFecha })
+    .then(({ error }) => { if (error) console.warn('No se pudo guardar el chat como leído', error.message); });
 }
 
 /* ---------- Guardar ---------- */
@@ -107,25 +148,15 @@ export async function enviarMensaje(chatId, autorId, texto) {
   return mensaje;
 }
 
-/* ---------- Mensajes en directo ---------- */
+/* ---------- Mensajes en directo (los recibe avisosEnDirecto.js) ---------- */
 
 /**
- * Avisa (llamando a alRecibirMensaje) cada vez que llega un mensaje nuevo a este chat.
- * Devuelve una función para dejar de escuchar (al salir de la pantalla).
+ * Guarda en memoria un mensaje que acaba de llegar.
+ * Devuelve 'nuevo', 'repetido' o 'chatDesconocido' (un chat que alguien acaba de abrirme).
  */
-export function escucharMensajesDelChat(chatId, alRecibirMensaje) {
-  const canal = supabase
-    .channel(`mensajes-${chatId}`)
-    .on(
-      'postgres_changes',
-      { event: 'INSERT', schema: 'public', table: 'mensajes', filter: `chat_id=eq.${chatId}` },
-      ({ new: fila }) => {
-        if (anadirMensajeAlChat(chatId, convertirFilaEnMensaje(fila))) {
-          alRecibirMensaje();
-        }
-      },
-    )
-    .subscribe();
-
-  return () => supabase.removeChannel(canal);
+export function anadirMensajeRecibido(fila) {
+  if (!obtenerChatPorId(fila.chat_id)) {
+    return 'chatDesconocido';
+  }
+  return anadirMensajeAlChat(fila.chat_id, convertirFilaEnMensaje(fila)) ? 'nuevo' : 'repetido';
 }

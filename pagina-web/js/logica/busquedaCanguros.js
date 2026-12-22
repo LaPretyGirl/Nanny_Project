@@ -8,6 +8,7 @@ import { obtenerCanguros } from '../datos/usuarios.js';
 import { calcularResumenPuntuacion } from '../datos/resenas.js';
 import { hayBloqueoEntre } from '../datos/bloqueos.js';
 import { tieneCertificadoVerificado } from '../componentes/insigniaCertificado.js';
+import { esFavorita } from '../datos/favoritos.js';
 
 export const FILTROS_INICIALES = {
   pueblo: '',
@@ -21,6 +22,7 @@ export const FILTROS_INICIALES = {
   precioMaximo: '',
   vehiculo: '',
   soloVerificadas: false, // solo canguros con el certificado de delitos sexuales verificado
+  soloFavoritas: false, // solo las guardadas con el corazón (no cuenta como filtro del panel)
 };
 
 /** Cuántos filtros del panel desplegable hay activos (para el numerito del botón) */
@@ -75,6 +77,7 @@ function cumpleFiltros(canguro, filtros, precioAplicable) {
   if (filtros.vehiculo === 'cualquiera' && !(canguro.vehiculos?.length > 0)) return false;
   if (['coche', 'moto'].includes(filtros.vehiculo) && !canguro.vehiculos?.includes(filtros.vehiculo)) return false;
   if (filtros.soloVerificadas && !tieneCertificadoVerificado(canguro)) return false;
+  if (filtros.soloFavoritas && !esFavorita(canguro.id)) return false;
   return true;
 }
 

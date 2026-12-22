@@ -74,3 +74,11 @@
   gap: 6px;
   margin-top: 4px;
 }
+
+/* La tarjeta y su corazón van juntos (un botón no puede ir dentro de un enlace) */
+.tarjeta-canguro-envoltorio {
+  position: relative;
+}
+.tarjeta-canguro-envoltorio .tarjeta-canguro {
+  min-height: 146px; /* sitio para el corazón debajo del avatar */
+}

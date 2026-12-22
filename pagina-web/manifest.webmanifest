@@ -1,0 +1,19 @@
+{
+  "name": "Cangur · Canguros de confianza en Menorca",
+  "short_name": "Cangur",
+  "description": "Encuentra canguros de confianza en Menorca: perfiles, precios, zonas, disponibilidad y reseñas.",
+  "id": "/",
+  "start_url": "/?origen=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "es",
+  "background_color": "#f4ecdf",
+  "theme_color": "#6fcfbf",
+  "categories": ["lifestyle", "social"],
+  "icons": [
+    { "src": "img/iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

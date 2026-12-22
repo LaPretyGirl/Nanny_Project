@@ -113,3 +113,6 @@
   color: var(--color-texto-suave);
 }
 .enlaces-legales a { color: var(--color-texto-suave); }
+
+/* Flecha para volver a la portada desde "¿Cómo quieres usar la app?" */
+.registro__volver { align-self: flex-start; }

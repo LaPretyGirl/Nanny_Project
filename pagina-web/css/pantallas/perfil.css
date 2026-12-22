@@ -50,6 +50,7 @@
 
 .acciones-perfil {
   display: flex;
+  flex-wrap: wrap; /* en móviles estrechos, los botones pasan a otra fila */
   gap: var(--espacio-2);
 }
 

@@ -7,8 +7,10 @@
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
 import {
-  obtenerContratacionesDeUsuario, haTerminado, ESTADOS_CONTRATACION,
+  obtenerContratacionesDeUsuario, haTerminado, ESTADOS_CONTRATACION, marcarReservasComoVistas,
 } from '../datos/contrataciones.js';
+import { EVENTO_NOVEDADES, TIPOS_NOVEDAD } from '../datos/avisosEnDirecto.js';
+import { actualizarNumerosAvisos } from '../componentes/barraNavegacion.js';
 import { ROLES } from '../datos/constantes.js';
 import { crearHtmlTarjetaContratacion, activarTarjetasContratacion } from '../componentes/tarjetaContratacion.js';
 import { t } from '../idiomas/idiomas.js';
@@ -70,4 +72,18 @@ export function pintarPantallaContrataciones(contenedor) {
     usuario.id,
     () => pintarPantallaContrataciones(contenedor),
   );
+
+  // Las respuestas que se ven aquí ya no cuentan como nuevas
+  marcarReservasComoVistas(usuario.id);
+  actualizarNumerosAvisos();
+}
+
+/** Pinta "Mis reservas" y la pone al día cuando llega una petición o respuesta */
+export function pintarPantallaContratacionesEnDirecto(contenedor) {
+  pintarPantallaContrataciones(contenedor);
+  const alHaberNovedades = ({ detail }) => {
+    if (detail.tipo === TIPOS_NOVEDAD.CONTRATACION) pintarPantallaContrataciones(contenedor);
+  };
+  window.addEventListener(EVENTO_NOVEDADES, alHaberNovedades);
+  return () => window.removeEventListener(EVENTO_NOVEDADES, alHaberNovedades);
 }

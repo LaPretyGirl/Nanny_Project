@@ -25,7 +25,7 @@ function crearPantallaLegal(tipoDocumento) {
     const idiomaActual = obtenerIdiomaActual();
     const tieneTraduccion = IDIOMAS_CON_TEXTO_LEGAL.includes(idiomaActual);
     const apartados = TEXTOS_LEGALES[tieneTraduccion ? idiomaActual : IDIOMA_LEGAL_POR_DEFECTO][tipoDocumento];
-    const rutaVolver = hayCuentaConectada() ? '#/ajustes' : '#/registro';
+    const rutaVolver = hayCuentaConectada() ? '#/ajustes' : '#/bienvenida';
 
     contenedor.innerHTML = `
       <section class="pantalla pantalla-legal">
