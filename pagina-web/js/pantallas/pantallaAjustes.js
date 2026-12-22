@@ -3,6 +3,8 @@
    ========================================================= */
 
 import { obtenerUsuarioActual, cerrarSesion, eliminarCuenta } from '../datos/sesion.js';
+import { obtenerUsuarioPorId } from '../datos/usuarios.js';
+import { obtenerIdsBloqueadosPor, desbloquearUsuario } from '../datos/bloqueos.js';
 import { ROLES, NOMBRE_APP, VERSION_APP } from '../datos/constantes.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
@@ -20,6 +22,21 @@ function crearHtmlOpcionAjuste({ id, icono, texto, detalle = '', esPeligro = fal
       <span class="opcion-ajuste__icono" aria-hidden="true">${icono}</span>
       <span class="opcion-ajuste__texto">${texto}${detalle ? `<small>${detalle}</small>` : ''}</span>
     </${etiqueta}>`;
+}
+
+/** Personas que he bloqueado, con botón para desbloquear */
+function crearHtmlListaBloqueados(usuarioId) {
+  const bloqueados = obtenerIdsBloqueadosPor(usuarioId)
+    .map((id) => obtenerUsuarioPorId(id) ?? { id, nombre: t('comun.usuarioEliminado') });
+  if (bloqueados.length === 0) {
+    return `<p class="texto-suave">${t('ajustes.sinBloqueados')}</p>`;
+  }
+  return bloqueados.map((persona) => `
+    <div class="fila-bloqueado">
+      ${crearHtmlAvatar(persona, 'pequeno')}
+      <span class="fila-bloqueado__nombre">${escaparHtml(persona.nombre)}</span>
+      <button type="button" class="boton boton--suave boton--pequeno" data-desbloquear="${escaparHtml(persona.id)}">${t('ajustes.desbloquear')}</button>
+    </div>`).join('');
 }
 
 export function pintarPantallaAjustes(contenedor) {
@@ -52,10 +69,38 @@ export function pintarPantallaAjustes(contenedor) {
         <div class="tarjeta">${crearHtmlSelectorIdioma()}</div>
       </section>
 
+      <section class="seccion">
+        <h2 class="titulo-seccion">${t('ajustes.seccionBloqueados')}</h2>
+        <div class="tarjeta lista-bloqueados" id="listaBloqueados">${crearHtmlListaBloqueados(usuario.id)}</div>
+      </section>
+
+      <section class="seccion">
+        <h2 class="titulo-seccion">${t('ajustes.seccionLegal')}</h2>
+        <div class="lista-ajustes">
+          ${crearHtmlOpcionAjuste({ id: 'botonVerPrivacidad', icono: '🔒', texto: t('legal.privacidad.titulo'), href: '#/privacidad' })}
+          ${crearHtmlOpcionAjuste({ id: 'botonVerCondiciones', icono: '📜', texto: t('legal.condiciones.titulo'), href: '#/condiciones' })}
+        </div>
+      </section>
+
       <p class="ajustes__version">${t('ajustes.version', { app: NOMBRE_APP, version: VERSION_APP })}<br>${t('ajustes.hechoEnMenorca')}</p>
     </section>`;
 
   activarSelectorIdioma(contenedor);
+
+  contenedor.querySelector('#listaBloqueados').addEventListener('click', async (evento) => {
+    const boton = evento.target.closest('[data-desbloquear]');
+    if (!boton) return;
+    ponerBotonCargando(boton, true);
+    try {
+      await desbloquearUsuario(usuario.id, boton.dataset.desbloquear);
+    } catch {
+      ponerBotonCargando(boton, false);
+      mostrarAviso(t('error.conexion'), 'error');
+      return;
+    }
+    mostrarAviso(t('ajustes.desbloqueado'), 'exito');
+    contenedor.querySelector('#listaBloqueados').innerHTML = crearHtmlListaBloqueados(usuario.id);
+  });
 
   const botonCerrarSesion = contenedor.querySelector('#botonCerrarSesion');
   botonCerrarSesion.addEventListener('click', async () => {

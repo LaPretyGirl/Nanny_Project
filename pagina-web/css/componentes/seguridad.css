@@ -1,0 +1,79 @@
+/* =========================================================
+   SEGURIDAD Y CONFIANZA
+   Insignia de certificado, tarjeta del certificado,
+   desplegable "Seguridad" (denunciar / bloquear),
+   personas bloqueadas, avisos.
+   ========================================================= */
+
+.insignia-certificado {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: var(--radio-redondo);
+  background: var(--color-aguamarina-claro);
+  color: var(--color-aguamarina-oscuro);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+/* --- Tarjeta del certificado (Mi perfil, canguros) --- */
+.tarjeta-certificado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  align-items: flex-start;
+  border-left: 6px solid var(--color-mantequilla);
+}
+.tarjeta-certificado--cielo { border-left-color: var(--color-cielo); }
+.tarjeta-certificado--aguamarina { border-left-color: var(--color-aguamarina); }
+.tarjeta-certificado--rosa { border-left-color: var(--color-rosa); }
+.tarjeta-certificado .titulo-seccion { margin: 0; }
+.tarjeta-certificado__estado { margin: 0; font-weight: 700; }
+.tarjeta-certificado p { margin: 0; }
+
+/* --- Desplegable "Seguridad" (perfil de canguro y chat) --- */
+.acciones-seguridad {
+  margin-top: var(--espacio-4);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-mediano);
+  background: var(--color-beige);
+  font-size: 0.9rem;
+}
+.acciones-seguridad summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-marron-oscuro);
+}
+.acciones-seguridad__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+.pantalla-conversacion .acciones-seguridad { margin: 0 0 var(--espacio-2); padding: var(--espacio-2) var(--espacio-3); }
+
+/* --- Personas bloqueadas (Ajustes) --- */
+.lista-bloqueados { display: flex; flex-direction: column; gap: var(--espacio-3); }
+.lista-bloqueados p { margin: 0; }
+.fila-bloqueado { display: flex; align-items: center; gap: var(--espacio-3); }
+.fila-bloqueado__nombre { flex: 1; font-weight: 700; }
+
+/* --- Avisos en línea --- */
+.aviso-resena {
+  color: var(--color-marron);
+  font-size: 0.92rem;
+  background: var(--color-beige);
+}
+.aviso-urgencia {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-mediano);
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.aviso-dinero {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-mediano);
+  background: var(--color-mantequilla);
+  color: var(--color-marron-oscuro);
+  font-size: 0.9rem;
+}

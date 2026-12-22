@@ -5,6 +5,7 @@
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
 import { obtenerChatsDeUsuario, obtenerOtroParticipante } from '../datos/chats.js';
+import { hayBloqueoEntre } from '../datos/bloqueos.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { escaparHtml, formatearHoraMensaje } from '../utilidades/texto.js';
 import { t } from '../idiomas/idiomas.js';
@@ -29,7 +30,9 @@ function crearHtmlFilaChat(chat, usuarioActual) {
 
 export function pintarPantallaChats(contenedor) {
   const usuarioActual = obtenerUsuarioActual();
-  const chats = obtenerChatsDeUsuario(usuarioActual.id);
+  // Los chats con personas bloqueadas (por mí o que me han bloqueado) no se muestran
+  const chats = obtenerChatsDeUsuario(usuarioActual.id)
+    .filter((chat) => !chat.participantes.some((id) => id !== usuarioActual.id && hayBloqueoEntre(usuarioActual.id, id)));
 
   const contenido = chats.length
     ? `<div class="lista-chats" id="listaChats">${chats.map((chat) => crearHtmlFilaChat(chat, usuarioActual)).join('')}</div>`

@@ -6,6 +6,8 @@
 
 import { obtenerCanguros } from '../datos/usuarios.js';
 import { calcularResumenPuntuacion } from '../datos/resenas.js';
+import { hayBloqueoEntre } from '../datos/bloqueos.js';
+import { tieneCertificadoVerificado } from '../componentes/insigniaCertificado.js';
 
 export const FILTROS_INICIALES = {
   pueblo: '',
@@ -18,16 +20,18 @@ export const FILTROS_INICIALES = {
   edadNino: '',
   precioMaximo: '',
   vehiculo: '',
+  soloVerificadas: false, // solo canguros con el certificado de delitos sexuales verificado
 };
 
 /** Cuántos filtros del panel desplegable hay activos (para el numerito del botón) */
 export function contarFiltrosActivos(filtros) {
   const camposDelPanel = [
     'disponibilidad', 'idiomas', 'genero', 'edadCanguroMinima',
-    'edadCanguroMaxima', 'edadNino', 'precioMaximo', 'vehiculo',
+    'edadCanguroMaxima', 'edadNino', 'precioMaximo', 'vehiculo', 'soloVerificadas',
   ];
   return camposDelPanel.filter((campo) => {
     const valor = filtros[campo];
+    if (typeof valor === 'boolean') return valor;
     return Array.isArray(valor) ? valor.length > 0 : valor !== '';
   }).length;
 }
@@ -70,6 +74,7 @@ function cumpleFiltros(canguro, filtros, precioAplicable) {
   if (filtros.precioMaximo !== '' && (precioAplicable === null || precioAplicable > Number(filtros.precioMaximo))) return false;
   if (filtros.vehiculo === 'cualquiera' && !(canguro.vehiculos?.length > 0)) return false;
   if (['coche', 'moto'].includes(filtros.vehiculo) && !canguro.vehiculos?.includes(filtros.vehiculo)) return false;
+  if (filtros.soloVerificadas && !tieneCertificadoVerificado(canguro)) return false;
   return true;
 }
 
@@ -82,6 +87,8 @@ export function buscarCanguros(filtros, usuarioActual) {
 
   const resultados = obtenerCanguros()
     .filter((canguro) => canguro.id !== usuarioActual?.id)
+    // Si hay un bloqueo entre las dos (en cualquier sentido), no se ven
+    .filter((canguro) => !usuarioActual || !hayBloqueoEntre(usuarioActual.id, canguro.id))
     .map((canguro) => {
       const { media, total } = calcularResumenPuntuacion(canguro.id);
       const precio = filtros.edadNino !== ''
@@ -111,10 +118,12 @@ function ordenarResultados(resultados, orden) {
       return copia.sort((a, b) => (a.precio ?? Infinity) - (b.precio ?? Infinity));
     case 'recomendados':
     default:
-      // Primero las que trabajan en tu zona, después el resto; dentro de cada grupo, las mejor valoradas
+      // Primero las que trabajan en tu zona, después el resto; dentro de cada grupo,
+      // primero las verificadas y después las mejor valoradas
       return copia.sort(
         (a, b) =>
           Number(b.trabajaEnTuZona) - Number(a.trabajaEnTuZona) ||
+          Number(tieneCertificadoVerificado(b.canguro)) - Number(tieneCertificadoVerificado(a.canguro)) ||
           calcularPuntuacionRecomendacion(b.media, b.total) - calcularPuntuacionRecomendacion(a.media, a.total),
       );
   }

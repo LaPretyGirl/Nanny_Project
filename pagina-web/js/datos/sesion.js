@@ -7,8 +7,11 @@
    "Perfil" = nombre, foto, precios... (tabla perfiles, ver usuarios.js).
    ========================================================= */
 
-import { supabase, comprobarRespuesta } from './conexionSupabase.js';
-import { obtenerUsuarioPorId, cargarPerfiles, crearPerfilSiFalta, vaciarPerfilesCargados } from './usuarios.js';
+import { supabase, comprobarRespuesta, DIRECCION_SUPABASE, CLAVE_PUBLICA_SUPABASE } from './conexionSupabase.js';
+import {
+  obtenerUsuarioPorId, cargarPerfiles, crearPerfilSiFalta, vaciarPerfilesCargados, confirmarRolYCondiciones,
+} from './usuarios.js';
+import { leerDato, guardarDato, borrarDato, CLAVES } from './almacenamiento.js';
 
 /** La cuenta con sesión iniciada: { id, email, datosRegistro: { rol, nombre } } o null */
 let cuentaConectada = null;
@@ -41,11 +44,29 @@ export function obtenerUsuarioActual() {
   return perfil ? { ...perfil, email: cuentaConectada.email } : null;
 }
 
-/** Por si el perfil no se creó solo al registrarse (no debería pasar) */
+/**
+ * Se llama tras descargar los perfiles:
+ * - crea el perfil si falta (no debería pasar: lo crea Supabase al registrarse)
+ * - si acaba de volver de Google con un rol ya elegido (y las condiciones aceptadas), lo guarda
+ */
 export async function asegurarPerfilDeLaCuenta() {
-  if (cuentaConectada) {
-    await crearPerfilSiFalta(cuentaConectada.id, cuentaConectada.datosRegistro);
+  if (!cuentaConectada) {
+    return;
   }
+  await crearPerfilSiFalta(cuentaConectada.id, cuentaConectada.datosRegistro);
+
+  const rolPendiente = leerDato(CLAVES.ROL_PENDIENTE_GOOGLE, null);
+  if (rolPendiente) {
+    borrarDato(CLAVES.ROL_PENDIENTE_GOOGLE);
+    if (obtenerUsuarioPorId(cuentaConectada.id)?.rolConfirmado === false) {
+      await confirmarRolYCondiciones(cuentaConectada.id, rolPendiente);
+    }
+  }
+}
+
+/** ¿Hay que preguntarle si es canguro o familia? (cuentas nuevas de Google) */
+export function faltaElegirRol() {
+  return obtenerUsuarioActual()?.rolConfirmado === false;
 }
 
 /* ---------- Errores ---------- */
@@ -70,6 +91,7 @@ const ERRORES_DE_CUENTA = {
   invalid_credentials: ['contrasena', 'error.credencialesIncorrectas'],
   weak_password: ['contrasena', 'error.contrasenaDebil'],
   over_email_send_rate_limit: [null, 'error.demasiadosIntentos'],
+  google_no_disponible: [null, 'error.googleNoDisponible'],
   over_request_rate_limit: [null, 'error.demasiadosIntentos'],
 };
 
@@ -93,7 +115,8 @@ export async function registrarCuenta({ email, contrasena, rol, nombre }) {
   const { data, error } = await supabase.auth.signUp({
     email: email.trim().toLowerCase(),
     password: contrasena,
-    options: { data: { rol, nombre }, emailRedirectTo: obtenerDireccionDeLaWeb() },
+    // acepta_condiciones: la casilla de "tengo 18 años y acepto las condiciones" es obligatoria
+    options: { data: { rol, nombre, acepta_condiciones: true }, emailRedirectTo: obtenerDireccionDeLaWeb() },
   });
   if (error) {
     throw traducirErrorDeCuenta(error);
@@ -105,6 +128,40 @@ export async function registrarCuenta({ email, contrasena, rol, nombre }) {
   }
   recordarCuenta(data.session);
   return { necesitaConfirmarEmail: !data.session };
+}
+
+/** ¿Está activado "Entrar con Google" en Supabase? */
+async function estaGoogleActivado() {
+  try {
+    const respuesta = await fetch(`${DIRECCION_SUPABASE}/auth/v1/settings`, { headers: { apikey: CLAVE_PUBLICA_SUPABASE } });
+    const ajustes = await respuesta.json();
+    return Boolean(ajustes.external?.google);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Va a Google para entrar o crear la cuenta. Al volver, Supabase ya tiene la sesión.
+ * rol: el que eligió en la web ('canguro' / 'cliente'), o null si entra desde "Iniciar sesión"
+ * (si la cuenta es nueva, se le preguntará después en #/elegir-rol).
+ */
+export async function iniciarSesionConGoogle(rol = null) {
+  if (!(await estaGoogleActivado())) {
+    throw traducirErrorDeCuenta({ code: 'google_no_disponible' });
+  }
+  if (rol) {
+    guardarDato(CLAVES.ROL_PENDIENTE_GOOGLE, rol);
+  } else {
+    borrarDato(CLAVES.ROL_PENDIENTE_GOOGLE);
+  }
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: obtenerDireccionDeLaWeb() },
+  });
+  if (error) {
+    throw traducirErrorDeCuenta(error);
+  }
 }
 
 /** Comprueba email y contraseña. Si son correctos devuelve el usuario; si no, lanza un error de campo */
@@ -128,11 +185,19 @@ export async function cerrarSesion() {
   vaciarPerfilesCargados();
 }
 
-/** Borra la cuenta, el perfil, la foto, las reseñas y los chats */
+async function borrarCertificadosDeLaCuenta(usuarioId) {
+  const { data: archivos } = await supabase.storage.from('certificados').list(usuarioId);
+  if (archivos?.length) {
+    await supabase.storage.from('certificados').remove(archivos.map((archivo) => `${usuarioId}/${archivo.name}`));
+  }
+}
+
+/** Borra la cuenta, el perfil, la foto, el certificado, las reseñas, los chats y las contrataciones */
 export async function eliminarCuenta() {
   if (cuentaConectada) {
-    // La foto no se borra sola con la cuenta (y que falle no impide seguir)
+    // La foto y el certificado no se borran solos con la cuenta (y que falle no impide seguir)
     await supabase.storage.from('fotos').remove([`${cuentaConectada.id}/perfil.jpg`]);
+    await borrarCertificadosDeLaCuenta(cuentaConectada.id);
   }
   comprobarRespuesta(await supabase.rpc('eliminar_mi_cuenta'));
   // La cuenta ya no existe en el servidor: solo hay que olvidar la sesión aquí

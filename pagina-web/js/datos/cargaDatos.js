@@ -2,15 +2,20 @@
    CARGA DE DATOS
    Antes de pintar una pantalla (con sesión iniciada), el router
    descarga de Supabase lo que las pantallas necesitan:
-   perfiles, reseñas y mis chats. Así siempre se ve lo último.
+   perfiles, reseñas, mis chats, mis contrataciones y bloqueos.
+   Así siempre se ve lo último.
    ========================================================= */
 
 import { cargarPerfiles } from './usuarios.js';
 import { cargarResenas } from './resenas.js';
 import { cargarChats } from './chats.js';
+import { cargarContrataciones } from './contrataciones.js';
+import { cargarBloqueos } from './bloqueos.js';
 import { asegurarPerfilDeLaCuenta } from './sesion.js';
 
 export async function cargarDatosDeLaCuenta() {
-  await Promise.all([cargarPerfiles(), cargarResenas(), cargarChats()]);
+  await Promise.all([
+    cargarPerfiles(), cargarResenas(), cargarChats(), cargarContrataciones(), cargarBloqueos(),
+  ]);
   await asegurarPerfilDeLaCuenta();
 }

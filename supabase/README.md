@@ -6,8 +6,10 @@ La web se conecta a Supabase desde `pagina-web/js/datos/conexionSupabase.js`.
 ```
 supabase/
 └── migrations/
-    ├── 20261222120000_estructura_inicial.sql   Tablas, seguridad (RLS), fotos y "eliminar mi cuenta"
-    └── 20261222120100_perfiles_ejemplo.sql      6 canguros y 4 familias inventadas, con reseñas
+    ├── 20261222120000_estructura_inicial.sql          Tablas, seguridad (RLS), fotos y "eliminar mi cuenta"
+    ├── 20261222120100_perfiles_ejemplo.sql             6 canguros y 4 familias inventadas, con reseñas
+    └── 20261223100000_contrataciones_y_confianza.sql   Contratar, reseñas solo tras contratar, bloqueos,
+                                                        denuncias, certificados, 18+, entrar con Google
 ```
 
 Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
@@ -20,6 +22,9 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 | `resenas`   | Estrellas y texto que deja una familia a una canguro              | Cualquiera con sesión iniciada |
 | `chats`     | Cada conversación entre dos personas                              | Solo esas dos personas         |
 | `mensajes`  | Los mensajes de cada chat                                         | Solo esas dos personas         |
+| `contrataciones` | Peticiones de canguro: día, horas, niños, notas y estado     | Solo la familia y la canguro   |
+| `bloqueos`  | Quién ha bloqueado a quién                                        | Las dos personas implicadas    |
+| `denuncias` | Denuncias: motivo y detalle                                       | **Nadie** desde la web: solo tú, en el panel |
 
 - Los **emails y contraseñas** los guarda Supabase aparte (Authentication). Nadie más ve tu email.
 - Cada persona **solo puede cambiar lo suyo**: su perfil, sus reseñas y sus mensajes.
@@ -27,13 +32,28 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 - Al **borrar una cuenta** (desde la web o desde el panel de Supabase), se borra su perfil y todo lo suyo
   (función `borrar_perfil_de_cuenta_borrada`).
 - Las **fotos** van en Storage, carpeta `fotos/<id de la cuenta>/perfil.jpg`.
-- **Eliminar mi cuenta** (en Ajustes) borra la cuenta, el perfil, la foto, sus reseñas y sus chats.
+- **Eliminar mi cuenta** (en Ajustes) borra la cuenta, el perfil, la foto, el certificado, sus reseñas,
+  sus chats y sus reservas.
+
+### Reglas que pone Supabase (aunque alguien intente saltarse la web)
+
+- **Reseñas**: solo si hay una contratación **aceptada** con esa canguro y **ya ha terminado**
+  (función `puedo_resenar`). Las horas son las de Menorca.
+- **Contratar**: solo familias, solo a canguros reales (no de ejemplo), solo para hoy o días futuros y sin bloqueo.
+- **Estados**: la canguro acepta o rechaza; la familia retira su petición; cualquiera cancela una aceptada antes
+  de que termine. Día, horas y notas no se pueden cambiar después (función `controlar_cambio_de_contratacion`).
+- **Bloqueos**: con un bloqueo no se pueden abrir chats, escribir mensajes ni contratar (función `hay_bloqueo`).
+- **Edad**: mínimo 18 años.
+- **Rol**: se elige una sola vez. **Certificado**: la persona solo puede ponerlo "pendiente";
+  "verificado" o "rechazado" solo se pone desde el panel (función `proteger_campos_del_perfil`).
+- **Sin pagos**: no hay ninguna tabla de dinero. El pago se acuerda fuera de la app.
 
 ## Cómo instalar o actualizar las tablas
 
 1. En Supabase, abre **SQL Editor** (icono `>_` del menú de la izquierda) → **New query**.
 2. Copia **todo** el contenido de `migrations/20261222120000_estructura_inicial.sql`, pégalo y pulsa **Run**.
 3. Haz lo mismo con `migrations/20261222120100_perfiles_ejemplo.sql` (si quieres los perfiles de ejemplo).
+4. Y con `migrations/20261223100000_contrataciones_y_confianza.sql`.
 
 Si sale `Success. No rows returned`, está bien.
 
@@ -49,6 +69,55 @@ En **Authentication → Sign In / Providers → Email**:
 En **Authentication → URL Configuration**:
 
 - **Site URL**: `https://cangur-menorca.vercel.app` (adónde lleva el enlace de los emails).
+
+## Revisar certificados
+
+Cuando una canguro sube su certificado, queda **pendiente**. Para revisarlo:
+
+1. **Storage → certificados →** carpeta con el id de la canguro → abre el archivo.
+   (Para saber de quién es: **Table Editor → perfiles**, busca ese `id`.)
+2. Comprueba que es el certificado **negativo** del Registro Central de Delincuentes Sexuales, que el nombre
+   coincide y que es reciente.
+3. En **Table Editor → perfiles**, en esa fila, cambia `certificado_estado` a `verificado`
+   (o a `rechazado` si no vale; la canguro verá que tiene que subir otro).
+
+O en el SQL Editor:
+
+```sql
+-- Ver los pendientes
+select id, nombre, certificado_archivo from public.perfiles where certificado_estado = 'pendiente';
+-- Verificar uno
+update public.perfiles set certificado_estado = 'verificado' where id = 'ID-DE-LA-CANGURO';
+```
+
+## Revisar denuncias
+
+En **Table Editor → denuncias** salen todas, con quién denuncia (`denunciante_id`), a quién (`denunciado_id`),
+el motivo y el detalle. Cuando la revises, marca `revisada = true`. Si hay que echar a alguien,
+bórrale la cuenta en **Authentication → Users** (se borra todo lo suyo).
+
+```sql
+select d.fecha, d.motivo, d.detalle, a.nombre as denuncia, b.nombre as denunciada
+from public.denuncias d
+left join public.perfiles a on a.id = d.denunciante_id
+left join public.perfiles b on b.id = d.denunciado_id
+where not d.revisada order by d.fecha desc;
+```
+
+## Activar "Continuar con Google"
+
+El botón ya está en la web; mientras no se active, avisa de que aún no está disponible.
+
+1. En <https://console.cloud.google.com>: crea un proyecto → **APIs y servicios → Pantalla de consentimiento
+   de OAuth** (tipo *Externo*, nombre *Cangur*) → **Credenciales → Crear credenciales → ID de cliente de OAuth**
+   → tipo **Aplicación web**.
+2. En **URIs de redireccionamiento autorizados** pon:
+   `https://uyebtpibvelgfkkdwelq.supabase.co/auth/v1/callback`
+3. Copia el **ID de cliente** y el **Secreto de cliente**.
+4. En Supabase: **Authentication → Sign In / Providers → Google** → actívalo y pega los dos valores → **Save**.
+
+Quien entra con Google desde "Crear cuenta" ya ha elegido canguro o familia; si entra desde "Iniciar sesión"
+sin tener cuenta, la web le pregunta qué es (pantalla `#/elegir-rol`).
 
 ## Quitar los perfiles de ejemplo
 

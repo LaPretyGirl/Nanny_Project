@@ -7,6 +7,7 @@
 import { crearHtmlAvatar } from './avatar.js';
 import { crearHtmlEstrellas } from './estrellas.js';
 import { crearHtmlEtiquetas } from './grupoChips.js';
+import { crearHtmlInsigniaCertificado } from './insigniaCertificado.js';
 import { escaparHtml, formatearPrecio } from '../utilidades/texto.js';
 import { t } from '../idiomas/idiomas.js';
 import { PUEBLOS_MENORCA, OPCIONES_DISPONIBILIDAD, VEHICULOS, obtenerTexto } from '../datos/constantes.js';
@@ -34,6 +35,7 @@ export function crearHtmlTarjetaCanguro({ canguro, media, total, precio }) {
         ${crearHtmlEstrellas(media, total)}
         <span class="tarjeta-canguro__datos">📍 ${escaparHtml(zonas || t('tarjetaCanguro.zonasSinIndicar'))}</span>
         <div class="tarjeta-canguro__etiquetas">
+          ${crearHtmlInsigniaCertificado(canguro)}
           ${crearHtmlEtiquetas(disponibilidad)}
           ${crearHtmlEtiquetas(vehiculos, 'melocoton')}
           ${canguro.esEjemplo ? crearHtmlEtiquetas([t('comun.ejemplo')], 'mantequilla') : ''}

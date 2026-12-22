@@ -74,3 +74,20 @@ export function crearNombreDesdeEmail(email = '') {
     .map((palabra) => palabra[0].toUpperCase() + palabra.slice(1).toLowerCase())
     .join(' ');
 }
+
+/** "2026-12-24" → "jue, 24 dic 2026" (en el idioma elegido) */
+export function formatearDiaSemana(fechaSinHora) {
+  return new Date(`${fechaSinHora}T00:00`).toLocaleDateString(obtenerLocaleActual(), {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+/** Fecha de hoy en formato "2026-12-24" (hora del móvil), para el mínimo de un <input type="date"> */
+export function obtenerFechaDeHoy() {
+  const hoy = new Date();
+  const dosCifras = (numero) => String(numero).padStart(2, '0');
+  return `${hoy.getFullYear()}-${dosCifras(hoy.getMonth() + 1)}-${dosCifras(hoy.getDate())}`;
+}

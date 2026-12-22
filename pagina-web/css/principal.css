@@ -18,6 +18,7 @@
 @import url('componentes/avisos.css');
 @import url('componentes/selectorIdioma.css');
 @import url('componentes/tarjetaCompletarPerfil.css');
+@import url('componentes/seguridad.css');
 
 /* Pantallas */
 @import url('pantallas/registro.css');
@@ -26,3 +27,5 @@
 @import url('pantallas/chats.css');
 @import url('pantallas/busqueda.css');
 @import url('pantallas/ajustes.css');
+@import url('pantallas/contrataciones.css');
+@import url('pantallas/legal.css');

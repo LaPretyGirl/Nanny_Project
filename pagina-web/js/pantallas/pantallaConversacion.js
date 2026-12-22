@@ -10,6 +10,8 @@ import {
 import { mostrarAviso } from '../componentes/aviso.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { ICONOS } from '../componentes/iconos.js';
+import { hayBloqueoEntre } from '../datos/bloqueos.js';
+import { crearHtmlAccionesSeguridad, activarAccionesSeguridad } from '../componentes/accionesSeguridad.js';
 import { ROLES } from '../datos/constantes.js';
 import { escaparHtml, formatearHoraMensaje } from '../utilidades/texto.js';
 import { t } from '../idiomas/idiomas.js';
@@ -42,6 +44,8 @@ export function pintarPantallaConversacion(contenedor, chatId) {
   }
 
   const otraPersona = obtenerOtroParticipante(chat, usuarioActual.id) ?? { nombre: t('comun.usuarioEliminado') };
+  const hayBloqueo = otraPersona.id ? hayBloqueoEntre(usuarioActual.id, otraPersona.id) : false;
+  const mostrarSeguridad = otraPersona.id && !otraPersona.esEjemplo && !hayBloqueo;
   const enlacePerfil = otraPersona.rol === ROLES.CANGURO ? `href="#/canguro/${encodeURIComponent(otraPersona.id)}"` : '';
 
   contenedor.innerHTML = `
@@ -53,17 +57,25 @@ export function pintarPantallaConversacion(contenedor, chatId) {
           <span>${escaparHtml(otraPersona.nombre)}</span>
         </a>
       </header>
+      ${mostrarSeguridad ? crearHtmlAccionesSeguridad(otraPersona) : ''}
 
       <div id="listaMensajes" class="lista-mensajes"></div>
 
+      ${hayBloqueo ? `<p class="aviso-resena tarjeta">🚫 ${t('seguridad.hayBloqueo')}</p>` : `
       <form id="formularioMensaje" class="formulario-mensaje">
         <input id="campoMensaje" class="campo__entrada" type="text" placeholder="${t('conversacion.placeholder')}"
                autocomplete="off" maxlength="1000" aria-label="${t('conversacion.mensaje')}">
         <button type="submit" id="botonEnviarMensaje" class="boton boton--principal" aria-label="${t('conversacion.enviar')}">${ICONOS.enviar}</button>
-      </form>
+      </form>`}
     </section>`;
 
   pintarMensajes(contenedor, chatId, usuarioActual.id);
+  if (hayBloqueo) {
+    return undefined;
+  }
+  if (mostrarSeguridad) {
+    activarAccionesSeguridad(contenedor, { miId: usuarioActual.id, otraPersona, rutaAlTerminar: 'chats' });
+  }
 
   const formulario = contenedor.querySelector('#formularioMensaje');
   const campoMensaje = contenedor.querySelector('#campoMensaje');

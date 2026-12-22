@@ -9,6 +9,8 @@ const PREFIJO_CLAVES = 'cangur.';
 
 export const CLAVES = {
   IDIOMA: 'idioma',
+  // Al entrar con Google, el rol elegido se guarda aquí mientras se va a Google y se vuelve
+  ROL_PENDIENTE_GOOGLE: 'rolPendienteGoogle',
 };
 
 /** Lo que guardaba el prototipo antes de tener servidor: ya no se usa */
@@ -25,6 +27,10 @@ export function leerDato(clave, valorPorDefecto) {
 
 export function guardarDato(clave, valor) {
   localStorage.setItem(PREFIJO_CLAVES + clave, JSON.stringify(valor));
+}
+
+export function borrarDato(clave) {
+  localStorage.removeItem(PREFIJO_CLAVES + clave);
 }
 
 /** Borra los datos de prueba que dejó el prototipo en este navegador */

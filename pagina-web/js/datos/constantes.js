@@ -10,7 +10,10 @@
 import { t } from '../idiomas/idiomas.js';
 
 export const NOMBRE_APP = 'Cangur';
-export const VERSION_APP = '0.3.0';
+export const VERSION_APP = '0.5.0';
+
+/** Edad mínima para usar la app (canguros y familias). También lo comprueba Supabase. */
+export const EDAD_MINIMA = 18;
 
 export const ROLES = {
   CANGURO: 'canguro',
@@ -57,6 +60,10 @@ export const GENEROS = ['mujer', 'hombre', 'otro']
 
 export const ORDENES_BUSQUEDA = ['recomendados', 'mejor-puntuados', 'mas-resenas', 'precio-bajo']
   .map((id) => opcionTraducible(id, 'opciones.orden'));
+
+/** Motivos para denunciar a alguien */
+export const MOTIVOS_DENUNCIA = ['seguridad-ninos', 'acoso', 'perfil-falso', 'comportamiento', 'spam', 'otro']
+  .map((id) => opcionTraducible(id, 'opciones.motivoDenuncia'));
 
 /** Devuelve el texto visible de un id. Ej: obtenerTexto(PUEBLOS_MENORCA, 'mao') → "Maó / Mahón" */
 export function obtenerTexto(lista, id) {

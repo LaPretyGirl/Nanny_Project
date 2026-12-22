@@ -1,8 +1,12 @@
 /* =========================================================
    PANTALLA: INICIO DE SESIÓN
+   Con email y contraseña, o con Google. Si con Google se crea
+   una cuenta nueva, después se le pregunta si es canguro o
+   familia (ver pantallaElegirRol.js).
    ========================================================= */
 
-import { iniciarSesion } from '../datos/sesion.js';
+import { iniciarSesion, iniciarSesionConGoogle } from '../datos/sesion.js';
+import { crearHtmlBotonGoogle } from '../componentes/botonGoogle.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { ponerBotonCargando } from '../componentes/botonCargando.js';
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
@@ -35,6 +39,7 @@ export function pintarPantallaInicioSesion(contenedor) {
           ${crearHtmlCampoContrasena({ id: 'campoContrasenaInicioSesion', etiqueta: t('campo.contrasena') })}
         </fieldset>
         <button type="submit" id="botonIniciarSesion" class="boton boton--principal boton--ancho">${t('inicioSesion.boton')}</button>
+        ${crearHtmlBotonGoogle()}
       </form>
 
       <p class="registro__pie">
@@ -74,6 +79,18 @@ export function pintarPantallaInicioSesion(contenedor) {
     } catch (error) {
       ponerBotonCargando(botonIniciarSesion, false);
       mostrarErrorDeCuenta(formulario, error, { email: campoEmail, contrasena: campoContrasena });
+    }
+  });
+
+  const botonGoogle = formulario.querySelector('#botonContinuarGoogle');
+  botonGoogle.addEventListener('click', async () => {
+    limpiarErroresFormulario(formulario);
+    ponerBotonCargando(botonGoogle, true);
+    try {
+      await iniciarSesionConGoogle(); // la página se va a Google
+    } catch (error) {
+      ponerBotonCargando(botonGoogle, false);
+      mostrarErrorDeCuenta(formulario, error, {});
     }
   });
 }

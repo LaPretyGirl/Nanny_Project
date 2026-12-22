@@ -9,9 +9,12 @@
 
    Si la función de una pantalla devuelve otra función, esa se
    llama al salir de la pantalla (ej: dejar de escuchar mensajes).
+
+   Quien entró con Google y aún no ha dicho si es canguro o
+   familia, va siempre a #/elegir-rol hasta que lo elija.
    ========================================================= */
 
-import { hayCuentaConectada, obtenerUsuarioActual } from './datos/sesion.js';
+import { hayCuentaConectada, obtenerUsuarioActual, faltaElegirRol } from './datos/sesion.js';
 import { cargarDatosDeLaCuenta } from './datos/cargaDatos.js';
 import { pintarBarraNavegacion } from './componentes/barraNavegacion.js';
 import { mostrarAviso } from './componentes/aviso.js';
@@ -28,12 +31,18 @@ import { pintarPantallaConversacion } from './pantallas/pantallaConversacion.js'
 import { pintarPantallaBusqueda } from './pantallas/pantallaBusqueda.js';
 import { pintarPantallaDetalleCanguro } from './pantallas/pantallaDetalleCanguro.js';
 import { pintarPantallaAjustes } from './pantallas/pantallaAjustes.js';
+import { pintarPantallaElegirRol } from './pantallas/pantallaElegirRol.js';
+import { pintarPantallaContratar } from './pantallas/pantallaContratar.js';
+import { pintarPantallaContrataciones } from './pantallas/pantallaContrataciones.js';
+import { pintarPantallaDenunciar } from './pantallas/pantallaDenunciar.js';
+import { pintarPantallaPrivacidad, pintarPantallaCondiciones } from './pantallas/pantallaLegal.js';
 
 /**
  * patron:   expresión que debe cumplir la ruta (lo que va tras "#/")
  * pintar:   función de la pantalla
  * seccion:  pestaña de la barra que se marca (null = sin barra)
- * publica:  true si se puede ver sin haber iniciado sesión
+ * publica:  true si es SOLO para quien no ha iniciado sesión (registro, entrar)
+ * paraTodos: true si se ve con y sin sesión (textos legales; sin sesión, sin barra)
  */
 const RUTAS = [
   { patron: /^registro$/, pintar: pintarPantallaRegistro, seccion: null, publica: true },
@@ -47,7 +56,15 @@ const RUTAS = [
   { patron: /^busqueda$/, pintar: pintarPantallaBusqueda, seccion: 'busqueda' },
   { patron: /^canguro\/([\w-]+)$/, pintar: pintarPantallaDetalleCanguro, seccion: 'busqueda' },
   { patron: /^ajustes$/, pintar: pintarPantallaAjustes, seccion: 'ajustes' },
+  { patron: /^elegir-rol$/, pintar: pintarPantallaElegirRol, seccion: null },
+  { patron: /^contratar\/([\w-]+)$/, pintar: pintarPantallaContratar, seccion: 'busqueda' },
+  { patron: /^contrataciones$/, pintar: pintarPantallaContrataciones, seccion: 'perfil' },
+  { patron: /^denunciar\/([\w-]+)$/, pintar: pintarPantallaDenunciar, seccion: null },
+  { patron: /^privacidad$/, pintar: pintarPantallaPrivacidad, seccion: 'ajustes', paraTodos: true },
+  { patron: /^condiciones$/, pintar: pintarPantallaCondiciones, seccion: 'ajustes', paraTodos: true },
 ];
+
+const RUTA_ELEGIR_ROL = 'elegir-rol';
 
 const RUTA_INICIO_CON_SESION = 'perfil';
 const RUTA_INICIO_SIN_SESION = 'registro';
@@ -81,7 +98,8 @@ async function gestionarCambioDeRuta() {
     return;
   }
   // Sin sesión solo se pueden ver las rutas públicas (la primera vez: registro)
-  if (!rutaEncontrada.publica && !haySesion) {
+  const necesitaSesion = !rutaEncontrada.publica && !rutaEncontrada.paraTodos;
+  if (necesitaSesion && !haySesion) {
     navegarA(RUTA_INICIO_SIN_SESION);
     return;
   }
@@ -92,7 +110,7 @@ async function gestionarCambioDeRuta() {
   }
 
   // Con sesión: descargar los datos de Supabase antes de pintar
-  if (!rutaEncontrada.publica) {
+  if (haySesion) {
     pintarCargando(contenidoPantalla);
     try {
       await cargarDatosDeLaCuenta();
@@ -106,13 +124,23 @@ async function gestionarCambioDeRuta() {
       contenidoPantalla.innerHTML = `<p class="pantalla-cargando">${t('error.conexion')}</p>`;
       return;
     }
+    // Cuenta nueva de Google: primero elegir canguro o familia (los textos legales sí se pueden leer)
+    const estaEnElegirRol = rutaActual === RUTA_ELEGIR_ROL;
+    if (faltaElegirRol() && !estaEnElegirRol && !rutaEncontrada.paraTodos) {
+      navegarA(RUTA_ELEGIR_ROL);
+      return;
+    }
+    if (!faltaElegirRol() && estaEnElegirRol) {
+      navegarA(RUTA_INICIO_CON_SESION);
+      return;
+    }
   }
 
   limpiarPantallaActual?.();
   limpiarPantallaActual = null;
 
   const parametros = rutaActual.match(rutaEncontrada.patron).slice(1);
-  pintarBarraNavegacion(rutaEncontrada.seccion);
+  pintarBarraNavegacion(haySesion && !faltaElegirRol() ? rutaEncontrada.seccion : null);
   window.scrollTo(0, 0);
   const limpieza = rutaEncontrada.pintar(contenidoPantalla, ...parametros);
   if (typeof limpieza === 'function') {

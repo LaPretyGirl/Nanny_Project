@@ -83,9 +83,9 @@ function crearHtmlFormularioFiltraje(filtros) {
         <div class="campo">
           <span class="campo__etiqueta">${t('busqueda.edadCanguro')}</span>
           <div class="formulario__fila">
-            <input id="filtrajeEdadCanguroMinima" name="edadCanguroMinima" type="number" min="16" max="99"
+            <input id="filtrajeEdadCanguroMinima" name="edadCanguroMinima" type="number" min="18" max="99"
                    class="campo__entrada" placeholder="${t('busqueda.desde')}" value="${filtros.edadCanguroMinima}" aria-label="${t('busqueda.edadCanguroMinima')}">
-            <input id="filtrajeEdadCanguroMaxima" name="edadCanguroMaxima" type="number" min="16" max="99"
+            <input id="filtrajeEdadCanguroMaxima" name="edadCanguroMaxima" type="number" min="18" max="99"
                    class="campo__entrada" placeholder="${t('busqueda.hasta')}" value="${filtros.edadCanguroMaxima}" aria-label="${t('busqueda.edadCanguroMaxima')}">
           </div>
         </div>
@@ -105,6 +105,11 @@ function crearHtmlFormularioFiltraje(filtros) {
           <select id="filtrajeVehiculo" name="vehiculo" class="campo__entrada">
             ${crearHtmlOpciones(obtenerOpcionesVehiculoFiltro(), filtros.vehiculo)}
           </select>
+        </label>
+
+        <label class="casilla-condiciones__fila filtraje-verificadas">
+          <input type="checkbox" id="filtrajeSoloVerificadas" name="soloVerificadas" ${filtros.soloVerificadas ? 'checked' : ''}>
+          <span>✅ ${t('busqueda.soloVerificadas')}</span>
         </label>
 
         <button type="button" id="botonLimpiarFiltraje" class="boton boton--secundario boton--ancho">${t('busqueda.quitarFiltros')}</button>
@@ -127,6 +132,7 @@ function leerFiltros(formulario) {
     edadNino: datos.get('edadNino') ?? '',
     precioMaximo: datos.get('precioMaximo') ?? '',
     vehiculo: datos.get('vehiculo') ?? '',
+    soloVerificadas: datos.get('soloVerificadas') === 'on',
   };
 }
 

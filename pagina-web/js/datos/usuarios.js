@@ -9,6 +9,9 @@
    {
      id, rol ('canguro' | 'cliente'), nombre, edad, genero, pueblo,
      foto, descripcion, idiomas[], pasosPerfil, esEjemplo, fechaRegistro,
+     rolConfirmado (false si entró con Google y aún no ha elegido rol),
+     condicionesAceptadasEn,
+     certificadoEstado (null | 'pendiente' | 'verificado' | 'rechazado'), certificadoArchivo,
      // Solo canguros:
      experienciaAnos, vehiculos[], zonas[], disponibilidad[],
      tarifas: [{ edadMinima, edadMaxima, precioHora }],
@@ -42,11 +45,21 @@ const COLUMNAS_PERFIL = {
   pasosPerfil: 'pasos_perfil',
   esEjemplo: 'es_ejemplo',
   fechaRegistro: 'fecha_registro',
+  rolConfirmado: 'rol_confirmado',
+  condicionesAceptadasEn: 'condiciones_aceptadas_en',
+  certificadoEstado: 'certificado_estado',
+  certificadoArchivo: 'certificado_archivo',
 };
 
-/** Lo que se puede cambiar desde la web (el resto lo decide el servidor) */
+/** Campos que NO se cambian desde el formulario de perfil (tienen su propia función) */
+const CAMPOS_NO_EDITABLES = [
+  'id', 'rol', 'esEjemplo', 'fechaRegistro', 'rolConfirmado',
+  'condicionesAceptadasEn', 'certificadoEstado', 'certificadoArchivo',
+];
+
+/** Lo que se puede cambiar desde el formulario de perfil */
 const CAMPOS_EDITABLES = Object.keys(COLUMNAS_PERFIL)
-  .filter((campo) => !['id', 'rol', 'esEjemplo', 'fechaRegistro'].includes(campo));
+  .filter((campo) => !CAMPOS_NO_EDITABLES.includes(campo));
 
 function convertirFilaEnUsuario(fila) {
   const usuario = {};
@@ -106,21 +119,37 @@ export async function crearPerfilSiFalta(usuarioId, { rol, nombre }) {
   perfilesCargados = [...perfilesCargados, convertirFilaEnUsuario(fila)];
 }
 
-/** Guarda cambios en el perfil (si hay foto nueva, la sube antes) */
+/** Guarda columnas del perfil tal cual (nombres de Supabase) y actualiza la copia en memoria */
+export async function guardarFilaDelPerfil(usuarioId, fila) {
+  const filaGuardada = comprobarRespuesta(await supabase
+    .from('perfiles')
+    .update(fila)
+    .eq('id', usuarioId)
+    .select()
+    .single());
+
+  const usuarioActualizado = convertirFilaEnUsuario(filaGuardada);
+  perfilesCargados = perfilesCargados.map((usuario) => (usuario.id === usuarioId ? usuarioActualizado : usuario));
+  return usuarioActualizado;
+}
+
+/** Guarda cambios del formulario de perfil (si hay foto nueva, la sube antes) */
 export async function actualizarUsuario(usuarioId, cambios) {
   const cambiosParaGuardar = { ...cambios };
   if (esFotoNuevaSinSubir(cambiosParaGuardar.foto)) {
     cambiosParaGuardar.foto = await subirFotoDePerfil(usuarioId, cambiosParaGuardar.foto);
   }
+  return guardarFilaDelPerfil(usuarioId, convertirCambiosEnFila(cambiosParaGuardar));
+}
 
-  const fila = comprobarRespuesta(await supabase
-    .from('perfiles')
-    .update(convertirCambiosEnFila(cambiosParaGuardar))
-    .eq('id', usuarioId)
-    .select()
-    .single());
-
-  const usuarioActualizado = convertirFilaEnUsuario(fila);
-  perfilesCargados = perfilesCargados.map((usuario) => (usuario.id === usuarioId ? usuarioActualizado : usuario));
-  return usuarioActualizado;
+/**
+ * Para quien entra con Google por primera vez: elige rol y acepta las condiciones.
+ * El rol solo se puede elegir una vez (lo impide Supabase).
+ */
+export async function confirmarRolYCondiciones(usuarioId, rol) {
+  return guardarFilaDelPerfil(usuarioId, {
+    rol: rol === ROLES.CANGURO ? ROLES.CANGURO : ROLES.CLIENTE,
+    rol_confirmado: true,
+    condiciones_aceptadas_en: new Date().toISOString(),
+  });
 }

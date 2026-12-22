@@ -198,3 +198,21 @@ textarea.campo__entrada {
   width: 22px;
   height: 22px;
 }
+
+/* Casilla con texto al lado: "Tengo 18 años y acepto...", filtros de sí/no */
+.casilla-condiciones__fila {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.casilla-condiciones__fila input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  accent-color: var(--color-aguamarina-oscuro);
+}
+.casilla-condiciones.campo--error .casilla-condiciones__fila { color: var(--color-error); }

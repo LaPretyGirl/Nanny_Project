@@ -38,16 +38,21 @@ pagina-web/
 │   ├── router.js              Qué pantalla se ve según la URL (#/perfil, #/chats…)
 │   ├── datos/                 Leer y guardar datos en Supabase
 │   │   ├── conexionSupabase.js  Dirección y clave PÚBLICA de Supabase
-│   │   ├── cargaDatos.js      Descarga perfiles, reseñas y mis chats antes de pintar cada pantalla
-│   │   ├── sesion.js          Crear cuenta, iniciar/cerrar sesión, eliminar cuenta
+│   │   ├── cargaDatos.js      Descarga perfiles, reseñas, chats, reservas y bloqueos antes de pintar cada pantalla
+│   │   ├── sesion.js          Crear cuenta (email o Google), iniciar/cerrar sesión, eliminar cuenta
 │   │   ├── usuarios.js        Perfiles (tabla perfiles)
 │   │   ├── fotos.js           Subir la foto de perfil (Storage)
 │   │   ├── resenas.js         Reseñas (tabla resenas)
 │   │   ├── chats.js           Chats y mensajes, con mensajes en directo
+│   │   ├── contrataciones.js  Pedir canguro, aceptar/rechazar/cancelar; ¿puede reseñar?
+│   │   ├── bloqueos.js        Bloquear y desbloquear personas
+│   │   ├── denuncias.js       Enviar una denuncia (se revisan en el panel de Supabase)
+│   │   ├── certificados.js    Subir el certificado de delitos sexuales (carpeta privada)
 │   │   ├── constantes.js      Pueblos, idiomas, disponibilidad… → añade opciones aquí
-│   │   └── almacenamiento.js  Preferencias de este navegador (solo el idioma)
+│   │   └── almacenamiento.js  Preferencias de este navegador (idioma y rol elegido al ir a Google)
 │   ├── idiomas/
 │   │   ├── idiomas.js         t('clave') → texto en el idioma elegido; lista de idiomas
+│   │   ├── textosLegales.js   ⚖️ Privacidad y condiciones (es, ca, en) + datos de la responsable a rellenar
 │   │   └── traducciones/      Un archivo por idioma: es, ca, en, fr, it, de
 │   ├── logica/
 │   │   ├── busquedaCanguros.js  Filtros y orden de la búsqueda (recomendados, puntuación…)
@@ -75,7 +80,26 @@ pagina-web/
 | `#/chats/ID`         | `pantallas/pantallaConversacion.js`    | Un chat abierto                         |
 | `#/busqueda`         | `pantallas/pantallaBusqueda.js`        | 3ª pestaña: buscar y filtrar canguros   |
 | `#/canguro/ID`       | `pantallas/pantallaDetalleCanguro.js`  | Perfil de una canguro + reseñas         |
-| `#/ajustes`          | `pantallas/pantallaAjustes.js`         | 4ª pestaña: ajustes                     |
+| `#/ajustes`          | `pantallas/pantallaAjustes.js`         | 4ª pestaña: ajustes, personas bloqueadas, textos legales |
+| `#/contratar/ID`     | `pantallas/pantallaContratar.js`       | Una familia pide canguro: día, horas, niños, notas |
+| `#/contrataciones`   | `pantallas/pantallaContrataciones.js`  | Mis reservas: contestar, cancelar, dejar reseña |
+| `#/denunciar/ID`     | `pantallas/pantallaDenunciar.js`       | Denunciar a alguien (y bloquearla a la vez) |
+| `#/elegir-rol`       | `pantallas/pantallaElegirRol.js`       | Cuentas nuevas de Google: ¿canguro o familia? |
+| `#/privacidad`       | `pantallas/pantallaLegal.js`           | Política de privacidad (con y sin sesión) |
+| `#/condiciones`      | `pantallas/pantallaLegal.js`           | Condiciones de uso (con y sin sesión)   |
+
+## Contratar, reseñas y seguridad
+
+- **Contratar**: en el perfil de una canguro, la familia pulsa **📅 Pedir canguro**. La canguro la ve en
+  **Mi perfil → Mis reservas** y la acepta o rechaza. Cualquiera de las dos puede cancelar antes del servicio.
+- **Sin dinero en la app**: Cangur no cobra ni gestiona pagos. El precio se acuerda fuera (se avisa en pantalla).
+- **Reseñas**: solo puede dejarlas la familia que ha contratado a esa canguro por la app, y cuando el
+  servicio ya ha terminado. Lo comprueba la web y también Supabase (no se puede saltar).
+- **Certificado de delitos sexuales**: la canguro lo sube desde Mi perfil; cuando se revisa, sale la insignia
+  **✅ Certificado** en su tarjeta y su perfil, y se puede filtrar "solo verificadas" en la búsqueda.
+- **Denunciar y bloquear**: desplegable **🛡️ Seguridad** en el perfil de una canguro y en cada chat.
+  Con un bloqueo, ninguna de las dos puede escribir ni contratar a la otra, y dejan de verse.
+- **Solo mayores de 18** y hay que aceptar las condiciones al crear la cuenta (con email o con Google).
 
 ## Registro por pasos
 
@@ -92,7 +116,7 @@ Los campos que están mal se marcan **en rojo** con el motivo debajo (`component
 ## Cómo se guardan los datos
 
 - Antes de pintar cada pantalla (con sesión iniciada), el router descarga de Supabase los perfiles,
-  las reseñas y tus chats (`datos/cargaDatos.js`). Las pantallas los leen al momento.
+  las reseñas, tus chats, tus reservas y tus bloqueos (`datos/cargaDatos.js`). Las pantallas los leen al momento.
 - Al guardar algo (perfil, reseña, mensaje), el botón se queda "cargando" hasta que Supabase
   responde (`componentes/botonCargando.js`). Si falla la conexión, sale un aviso y no se pierde lo escrito.
 - En Supabase las columnas van en minúsculas con guiones bajos (`experiencia_anos`); en la web,

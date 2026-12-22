@@ -11,8 +11,8 @@
 
 import { createClient } from '../librerias/supabase.js';
 
-const DIRECCION_SUPABASE = 'https://uyebtpibvelgfkkdwelq.supabase.co';
-const CLAVE_PUBLICA_SUPABASE = 'sb_publishable_reZ2ft0gGYHjm3954zDM0g_4Zltyqna';
+export const DIRECCION_SUPABASE = 'https://uyebtpibvelgfkkdwelq.supabase.co';
+export const CLAVE_PUBLICA_SUPABASE = 'sb_publishable_reZ2ft0gGYHjm3954zDM0g_4Zltyqna';
 
 export const supabase = createClient(DIRECCION_SUPABASE, CLAVE_PUBLICA_SUPABASE, {
   auth: {

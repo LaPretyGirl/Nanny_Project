@@ -7,6 +7,7 @@
 import { crearHtmlAvatar } from './avatar.js';
 import { crearHtmlEstrellas } from './estrellas.js';
 import { crearHtmlEtiquetas } from './grupoChips.js';
+import { crearHtmlInsigniaCertificado } from './insigniaCertificado.js';
 import { escaparHtml, formatearPrecio } from '../utilidades/texto.js';
 import { calcularResumenPuntuacion } from '../datos/resenas.js';
 import { t } from '../idiomas/idiomas.js';
@@ -52,6 +53,7 @@ export function crearHtmlCabeceraPerfil(usuario) {
       <div class="cabecera-perfil__etiquetas">
         ${crearHtmlEtiquetas([t(esCanguro ? 'perfil.rolCanguro' : 'perfil.rolFamilia')], esCanguro ? 'melocoton' : 'lila')}
         ${esCanguro && usuario.experienciaAnos ? crearHtmlEtiquetas([t('perfil.experiencia', { anos: usuario.experienciaAnos })], 'cielo') : ''}
+        ${esCanguro ? crearHtmlInsigniaCertificado(usuario) : ''}
       </div>
       ${esCanguro ? crearHtmlEstrellas(resumen.media, resumen.total) : ''}
       ${usuario.esEjemplo ? `<p class="aviso-ejemplo">${t('perfil.avisoEjemplo')}</p>` : ''}

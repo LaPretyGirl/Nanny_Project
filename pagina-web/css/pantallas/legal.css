@@ -1,0 +1,14 @@
+/* =========================================================
+   TEXTOS LEGALES Y ELEGIR ROL
+   ========================================================= */
+
+.apartado-legal { margin-bottom: var(--espacio-4); }
+.apartado-legal p { margin: 0 0 var(--espacio-2); line-height: 1.55; font-size: 0.95rem; }
+
+/* Tarjetas de rol que se eligen (radio escondido) en #/elegir-rol */
+.tarjeta-rol--elegible { cursor: pointer; position: relative; }
+.tarjeta-rol--elegible input { position: absolute; opacity: 0; pointer-events: none; }
+.tarjeta-rol--elegible:has(input:checked) {
+  border-color: var(--color-aguamarina-oscuro);
+  box-shadow: var(--sombra-media);
+}

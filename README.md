@@ -1,7 +1,9 @@
 # Cangur · Canguros de confianza en Menorca
 
 App para encontrar canguros de confianza en Menorca: perfiles, precios por edad,
-zonas, disponibilidad, idiomas, chat y reseñas.
+zonas, disponibilidad, idiomas, chat, **pedir canguro por la app** (sin pagos: el dinero se acuerda fuera)
+y reseñas solo de quien la ha contratado. Seguridad: certificado de delitos sexuales verificado,
+denunciar y bloquear, solo mayores de 18.
 
 Primero la hacemos como **página web**. Si funciona, la convertiremos en app.
 
@@ -18,6 +20,12 @@ Nanny_Project/
 
 - Web: <https://cangur-menorca.vercel.app> (Vercel)
 - Base de datos y cuentas: Supabase, proyecto `Nanny_Project`
+
+## Antes de abrirla al público
+
+- Rellenar los datos de la responsable en `pagina-web/js/idiomas/textosLegales.js` y que un abogado o gestor
+  revise la privacidad y las condiciones.
+- Activar **Confirm email** y un servicio de email propio, y **Continuar con Google** (ver `supabase/README.md`).
 
 ## Cómo abrir la web
 

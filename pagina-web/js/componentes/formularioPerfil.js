@@ -29,7 +29,7 @@ import { escaparHtml } from '../utilidades/texto.js';
 import { t } from '../idiomas/idiomas.js';
 import { redimensionarFoto } from '../utilidades/imagen.js';
 import {
-  ROLES, PUEBLOS_MENORCA, IDIOMAS, OPCIONES_DISPONIBILIDAD, VEHICULOS, GENEROS,
+  ROLES, EDAD_MINIMA, PUEBLOS_MENORCA, IDIOMAS, OPCIONES_DISPONIBILIDAD, VEHICULOS, GENEROS,
 } from '../datos/constantes.js';
 
 export const SECCIONES_PERFIL = {
@@ -37,8 +37,8 @@ export const SECCIONES_PERFIL = {
   EXTRA: 'extra',
 };
 
-const EDAD_MINIMA_CANGURO = 16;
-const EDAD_MINIMA_FAMILIA = 18;
+const EDAD_MINIMA_CANGURO = EDAD_MINIMA;
+const EDAD_MINIMA_FAMILIA = EDAD_MINIMA;
 const TARIFA_VACIA = { edadMinima: '', edadMaxima: '', precioHora: '' };
 
 /* =========================================================

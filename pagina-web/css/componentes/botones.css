@@ -104,3 +104,35 @@
 @keyframes boton-latiendo {
   50% { opacity: 0.35; }
 }
+
+/* Botón "Continuar con Google": fondo crema, nunca blanco puro */
+.boton--google {
+  background: var(--color-crema);
+  color: var(--color-texto);
+  border: 2px solid var(--color-arena);
+  gap: var(--espacio-2);
+}
+.boton--google:hover { border-color: var(--color-marron); }
+
+/* Parece un botón pero aún no se puede usar (ej: contratar un perfil de ejemplo) */
+.boton--desactivado {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Línea con "o" en medio, entre el botón normal y el de Google */
+.separador-o {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin: var(--espacio-2) 0;
+  color: var(--color-texto-suave);
+  font-size: 0.85rem;
+}
+.separador-o::before,
+.separador-o::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-arena);
+}

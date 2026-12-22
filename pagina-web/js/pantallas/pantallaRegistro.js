@@ -4,6 +4,9 @@
    #/registro/canguro    → crear la cuenta (solo email y contraseña)
    #/registro/cliente    → crear la cuenta (solo email y contraseña)
 
+   También se puede crear con Google (ver botonGoogle.js).
+   En los dos casos hay que marcar "tengo 18 años y acepto las condiciones".
+
    El resto del perfil se completa después, por pasos,
    desde la pantalla de perfil (ver pantallaCompletarPerfil.js).
    ========================================================= */
@@ -11,12 +14,15 @@
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
 import { crearHtmlCampoContrasena, activarCamposContrasena } from '../componentes/campoContrasena.js';
 import {
-  marcarCampoConError, limpiarErroresFormulario, enfocarPrimerError, validarCampoEnVivo, mostrarErrorDeCuenta,
+  marcarCampoConError, limpiarErroresFormulario, limpiarErrorCampo, enfocarPrimerError, validarCampoEnVivo,
+  mostrarErrorDeCuenta,
 } from '../componentes/validacionCampos.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { validarEmail, validarContrasena, LONGITUD_MINIMA_CONTRASENA } from '../logica/validacionCuenta.js';
 import { ponerBotonCargando } from '../componentes/botonCargando.js';
-import { registrarCuenta } from '../datos/sesion.js';
+import { registrarCuenta, iniciarSesionConGoogle } from '../datos/sesion.js';
+import { crearHtmlBotonGoogle } from '../componentes/botonGoogle.js';
+import { crearHtmlCasillaCondiciones } from '../componentes/casillaCondiciones.js';
 import { ROLES, NOMBRE_APP } from '../datos/constantes.js';
 import { t } from '../idiomas/idiomas.js';
 import { crearNombreDesdeEmail } from '../utilidades/texto.js';
@@ -94,7 +100,9 @@ export function pintarPantallaRegistroCuenta(contenedor, rol) {
             autocompletar: 'new-password',
           })}
         </fieldset>
+        ${crearHtmlCasillaCondiciones()}
         <button type="submit" id="botonCrearCuenta" class="boton boton--principal boton--ancho">${t('registro.cuenta.boton')}</button>
+        ${crearHtmlBotonGoogle()}
       </form>
 
       <p class="registro__pie">
@@ -117,6 +125,32 @@ export function pintarPantallaRegistroCuenta(contenedor, rol) {
     evento.preventDefault();
     crearCuenta(formulario, rol);
   });
+
+  const campoAcepto = formulario.querySelector('#campoAceptoCondiciones');
+  campoAcepto.addEventListener('change', () => campoAcepto.checked && limpiarErrorCampo(campoAcepto));
+
+  // --- Crear la cuenta con Google (también hay que aceptar las condiciones) ---
+  const botonGoogle = formulario.querySelector('#botonContinuarGoogle');
+  botonGoogle.addEventListener('click', async () => {
+    limpiarErroresFormulario(formulario);
+    if (!comprobarCasillaCondiciones(formulario)) return;
+    ponerBotonCargando(botonGoogle, true);
+    try {
+      await iniciarSesionConGoogle(rol); // la página se va a Google
+    } catch (error) {
+      ponerBotonCargando(botonGoogle, false);
+      mostrarErrorDeCuenta(formulario, error, {});
+    }
+  });
+}
+
+/** Marca en rojo la casilla de 18 años / condiciones si no está marcada */
+function comprobarCasillaCondiciones(formulario) {
+  const campoAcepto = formulario.querySelector('#campoAceptoCondiciones');
+  if (campoAcepto.checked) return true;
+  marcarCampoConError(campoAcepto, t('legal.error.casilla'));
+  enfocarPrimerError(formulario);
+  return false;
 }
 
 async function crearCuenta(formulario, rol) {
@@ -136,6 +170,7 @@ async function crearCuenta(formulario, rol) {
     enfocarPrimerError(formulario);
     return;
   }
+  if (!comprobarCasillaCondiciones(formulario)) return;
 
   const nombre = crearNombreDesdeEmail(email);
   ponerBotonCargando(botonCrearCuenta, true);
