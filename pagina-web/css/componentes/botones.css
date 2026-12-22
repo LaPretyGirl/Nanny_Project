@@ -136,3 +136,21 @@
   height: 1px;
   background: var(--color-arena);
 }
+
+/* Zona del botón de Google: el oficial de Google o, si no carga, el nuestro (ver botonGoogle.js) */
+.zona-boton-google {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+.zona-boton-google__oficial { display: none; }
+.zona-boton-google--oficial .zona-boton-google__oficial { display: flex; justify-content: center; width: 100%; }
+.zona-boton-google--oficial .boton--google { display: none; }
+/* Casilla sin marcar: nuestro botón tapa al oficial y, al pulsarlo, avisa */
+.zona-boton-google--oficial.zona-boton-google--tapado .boton--google {
+  display: inline-flex;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}

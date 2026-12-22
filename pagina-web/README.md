@@ -38,6 +38,7 @@ pagina-web/
 │   ├── router.js              Qué pantalla se ve según la URL (#/perfil, #/chats…)
 │   ├── datos/                 Leer y guardar datos en Supabase
 │   │   ├── conexionSupabase.js  Dirección y clave PÚBLICA de Supabase
+│   │   ├── conexionGoogle.js  ID de cliente PÚBLICO de Google y carga del botón oficial
 │   │   ├── cargaDatos.js      Descarga perfiles, reseñas, chats, reservas y bloqueos antes de pintar cada pantalla
 │   │   ├── sesion.js          Crear cuenta (email o Google), iniciar/cerrar sesión, eliminar cuenta
 │   │   ├── usuarios.js        Perfiles (tabla perfiles)

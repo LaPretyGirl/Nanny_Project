@@ -5,8 +5,8 @@
    familia (ver pantallaElegirRol.js).
    ========================================================= */
 
-import { iniciarSesion, iniciarSesionConGoogle } from '../datos/sesion.js';
-import { crearHtmlBotonGoogle } from '../componentes/botonGoogle.js';
+import { iniciarSesion } from '../datos/sesion.js';
+import { crearHtmlBotonGoogle, activarBotonGoogle } from '../componentes/botonGoogle.js';
 import { mostrarAviso } from '../componentes/aviso.js';
 import { ponerBotonCargando } from '../componentes/botonCargando.js';
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
@@ -82,15 +82,5 @@ export function pintarPantallaInicioSesion(contenedor) {
     }
   });
 
-  const botonGoogle = formulario.querySelector('#botonContinuarGoogle');
-  botonGoogle.addEventListener('click', async () => {
-    limpiarErroresFormulario(formulario);
-    ponerBotonCargando(botonGoogle, true);
-    try {
-      await iniciarSesionConGoogle(); // la página se va a Google
-    } catch (error) {
-      ponerBotonCargando(botonGoogle, false);
-      mostrarErrorDeCuenta(formulario, error, {});
-    }
-  });
+  activarBotonGoogle(contenedor, { rol: null });
 }

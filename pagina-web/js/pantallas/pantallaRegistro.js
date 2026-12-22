@@ -20,8 +20,8 @@ import {
 import { mostrarAviso } from '../componentes/aviso.js';
 import { validarEmail, validarContrasena, LONGITUD_MINIMA_CONTRASENA } from '../logica/validacionCuenta.js';
 import { ponerBotonCargando } from '../componentes/botonCargando.js';
-import { registrarCuenta, iniciarSesionConGoogle } from '../datos/sesion.js';
-import { crearHtmlBotonGoogle } from '../componentes/botonGoogle.js';
+import { registrarCuenta } from '../datos/sesion.js';
+import { crearHtmlBotonGoogle, activarBotonGoogle } from '../componentes/botonGoogle.js';
 import { crearHtmlCasillaCondiciones } from '../componentes/casillaCondiciones.js';
 import { ROLES, NOMBRE_APP } from '../datos/constantes.js';
 import { t } from '../idiomas/idiomas.js';
@@ -130,17 +130,13 @@ export function pintarPantallaRegistroCuenta(contenedor, rol) {
   campoAcepto.addEventListener('change', () => campoAcepto.checked && limpiarErrorCampo(campoAcepto));
 
   // --- Crear la cuenta con Google (también hay que aceptar las condiciones) ---
-  const botonGoogle = formulario.querySelector('#botonContinuarGoogle');
-  botonGoogle.addEventListener('click', async () => {
-    limpiarErroresFormulario(formulario);
-    if (!comprobarCasillaCondiciones(formulario)) return;
-    ponerBotonCargando(botonGoogle, true);
-    try {
-      await iniciarSesionConGoogle(rol); // la página se va a Google
-    } catch (error) {
-      ponerBotonCargando(botonGoogle, false);
-      mostrarErrorDeCuenta(formulario, error, {});
-    }
+  activarBotonGoogle(contenedor, {
+    rol,
+    casilla: campoAcepto,
+    puedeSeguir: () => {
+      limpiarErroresFormulario(formulario);
+      return comprobarCasillaCondiciones(formulario);
+    },
   });
 }
 

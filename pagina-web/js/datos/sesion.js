@@ -141,8 +141,32 @@ async function estaGoogleActivado() {
   }
 }
 
+function guardarRolPendiente(rol) {
+  if (rol) {
+    guardarDato(CLAVES.ROL_PENDIENTE_GOOGLE, rol);
+  } else {
+    borrarDato(CLAVES.ROL_PENDIENTE_GOOGLE);
+  }
+}
+
 /**
- * Va a Google para entrar o crear la cuenta. Al volver, Supabase ya tiene la sesión.
+ * Entrar (o crear la cuenta) con el token que da la ventana de Google (ver botonGoogle.js).
+ * rol: el que eligió en "Crear cuenta", o null si entra desde "Iniciar sesión".
+ * El rol se guarda al cargar los datos (asegurarPerfilDeLaCuenta).
+ */
+export async function iniciarSesionConTokenDeGoogle({ token, nonce, rol = null }) {
+  guardarRolPendiente(rol);
+  const { data, error } = await supabase.auth.signInWithIdToken({ provider: 'google', token, nonce });
+  if (error) {
+    borrarDato(CLAVES.ROL_PENDIENTE_GOOGLE);
+    throw traducirErrorDeCuenta(error);
+  }
+  recordarCuenta(data.session);
+}
+
+/**
+ * PLAN B, si la librería de Google no carga: va a la página de Google pasando por
+ * Supabase (ahí sale la dirección de Supabase). Al volver, Supabase ya tiene la sesión.
  * rol: el que eligió en la web ('canguro' / 'cliente'), o null si entra desde "Iniciar sesión"
  * (si la cuenta es nueva, se le preguntará después en #/elegir-rol).
  */
@@ -150,11 +174,7 @@ export async function iniciarSesionConGoogle(rol = null) {
   if (!(await estaGoogleActivado())) {
     throw traducirErrorDeCuenta({ code: 'google_no_disponible' });
   }
-  if (rol) {
-    guardarDato(CLAVES.ROL_PENDIENTE_GOOGLE, rol);
-  } else {
-    borrarDato(CLAVES.ROL_PENDIENTE_GOOGLE);
-  }
+  guardarRolPendiente(rol);
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: obtenerDireccionDeLaWeb() },

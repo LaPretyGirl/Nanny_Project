@@ -116,6 +116,15 @@ El botón ya está en la web; mientras no se active, avisa de que aún no está 
 3. Copia el **ID de cliente** y el **Secreto de cliente**.
 4. En Supabase: **Authentication → Sign In / Providers → Google** → actívalo y pega los dos valores → **Save**.
 
+**Ya está activado.** El botón es el oficial de Google (`pagina-web/js/componentes/botonGoogle.js`): la ventana
+se abre desde la web, así que Google pone "cangur-menorca.vercel.app" y no la dirección de Supabase.
+Para eso, en Google Cloud → Clientes → *Cangur web* → **Orígenes de JavaScript autorizados** tiene que estar
+`https://cangur-menorca.vercel.app`. El ID de cliente (público) está en `pagina-web/js/datos/conexionGoogle.js`.
+Si el botón de Google no carga, sale el nuestro y entra por la página de Supabase (plan B).
+
+Para que Google ponga **"Cangur"** en lugar de la dirección hay que pedir la *verificación de marca*
+(Google Cloud → Google Auth Platform → Marca → Verificación), que tarda unos días.
+
 Quien entra con Google desde "Crear cuenta" ya ha elegido canguro o familia; si entra desde "Iniciar sesión"
 sin tener cuenta, la web le pregunta qué es (pantalla `#/elegir-rol`).
 
