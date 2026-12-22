@@ -119,6 +119,7 @@ export function crearHtmlTarjetaVariosDias(grupo, miId) {
   const boton = (accion, texto, clase) =>
     `<button type="button" class="boton ${clase} boton--pequeno" data-accion="${accion}" data-id="${ids}">${texto}</button>`;
   const conPrecio = grupo.every((una) => una.precioEstimado !== null);
+  const mismasHoras = grupo.every((una) => una.horaInicio === primera.horaInicio && una.horaFin === primera.horaFin);
   const total = grupo.reduce((suma, una) => suma + una.precioEstimado, 0);
 
   return `
@@ -131,8 +132,10 @@ export function crearHtmlTarjetaVariosDias(grupo, miId) {
         </div>
         <span class="etiqueta etiqueta--mantequilla">${contarConPlural(grupo.length, 'plural.dias')}</span>
       </header>
-      <p class="tarjeta-contratacion__cuando">📅 ${grupo.map((una) => escaparHtml(formatearDiaCorto(una.fecha))).join(' · ')}</p>
-      <p class="tarjeta-contratacion__cuando">🕒 ${escaparHtml(primera.horaInicio)}–${escaparHtml(primera.horaFin)}</p>
+      ${mismasHoras ? `
+        <p class="tarjeta-contratacion__cuando">📅 ${grupo.map((una) => escaparHtml(formatearDiaCorto(una.fecha))).join(' · ')}</p>
+        <p class="tarjeta-contratacion__cuando">🕒 ${escaparHtml(primera.horaInicio)}–${escaparHtml(primera.horaFin)}</p>`
+    : grupo.map((una) => `<p class="tarjeta-contratacion__cuando">📅 ${escaparHtml(formatearDiaCorto(una.fecha))} · 🕒 ${escaparHtml(una.horaInicio)}–${escaparHtml(una.horaFin)}</p>`).join('')}
       <p>👧 ${contarConPlural(primera.numeroNinos, 'plural.ninos')}${primera.edadesNinos ? ` · ${escaparHtml(formatearEdades(primera.edadesNinos))}` : ''}</p>
       ${conPrecio ? `<p>💶 ${t('precio.aproximado')}: <strong>${formatearImporte(total)}</strong></p>` : ''}
       ${primera.notas ? `<p class="tarjeta-contratacion__notas">“${escaparHtml(primera.notas)}”</p>` : ''}

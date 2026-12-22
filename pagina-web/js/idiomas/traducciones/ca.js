@@ -516,4 +516,5 @@ export default {
   'reservas.vacio.hechas': "Encara no n'hi ha cap de feta.",
   'reservas.vacio.esperaCanguro': "No tens peticions per contestar. Quan una família te'n faci, sortirà aquí.",
   'reservas.vacio.esperaFamilia': "No tens peticions esperant resposta. Cerca una cangur i pitja «Demanar cangur».",
+  'contratar.horasDistintas': "Hores diferents cada dia",
 };

@@ -516,4 +516,5 @@ export default {
   'reservas.vacio.hechas': "Noch keine erledigt.",
   'reservas.vacio.esperaCanguro': "Keine offenen Anfragen. Wenn dich eine Familie anfragt, erscheint es hier.",
   'reservas.vacio.esperaFamilia': "Keine offenen Anfragen. Suche einen Babysitter und sende eine Anfrage.",
+  'contratar.horasDistintas': "Jeden Tag andere Uhrzeiten",
 };

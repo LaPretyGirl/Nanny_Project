@@ -519,4 +519,5 @@ export default {
   'reservas.vacio.hechas': "Todavía no hay ninguna hecha.",
   'reservas.vacio.esperaCanguro': "No tienes peticiones por contestar. Cuando una familia te pida, saldrá aquí.",
   'reservas.vacio.esperaFamilia': "No tienes peticiones esperando respuesta. Busca una canguro y pulsa «Pedir canguro».",
+  'contratar.horasDistintas': "Horas distintas cada día",
 };

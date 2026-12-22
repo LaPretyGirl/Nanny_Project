@@ -114,7 +114,8 @@ pagina-web/
 - **Reseñas**: solo puede dejarlas la familia que ha contratado a esa canguro por la app, y cuando el
   servicio ya ha terminado. Lo comprueba la web y también Supabase (no se puede saltar).
   Hay **una por servicio**, siempre opcional: si la canguro ha venido 3 veces, se pueden dejar 3 (`#/resena/ID`).
-- **Varios días**: en el calendario se tocan los días (o "de lunes a viernes que viene"); se guarda una contratación por
+- **Varios días**: en el calendario se tocan los días (o "de lunes a viernes que viene"), con las
+  mismas horas o distintas cada día (`componentes/horasPorDia.js`); se guarda una contratación por
   día con la misma `fecha_creacion`, y la canguro los ve en una sola tarjeta para aceptarlos todos o día a día.
 - **Horarios**: una familia no puede pedir dos veces a la misma canguro a la vez, y una canguro no puede tener dos
   reservas aceptadas a la vez. Pedir a dos canguros distintas a la misma hora sí se puede.

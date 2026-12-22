@@ -1,6 +1,7 @@
 /* =========================================================
    PANTALLA: PEDIR CANGURO (contratar)
-   #/contratar/ID → una familia pide a una canguro uno o varios días, a las mismas horas.
+   #/contratar/ID → una familia pide a una canguro uno o varios días
+   (con las mismas horas o distintas cada día).
    La canguro lo verá en "Mis reservas" y podrá aceptar o rechazar.
    Enseña un precio aproximado, pero sin pagos: el dinero se
    acuerda fuera de la app.
@@ -21,6 +22,7 @@ import {
   crearHtmlSelectorNinos, activarSelectorNinos, obtenerEdadesElegidas, MAXIMO_NINOS,
 } from '../componentes/selectorNinos.js';
 import { crearHtmlCalendarioDias, activarCalendarioDias } from '../componentes/calendarioDias.js';
+import { crearHtmlHorasPorDia, activarHorasPorDia } from '../componentes/horasPorDia.js';
 import { preguntar } from '../componentes/dialogo.js';
 import { calcularPrecioEstimado } from '../logica/precioEstimado.js';
 import { leerEdades, escribirEdades, formatearListaEdades } from '../utilidades/edadesNinos.js';
@@ -31,17 +33,21 @@ import { navegarA } from '../utilidades/navegacion.js';
 import { t, contarConPlural } from '../idiomas/idiomas.js';
 
 /** "💶 Precio aproximado: 37,50 €" con la cuenta debajo; se actualiza al cambiar días, horas o niños */
-function crearHtmlPrecioEstimado(canguro, numeroDias, datos) {
+function crearHtmlPrecioEstimado(canguro, horario, edades) {
   const cabecera = `<span>💶 ${t('precio.aproximado')}</span>`;
   if (!canguro.tarifas?.length) return `${cabecera}<small>${t('precio.sinTarifas')}</small>`;
-  const precio = calcularPrecioEstimado(canguro, datos);
-  if (!precio) return `${cabecera}<small>${t('precio.faltanDatos')}</small>`;
+  const precios = horario.map(({ horaInicio, horaFin }) => calcularPrecioEstimado(canguro, { edades, horaInicio, horaFin }));
+  const [precio] = precios;
+  if (!precio || precios.includes(null)) return `${cabecera}<small>${t('precio.faltanDatos')}</small>`;
   if (precio.edadesSinPrecio.length) {
     return `${cabecera}<small>${t('precio.edadSinTarifa', { edades: formatearListaEdades(precio.edadesSinPrecio) })}</small>`;
   }
+  // Mismas horas: "5 días × 3 h × 10 €". Distintas: se suman todas las horas, "12 h × 10 €"
+  const mismasHoras = precios.every((uno) => uno.horas === precio.horas);
+  const horas = mismasHoras ? precio.horas : precios.reduce((suma, uno) => suma + uno.horas, 0);
   return `
-    ${cabecera}<strong>${formatearImporte(precio.total * Math.max(numeroDias, 1))}</strong>
-    <small>${numeroDias > 1 ? `${contarConPlural(numeroDias, 'plural.dias')} × ` : ''}${t('precio.cuenta', { horas: formatearNumero(precio.horas, 2), precio: formatearPrecio(precio.precioPorHora) })}</small>`;
+    ${cabecera}<strong>${formatearImporte(precios.reduce((suma, uno) => suma + uno.total, 0))}</strong>
+    <small>${mismasHoras && precios.length > 1 ? `${contarConPlural(precios.length, 'plural.dias')} × ` : ''}${t('precio.cuenta', { horas: formatearNumero(horas, 2), precio: formatearPrecio(precio.precioPorHora) })}</small>`;
 }
 
 /** ¿Puede esta persona pedir a esta canguro? Devuelve la clave del motivo si NO puede */
@@ -87,16 +93,7 @@ export function pintarPantallaContratar(contenedor, canguroId) {
         <fieldset class="formulario__grupo">
           <legend>📅 ${t('contratar.cuando')}</legend>
           ${crearHtmlCalendarioDias()}
-          <div class="formulario__fila">
-            <label class="campo">
-              <span class="campo__etiqueta">${t('contratar.desde')}</span>
-              <input class="campo__entrada" type="time" name="horaInicio" id="campoHoraInicio">
-            </label>
-            <label class="campo">
-              <span class="campo__etiqueta">${t('contratar.hasta')}</span>
-              <input class="campo__entrada" type="time" name="horaFin" id="campoHoraFin">
-            </label>
-          </div>
+          ${crearHtmlHorasPorDia()}
           <p class="campo__ayuda">${t('contratar.ayudaNoche')}</p>
         </fieldset>
 
@@ -121,18 +118,21 @@ export function pintarPantallaContratar(contenedor, canguroId) {
     </section>`;
 
   const formulario = contenedor.querySelector('#formularioContratar');
-  let calendario = null;
   const actualizarPrecio = () => {
-    formulario.querySelector('#precioEstimado').innerHTML = crearHtmlPrecioEstimado(canguro, calendario.obtenerDias().length, {
-      edades: obtenerEdadesElegidas(formulario),
-      horaInicio: formulario.elements.horaInicio.value,
-      horaFin: formulario.elements.horaFin.value,
-    });
+    // Sin días elegidos todavía, se calcula para uno
+    const [[desde, hasta]] = horas.obtenerEntradas();
+    const horario = horas.obtenerHorario();
+    formulario.querySelector('#precioEstimado').innerHTML = crearHtmlPrecioEstimado(
+      canguro,
+      horario.length ? horario : [{ horaInicio: desde.value, horaFin: hasta.value }],
+      obtenerEdadesElegidas(formulario),
+    );
   };
   const zonaCalendario = formulario.querySelector('#calendarioDias');
-  calendario = activarCalendarioDias(formulario, () => {
+  const horas = activarHorasPorDia(formulario, () => actualizarPrecio());
+  const calendario = activarCalendarioDias(formulario, () => {
     limpiarErrorCampo(zonaCalendario);
-    limpiarErrorCampo(formulario.elements.horaInicio);
+    horas.ponerDias(calendario.obtenerDias());
     actualizarPrecio();
   });
   activarSelectorNinos(formulario, actualizarPrecio);
@@ -142,7 +142,7 @@ export function pintarPantallaContratar(contenedor, canguroId) {
   formulario.addEventListener('input', (evento) => {
     actualizarPrecio();
     // Los días que chocan se marcan en el calendario: al cambiar las horas pueden dejar de chocar
-    if (['horaInicio', 'horaFin'].includes(evento.target.name)) limpiarErrorCampo(zonaCalendario);
+    if (evento.target.type === 'time') limpiarErrorCampo(zonaCalendario);
     if (evento.target.getAttribute('aria-invalid') === 'true') limpiarErrorCampo(evento.target);
   });
   formulario.addEventListener('submit', async (evento) => {
@@ -150,27 +150,26 @@ export function pintarPantallaContratar(contenedor, canguroId) {
     limpiarErroresFormulario(formulario);
     const datos = new FormData(formulario);
     const edades = obtenerEdadesElegidas(formulario);
-    const dias = calendario.obtenerDias();
+    const horario = horas.obtenerHorario();
     const peticion = {
       familiaId: usuarioActual.id,
       canguroId: canguro.id,
-      horaInicio: datos.get('horaInicio'),
-      horaFin: datos.get('horaFin'),
       numeroNinos: edades.length,
       edadesNinos: escribirEdades(edades),
       notas: datos.get('notas') ?? '',
     };
 
-    const campo = (id) => formulario.querySelector(id);
-    if (!dias.length) marcarCampoConError(zonaCalendario, t('contratar.error.dia'));
-    if (!peticion.horaInicio) marcarCampoConError(campo('#campoHoraInicio'), t('contratar.error.hora'));
-    if (!peticion.horaFin) marcarCampoConError(campo('#campoHoraFin'), t('contratar.error.hora'));
-    if (peticion.horaInicio && peticion.horaInicio === peticion.horaFin) marcarCampoConError(campo('#campoHoraFin'), t('contratar.error.mismaHora'));
+    if (!horario.length) marcarCampoConError(zonaCalendario, t('contratar.error.dia'));
+    horas.obtenerEntradas().forEach(([desde, hasta]) => {
+      if (!desde.value) marcarCampoConError(desde, t('contratar.error.hora'));
+      if (!hasta.value) marcarCampoConError(hasta, t('contratar.error.hora'));
+      if (desde.value && desde.value === hasta.value) marcarCampoConError(hasta, t('contratar.error.mismaHora'));
+    });
     formulario.querySelectorAll('[name="edadNino"]').forEach((entrada) => {
       if (entrada.value === '') marcarCampoConError(entrada, t('contratar.error.edad'));
     });
     if (!formulario.querySelector('.campo--error')) {
-      const repetidos = dias.filter((fecha) => yaLaHePedidoAEsaHora({ ...peticion, fecha }));
+      const repetidos = horario.filter((dia) => yaLaHePedidoAEsaHora({ ...peticion, ...dia })).map((dia) => dia.fecha);
       if (repetidos.length) marcarCampoConError(zonaCalendario, `${t('contratar.error.yaPedida')} (${repetidos.map(formatearDiaCorto).join(' · ')})`);
     }
     if (formulario.querySelector('.campo--error')) {
@@ -180,7 +179,7 @@ export function pintarPantallaContratar(contenedor, canguroId) {
 
     const botonEnviar = formulario.querySelector('#botonEnviarPeticion');
     ponerBotonCargando(botonEnviar, true);
-    const { pedidos, ocupados, repetidos, fallidos } = await pedirVariosDias(peticion, dias);
+    const { pedidos, ocupados, repetidos, fallidos } = await pedirVariosDias(peticion, horario);
     ponerBotonCargando(botonEnviar, false);
     const problemas = [
       [ocupados, 'contratar.error.ocupada'], [repetidos, 'contratar.error.yaPedida'], [fallidos, 'error.conexion'],

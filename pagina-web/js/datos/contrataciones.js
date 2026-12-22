@@ -187,15 +187,16 @@ export async function pedirContratacion({ familiaId, canguroId, fecha, horaInici
 }
 
 /**
- * Pide varios días con las mismas horas. Va día a día: si uno no puede ser, los demás sí se piden.
+ * Pide uno o varios días. horario: [{ fecha, horaInicio, horaFin }] (cada día puede tener sus horas).
+ * Va día a día: si uno no puede ser, los demás sí se piden.
  * Devuelve los días en cada caso: { pedidos, ocupados, repetidos, fallidos }
  */
-export async function pedirVariosDias(peticion, fechas) {
+export async function pedirVariosDias(peticion, horario) {
   const fechaCreacion = new Date().toISOString(); // la misma en todos: así salen juntos
   const resultado = { pedidos: [], ocupados: [], repetidos: [], fallidos: [] };
-  for (const fecha of fechas) {
+  for (const { fecha, horaInicio, horaFin } of horario) {
     try {
-      await pedirContratacion({ ...peticion, fecha, fechaCreacion });
+      await pedirContratacion({ ...peticion, fecha, horaInicio, horaFin, fechaCreacion });
       resultado.pedidos.push(fecha);
     } catch (error) {
       if (error.code === ERRORES_DE_HORARIO.CANGURO_OCUPADA) resultado.ocupados.push(fecha);

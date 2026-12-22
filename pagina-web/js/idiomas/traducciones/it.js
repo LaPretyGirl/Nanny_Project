@@ -516,4 +516,5 @@ export default {
   'reservas.vacio.hechas': "Ancora nessuna completata.",
   'reservas.vacio.esperaCanguro': "Nessuna richiesta da rispondere. Quando una famiglia ti cerca, comparirà qui.",
   'reservas.vacio.esperaFamilia': "Nessuna richiesta in attesa di risposta. Cerca una babysitter e invia una richiesta.",
+  'contratar.horasDistintas': "Orari diversi ogni giorno",
 };
