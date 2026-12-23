@@ -66,7 +66,7 @@ export default async function enviarNotificacion(peticion, respuesta) {
   const { tipo, nombre = '', ruta = '', etiqueta = '', moviles = [] } = peticion.body ?? {};
   if (!TEXTOS[tipo] || !Array.isArray(moviles)) return respuesta.status(400).end();
 
-  const resultado = { enviadas: 0, caducadas: 0, fallidas: 0 };
+  const resultado = { enviadas: 0, caducadas: 0, fallidas: 0, motivos: [] };
   await Promise.all(moviles.slice(0, 10).map(async (movil) => {
     if (!esServicioOficial(movil.direccion)) {
       resultado.fallidas += 1;
@@ -91,7 +91,10 @@ export default async function enviarNotificacion(peticion, respuesta) {
         await borrarCaducada(movil.direccion).catch(() => {});
       } else {
         resultado.fallidas += 1;
-        console.error('Notificación no enviada', tipo, error.statusCode ?? error.message);
+        // Se ve en Supabase: select * from net._http_response
+        const motivo = `${new URL(movil.direccion).hostname}: ${error.statusCode ?? error.message} ${String(error.body ?? '').slice(0, 100)}`;
+        resultado.motivos.push(motivo);
+        console.error('Notificación no enviada', tipo, motivo);
       }
     }
   }));
