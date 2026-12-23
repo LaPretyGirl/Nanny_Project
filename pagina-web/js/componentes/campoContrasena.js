@@ -30,22 +30,37 @@ export function crearHtmlCampoContrasena({ id, etiqueta, ayuda = '', autocomplet
     </div>`;
 }
 
+/**
+ * El iPhone deja tapada una contraseña que ha rellenado él (llavero, "contraseña segura")
+ * aunque el campo pase a ser de texto. Al volver a escribirla desde aquí, deja de taparla.
+ */
+function destaparContrasenaDelIphone(campo) {
+  const contrasena = campo.value;
+  campo.value = '';
+  campo.value = contrasena;
+}
+
 /** Hace que el botón del ojo muestre / oculte la contraseña */
 export function activarCamposContrasena(contenedor) {
-  contenedor.addEventListener('click', (evento) => {
+  const alPulsar = (evento) => {
     const botonOjo = evento.target.closest('[data-accion="mostrarContrasena"]');
     if (!botonOjo) {
       return;
     }
+    // En el móvil se hace al levantar el dedo: así no se cierra el teclado ni se pierde el toque
+    evento.preventDefault();
     const campoContrasena = contenedor.querySelector(`#${botonOjo.getAttribute('aria-controls')}`);
     const seVe = campoContrasena.type === 'text';
     const textoBoton = t(seVe ? 'contrasena.mostrar' : 'contrasena.ocultar');
 
     campoContrasena.type = seVe ? 'password' : 'text';
+    if (!seVe) destaparContrasenaDelIphone(campoContrasena);
     botonOjo.innerHTML = seVe ? ICONOS.ojo : ICONOS.ojoTachado;
     botonOjo.setAttribute('aria-pressed', String(!seVe));
     botonOjo.setAttribute('aria-label', textoBoton);
     botonOjo.title = textoBoton;
     campoContrasena.focus();
-  });
+  };
+  contenedor.addEventListener('click', alPulsar);
+  contenedor.addEventListener('touchend', alPulsar);
 }

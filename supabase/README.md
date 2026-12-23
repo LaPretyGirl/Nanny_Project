@@ -124,7 +124,9 @@ select id from auth.users where email = 'EMAIL-DE-LA-CUENTA'
 on conflict do nothing;
 ```
 
-Para quitarle el permiso, borra su fila en **Table Editor → administradores**.
+Para quitarle el permiso, borra su fila en **Table Editor → administradores**. Para pasar la administración a otra
+cuenta: primero añade la nueva y comprueba que entra; después quita la antigua. Quien administra no puede revisar su
+propio certificado, y las notificaciones llegan al móvil donde esa cuenta tiene la sesión abierta.
 
 ## Revisar denuncias
 
