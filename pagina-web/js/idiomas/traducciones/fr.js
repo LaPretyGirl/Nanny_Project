@@ -528,4 +528,22 @@ export default {
   'notificaciones.activadasTexto': "Vous serez prévenu des messages, demandes et réponses. Elles s'arrêtent à la déconnexion.",
   'notificaciones.instalarTexto': "Sur iPhone, ajoutez d'abord Cangur à l'écran d'accueil (Safari : Partager ⬆️ → « Sur l'écran d'accueil »), ouvrez-la de là et activez-les.",
   'notificaciones.bloqueadasTexto': "Elles sont bloquées. Ouvrez les réglages du téléphone → Notifications → Cangur (ou votre navigateur).",
+
+  // --- Recuperar la contraseña ---
+  'recuperar.enlace': "Mot de passe oublié ?",
+  'recuperar.titulo': "Changer le mot de passe",
+  'recuperar.explicacion': "Saisissez votre email et nous vous enverrons un code.",
+  'recuperar.enviar': "Envoyer le code",
+  'recuperar.enviado': "Code envoyé",
+  'recuperar.mira': "S'il existe un compte pour {email}, un code arrivera sous peu. Vérifiez aussi les spams.",
+  'recuperar.codigo': "Code",
+  'recuperar.nueva': "Nouveau mot de passe",
+  'recuperar.cambiar': "Changer et se connecter",
+  'recuperar.otroCodigo': "Rien reçu : en envoyer un autre",
+  'recuperar.otroEmail': "Utiliser un autre email",
+  'recuperar.hecho': "Mot de passe modifié",
+  'recuperar.error.codigoCorto': "Saisissez le code complet",
+  'recuperar.error.codigo': "Code incorrect ou expiré. Vérifiez-le ou demandez-en un autre.",
+  'recuperar.error.misma': "C'est votre mot de passe actuel. Choisissez-en un autre.",
+  'recuperar.error.correo': "Impossible d'envoyer des emails pour l'instant. Réessayez plus tard.",
 };

@@ -38,6 +38,7 @@ export function pintarPantallaInicioSesion(contenedor) {
                    autocomplete="email" inputmode="email" placeholder="${t('campo.emailEjemplo')}">
           </label>
           ${crearHtmlCampoContrasena({ id: 'campoContrasenaInicioSesion', etiqueta: t('campo.contrasena') })}
+          <a href="#/recuperar" id="enlaceRecuperar" class="enlace-recuperar">${t('recuperar.enlace')}</a>
         </fieldset>
         <button type="submit" id="botonIniciarSesion" class="boton boton--principal boton--ancho">${t('inicioSesion.boton')}</button>
         ${crearHtmlBotonGoogle()}

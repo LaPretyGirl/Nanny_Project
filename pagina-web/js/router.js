@@ -25,6 +25,7 @@ import { EVENTO_CAMBIO_IDIOMA, t } from './idiomas/idiomas.js';
 import { pintarPantallaBienvenida } from './pantallas/pantallaBienvenida.js';
 import { pintarPantallaRegistro, pintarPantallaRegistroCuenta } from './pantallas/pantallaRegistro.js';
 import { pintarPantallaInicioSesion } from './pantallas/pantallaInicioSesion.js';
+import { pintarPantallaRecuperar } from './pantallas/pantallaRecuperar.js';
 import { pintarPantallaPerfil } from './pantallas/pantallaPerfil.js';
 import { pintarPantallaCompletarPerfil } from './pantallas/pantallaCompletarPerfil.js';
 import { pintarPantallaEditarPerfil } from './pantallas/pantallaEditarPerfil.js';
@@ -55,6 +56,7 @@ const RUTAS = [
   { patron: /^registro$/, pintar: pintarPantallaRegistro, seccion: null, publica: true },
   { patron: /^registro\/(canguro|cliente)$/, pintar: pintarPantallaRegistroCuenta, seccion: null, publica: true },
   { patron: /^iniciar-sesion$/, pintar: pintarPantallaInicioSesion, seccion: null, publica: true },
+  { patron: /^recuperar$/, pintar: pintarPantallaRecuperar, seccion: null, publica: true },
   { patron: /^perfil$/, pintar: pintarPantallaPerfil, seccion: 'perfil' },
   { patron: /^perfil\/editar$/, pintar: pintarPantallaEditarPerfil, seccion: 'ajustes' },
   { patron: /^completar-perfil\/([23])$/, pintar: pintarPantallaCompletarPerfil, seccion: 'perfil' },

@@ -75,7 +75,7 @@ export function faltaElegirRol() {
 /* ---------- Errores ---------- */
 
 /**
- * Error que dice QUÉ campo está mal ('email', 'contrasena' o null si no es de
+ * Error que dice QUÉ campo está mal ('email', 'contrasena', 'codigo' o null si no es de
  * ningún campo), para poder marcarlo en rojo. claveTraduccion es el texto a mostrar.
  */
 function crearErrorDeCampo(campo, claveTraduccion) {
@@ -93,6 +93,10 @@ const ERRORES_DE_CUENTA = {
   email_not_confirmed: ['email', 'error.emailSinConfirmar'],
   invalid_credentials: ['contrasena', 'error.credencialesIncorrectas'],
   weak_password: ['contrasena', 'error.contrasenaDebil'],
+  same_password: ['contrasena', 'recuperar.error.misma'],
+  otp_expired: ['codigo', 'recuperar.error.codigo'],
+  // El correo de Supabase aún no está preparado (ver supabase/README.md → Correo de Cangur)
+  email_address_not_authorized: [null, 'recuperar.error.correo'],
   over_email_send_rate_limit: [null, 'error.demasiadosIntentos'],
   google_no_disponible: [null, 'error.googleNoDisponible'],
   over_request_rate_limit: [null, 'error.demasiadosIntentos'],
@@ -169,6 +173,40 @@ export async function iniciarSesion(email, contrasena) {
   await cargarPerfiles();
   await asegurarPerfilDeLaCuenta();
   return obtenerUsuarioActual();
+}
+
+/** Manda un código al email. Si no hay ninguna cuenta con ese email, Supabase no lo dice (por privacidad) */
+export async function enviarCodigoDeRecuperacion(email) {
+  codigoAceptado = null;
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+  if (error?.status >= 500) {
+    throw crearErrorDeCampo(null, 'recuperar.error.correo'); // el servidor contesta, pero no puede enviar
+  }
+  if (error) {
+    throw traducirErrorDeCuenta(error);
+  }
+}
+
+/** El código solo sirve una vez: si falla la contraseña (ej: muy fácil), no hay que volver a comprobarlo */
+let codigoAceptado = null;
+
+/** Comprueba el código, cambia la contraseña y deja la sesión iniciada solo en este móvil */
+export async function cambiarContrasenaConCodigo({ email, codigo, contrasena }) {
+  if (codigoAceptado !== codigo) {
+    const { data, error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: codigo, type: 'recovery' });
+    if (error) {
+      throw traducirErrorDeCuenta(error);
+    }
+    codigoAceptado = codigo;
+    recordarCuenta(data.session);
+  }
+  const { error } = await supabase.auth.updateUser({ password: contrasena });
+  if (error) {
+    throw traducirErrorDeCuenta(error);
+  }
+  codigoAceptado = null;
+  // Por si alguien más había entrado en la cuenta
+  await supabase.auth.signOut({ scope: 'others' });
 }
 
 /** Al salir: deja de escuchar avisos y borra de memoria lo de esta cuenta */

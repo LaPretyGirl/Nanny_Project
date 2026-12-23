@@ -528,4 +528,22 @@ export default {
   'notificaciones.activadasTexto': "We will notify you of messages, requests and replies. They stop when you log out.",
   'notificaciones.instalarTexto': "On iPhone, first add Cangur to your home screen (in Safari: Share ⬆️ → “Add to Home Screen”), open it from there and turn them on.",
   'notificaciones.bloqueadasTexto': "They are blocked. To turn them on, open your phone settings → Notifications → Cangur (or your browser).",
+
+  // --- Recuperar la contraseña ---
+  'recuperar.enlace': "Forgot your password?",
+  'recuperar.titulo': "Change your password",
+  'recuperar.explicacion': "Enter your email and we will send you a code.",
+  'recuperar.enviar': "Send code",
+  'recuperar.enviado': "Code sent",
+  'recuperar.mira': "If there is an account for {email}, a code will arrive shortly. Check your spam folder too.",
+  'recuperar.codigo': "Code",
+  'recuperar.nueva': "New password",
+  'recuperar.cambiar': "Change and log in",
+  'recuperar.otroCodigo': "Nothing arrived: send another",
+  'recuperar.otroEmail': "Use another email",
+  'recuperar.hecho': "Password changed",
+  'recuperar.error.codigoCorto': "Enter the whole code",
+  'recuperar.error.codigo': "The code is wrong or has expired. Check it or ask for another.",
+  'recuperar.error.misma': "That is your current password. Choose another.",
+  'recuperar.error.correo': "We cannot send emails right now. Try again later.",
 };

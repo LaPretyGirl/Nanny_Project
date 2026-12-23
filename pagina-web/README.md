@@ -84,6 +84,7 @@ pagina-web/
 | `#/registro/canguro` | `pantallas/pantallaRegistro.js`        | Crear cuenta: solo email y contraseña   |
 | `#/registro/cliente` | `pantallas/pantallaRegistro.js`        | Crear cuenta: solo email y contraseña   |
 | `#/iniciar-sesion`   | `pantallas/pantallaInicioSesion.js`    | Entrar con email y contraseña           |
+| `#/recuperar`        | `pantallas/pantallaRecuperar.js`       | Contraseña olvidada: código por email y contraseña nueva |
 | `#/perfil`           | `pantallas/pantallaPerfil.js`          | 1ª pestaña: tu perfil                   |
 | `#/perfil/editar`    | `pantallas/pantallaEditarPerfil.js`    | Editar tu perfil (todo junto)           |
 | `#/completar-perfil/2` | `pantallas/pantallaCompletarPerfil.js` | Paso 2: tu información (solo el nombre es obligatorio) |

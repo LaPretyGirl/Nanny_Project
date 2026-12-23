@@ -89,6 +89,28 @@ En **Authentication → URL Configuration**:
 
 - **Site URL**: `https://cangur-menorca.vercel.app` (adónde lleva el enlace de los emails).
 
+## Correo de Cangur
+
+Hace falta para recuperar la contraseña (y para confirmar emails). Con una cuenta de Gmail **solo para Cangur**, con
+verificación en dos pasos y una *contraseña de aplicación* (<https://myaccount.google.com/apppasswords>):
+
+1. **Authentication → Emails → SMTP Settings** → *Enable custom SMTP*:
+
+   | Casilla | Valor |
+   |---|---|
+   | Sender email | el Gmail de Cangur |
+   | Sender name | `Cangur` |
+   | Host | `smtp.gmail.com` |
+   | Port number | `465` |
+   | Username | el Gmail de Cangur |
+   | Password | la contraseña de aplicación (16 letras, sin espacios) |
+
+2. **Authentication → Emails → Templates → Reset password**: asunto `Tu código de Cangur` y, en el cuerpo, el
+   contenido de `emails/recuperar-contrasena.html`. Es un **código** (`{{ .Token }}`) y no un enlace, porque en el
+   iPhone los enlaces no se abren en la app instalada.
+
+Gmail deja enviar unos 500 emails al día. Si se cambia la contraseña de esa cuenta, hay que crear otra de aplicación.
+
 ## Revisar certificados
 
 Se hace **desde la web**: Ajustes → **Revisar certificados** (el botón Ajustes lleva un numerito si hay pendientes).

@@ -531,4 +531,22 @@ export default {
   'notificaciones.activadasTexto': "Te avisaremos de mensajes, peticiones y respuestas. Al cerrar sesión se quitan.",
   'notificaciones.instalarTexto': "En iPhone, primero añade Cangur a la pantalla de inicio (en Safari: Compartir ⬆️ → «Añadir a pantalla de inicio»), ábrela desde ahí y actívalos.",
   'notificaciones.bloqueadasTexto': "Están bloqueados. Para activarlos, entra en los ajustes de tu móvil → Notificaciones → Cangur (o tu navegador).",
+
+  // --- Recuperar la contraseña ---
+  'recuperar.enlace': "¿Has olvidado la contraseña?",
+  'recuperar.titulo': "Cambiar la contraseña",
+  'recuperar.explicacion': "Escribe tu email y te enviaremos un código.",
+  'recuperar.enviar': "Enviar código",
+  'recuperar.enviado': "Código enviado",
+  'recuperar.mira': "Si hay una cuenta con {email}, te llegará un código en un momento. Mira también en spam.",
+  'recuperar.codigo': "Código",
+  'recuperar.nueva': "Contraseña nueva",
+  'recuperar.cambiar': "Cambiar y entrar",
+  'recuperar.otroCodigo': "No me llega: enviar otro",
+  'recuperar.otroEmail': "Usar otro email",
+  'recuperar.hecho': "Contraseña cambiada",
+  'recuperar.error.codigoCorto': "Escribe el código entero",
+  'recuperar.error.codigo': "El código no es correcto o ha caducado. Revísalo o pide otro.",
+  'recuperar.error.misma': "Es la misma contraseña que ya tenías. Pon otra.",
+  'recuperar.error.correo': "Ahora no podemos enviar emails. Prueba más tarde.",
 };

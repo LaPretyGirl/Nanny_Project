@@ -231,3 +231,8 @@ textarea.campo__entrada {
   accent-color: var(--color-aguamarina-oscuro);
 }
 .casilla-condiciones.campo--error .casilla-condiciones__fila { color: var(--color-error); }
+
+/* ---------- Recuperar la contraseña ---------- */
+.enlace-recuperar { align-self: flex-start; font-size: 0.9rem; padding: var(--espacio-1) 0; }
+.campo__entrada--codigo { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.25em; text-align: center; }
+.pantalla-recuperar .registro__titulo { font-size: 1.6rem; line-height: 1.2; }

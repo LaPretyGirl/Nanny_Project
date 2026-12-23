@@ -528,4 +528,22 @@ export default {
   'notificaciones.activadasTexto': "T'avisarem de missatges, peticions i respostes. En tancar sessió es lleven.",
   'notificaciones.instalarTexto': "A l'iPhone, primer afegeix Cangur a la pantalla d'inici (a Safari: Compartir ⬆️ → «Afegir a la pantalla d'inici»), obre-la des d'allà i activa'ls.",
   'notificaciones.bloqueadasTexto': "Estan bloquejats. Per activar-los, entra als ajustos del mòbil → Notificacions → Cangur (o el teu navegador).",
+
+  // --- Recuperar la contraseña ---
+  'recuperar.enlace': "Has oblidat la contrasenya?",
+  'recuperar.titulo': "Canviar la contrasenya",
+  'recuperar.explicacion': "Escriu el teu email i t'enviarem un codi.",
+  'recuperar.enviar': "Enviar codi",
+  'recuperar.enviado': "Codi enviat",
+  'recuperar.mira': "Si hi ha un compte amb {email}, t'arribarà un codi en un moment. Mira també a spam.",
+  'recuperar.codigo': "Codi",
+  'recuperar.nueva': "Contrasenya nova",
+  'recuperar.cambiar': "Canviar i entrar",
+  'recuperar.otroCodigo': "No m'arriba: enviar-ne un altre",
+  'recuperar.otroEmail': "Fer servir un altre email",
+  'recuperar.hecho': "Contrasenya canviada",
+  'recuperar.error.codigoCorto': "Escriu el codi sencer",
+  'recuperar.error.codigo': "El codi no és correcte o ha caducat. Revisa'l o demana'n un altre.",
+  'recuperar.error.misma': "És la mateixa contrasenya que ja tenies. Posa'n una altra.",
+  'recuperar.error.correo': "Ara no podem enviar emails. Prova-ho més tard.",
 };

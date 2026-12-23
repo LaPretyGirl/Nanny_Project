@@ -12,6 +12,8 @@ export const CLAVES = {
   // Aspecto (utilidades/aspecto.js). index.html también las lee: si cambias el nombre, cámbialo allí
   TEMA: 'tema',
   TAMANO_LETRA: 'tamanoLetra',
+  // Email que ha pedido un código para cambiar la contraseña, y cuándo
+  RECUPERACION: 'recuperacion',
   // Al entrar con Google, el rol elegido se guarda aquí mientras se va a Google y se vuelve
   ROL_PENDIENTE_GOOGLE: 'rolPendienteGoogle',
 };
