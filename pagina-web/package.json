@@ -1,10 +1,15 @@
 {
   "name": "cangur",
   "private": true,
-  "description": "Solo para la función api/enviar-notificacion.js. La web no usa ningún paquete ni necesita compilarse.",
+  "description": "Solo para las funciones de api/. La web no usa ningún paquete ni necesita compilarse.",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
+    "asn1js": "4.1.0",
+    "pkijs": "3.4.3",
+    "unpdf": "3.1.0",
     "web-push": "4.0.0"
   }
 }

@@ -34,6 +34,12 @@ export function obtenerCertificadosPendientes(usuarioId) {
   );
 }
 
+/** persona → por qué no se ha podido verificar solo */
+export async function obtenerMotivosRevision() {
+  const { data } = await supabase.from('certificados_revision').select('persona_id, motivo');
+  return Object.fromEntries((data ?? []).map((fila) => [fila.persona_id, fila.motivo]));
+}
+
 async function obtenerRutas(personaId) {
   const archivos = comprobarRespuesta(await supabase.storage.from(CARPETA_CERTIFICADOS).list(personaId));
   return archivos.map((archivo) => `${personaId}/${archivo.name}`);

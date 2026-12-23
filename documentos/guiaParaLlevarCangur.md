@@ -67,6 +67,9 @@ Con la app abierta al público, lo recomendable es:
 
 ### Revisar certificados
 
+Si suben el PDF original del Ministerio, **se verifican solos**. Solo te llegarán los que no se puedan comprobar, con el
+motivo escrito. Caducan al año, y Cangur se lo recuerda a la canguro a los 6 meses y al año.
+
 En la web, con tu cuenta: **Ajustes → Revisar certificados**. Si hay alguno pendiente, el botón Ajustes lleva un numerito.
 
 1. Abre el certificado. Mira que el **nombre** sea el de esa persona y que diga que **no constan** delitos.
@@ -75,7 +78,6 @@ En la web, con tu cuenta: **Ajustes → Revisar certificados**. Si hay alguno pe
 3. Pulsa **Es válido** o **No vale**. En ese momento **el archivo se borra para siempre**.
 
 > No descargues ni reenvíes ningún certificado. Si no puedes comprobar el código, no lo des por bueno.
-> El certificado solo vale para el día en que se hizo: es buena idea pedir uno nuevo cada año.
 
 ### Revisar denuncias
 

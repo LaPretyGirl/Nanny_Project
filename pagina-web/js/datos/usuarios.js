@@ -11,7 +11,8 @@
      foto, descripcion, idiomas[], pasosPerfil, esEjemplo, fechaRegistro,
      rolConfirmado (false si entró con Google y aún no ha elegido rol),
      condicionesAceptadasEn,
-     certificadoEstado (null | 'pendiente' | 'verificado' | 'rechazado'), certificadoArchivo,
+     certificadoEstado (null | 'pendiente' | 'verificado' | 'rechazado' | 'caducado'), certificadoArchivo,
+     certificadoRevisadoEn ('2026-12-23'),
      // Solo canguros:
      experienciaAnos, vehiculos[], zonas[], disponibilidad[],
      tarifas: [{ edadMinima, edadMaxima, precioHora }],
@@ -49,12 +50,13 @@ const COLUMNAS_PERFIL = {
   condicionesAceptadasEn: 'condiciones_aceptadas_en',
   certificadoEstado: 'certificado_estado',
   certificadoArchivo: 'certificado_archivo',
+  certificadoRevisadoEn: 'certificado_revisado_en',
 };
 
 /** Campos que NO se cambian desde el formulario de perfil (tienen su propia función) */
 const CAMPOS_NO_EDITABLES = [
   'id', 'rol', 'esEjemplo', 'fechaRegistro', 'rolConfirmado',
-  'condicionesAceptadasEn', 'certificadoEstado', 'certificadoArchivo',
+  'condicionesAceptadasEn', 'certificadoEstado', 'certificadoArchivo', 'certificadoRevisadoEn',
 ];
 
 /** Lo que se puede cambiar desde el formulario de perfil */

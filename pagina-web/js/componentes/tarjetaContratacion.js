@@ -27,7 +27,7 @@ import { ponerBotonCargando } from './botonCargando.js';
 import {
   escaparHtml, formatearDiaCorto, formatearDiaSemana, formatearImporte,
 } from '../utilidades/texto.js';
-import { formatearEdades } from '../utilidades/edadesNinos.js';
+import { formatearEdades, contarACuidar } from '../utilidades/edadesNinos.js';
 import { navegarA } from '../utilidades/navegacion.js';
 import { t, contarConPlural } from '../idiomas/idiomas.js';
 
@@ -99,7 +99,7 @@ export function crearHtmlTarjetaContratacion(contratacion, miId) {
         📅 ${escaparHtml(formatearDiaSemana(contratacion.fecha))} · 🕒 ${escaparHtml(contratacion.horaInicio)}–${escaparHtml(contratacion.horaFin)}
       </p>
       <p class="tarjeta-contratacion__ninos">
-        👧 ${contarConPlural(contratacion.numeroNinos, 'plural.ninos')}${contratacion.edadesNinos ? ` · ${escaparHtml(formatearEdades(contratacion.edadesNinos))}` : ''}
+        👧 ${contarACuidar(contratacion.numeroNinos, contratacion.edadesNinos)}${contratacion.edadesNinos ? ` · ${escaparHtml(formatearEdades(contratacion.edadesNinos))}` : ''}
       </p>
       ${contratacion.precioEstimado !== null ? `<p class="tarjeta-contratacion__precio">💶 ${t('precio.aproximado')}: <strong>${formatearImporte(contratacion.precioEstimado)}</strong></p>` : ''}
       ${contratacion.notas ? `<p class="tarjeta-contratacion__notas">“${escaparHtml(contratacion.notas)}”</p>` : ''}
@@ -136,7 +136,7 @@ export function crearHtmlTarjetaVariosDias(grupo, miId) {
         <p class="tarjeta-contratacion__cuando">📅 ${grupo.map((una) => escaparHtml(formatearDiaCorto(una.fecha))).join(' · ')}</p>
         <p class="tarjeta-contratacion__cuando">🕒 ${escaparHtml(primera.horaInicio)}–${escaparHtml(primera.horaFin)}</p>`
     : grupo.map((una) => `<p class="tarjeta-contratacion__cuando">📅 ${escaparHtml(formatearDiaCorto(una.fecha))} · 🕒 ${escaparHtml(una.horaInicio)}–${escaparHtml(una.horaFin)}</p>`).join('')}
-      <p>👧 ${contarConPlural(primera.numeroNinos, 'plural.ninos')}${primera.edadesNinos ? ` · ${escaparHtml(formatearEdades(primera.edadesNinos))}` : ''}</p>
+      <p>👧 ${contarACuidar(primera.numeroNinos, primera.edadesNinos)}${primera.edadesNinos ? ` · ${escaparHtml(formatearEdades(primera.edadesNinos))}` : ''}</p>
       ${conPrecio ? `<p>💶 ${t('precio.aproximado')}: <strong>${formatearImporte(total)}</strong></p>` : ''}
       ${primera.notas ? `<p class="tarjeta-contratacion__notas">“${escaparHtml(primera.notas)}”</p>` : ''}
       <div class="tarjeta-contratacion__acciones">

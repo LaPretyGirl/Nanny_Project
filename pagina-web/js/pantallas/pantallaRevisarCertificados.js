@@ -1,12 +1,13 @@
 /* =========================================================
    PANTALLA: REVISAR CERTIFICADOS (#/revisar-certificados)
    Solo para quien administra Cangur. Se abre desde Ajustes.
+   Aquí solo llegan los que no se han podido verificar solos.
    Al decidir, el archivo se borra para siempre.
    ========================================================= */
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
 import {
-  administra, obtenerCertificadosPendientes, crearEnlaceCertificado, revisarCertificado,
+  administra, obtenerCertificadosPendientes, obtenerMotivosRevision, crearEnlaceCertificado, revisarCertificado,
 } from '../datos/administracion.js';
 import { obtenerUsuarioPorId } from '../datos/usuarios.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
@@ -29,6 +30,7 @@ function crearHtmlPersona(persona) {
         <div><strong>${escaparHtml(persona.nombre)}</strong>
           ${persona.edad ? `<p class="texto-suave">${t('perfil.edadAnos', { edad: persona.edad })}</p>` : ''}</div>
       </header>
+      <p class="revision-certificado__motivo" hidden></p>
       <a class="boton boton--suave" data-ver-archivo target="_blank" rel="noopener noreferrer" aria-disabled="true">📄 ${t('comun.cargando')}</a>
       <div class="revision-certificado__botones">
         <button type="button" class="boton boton--principal" data-decision="si">✓ ${t('revision.valido')}</button>
@@ -63,6 +65,13 @@ export function pintarPantallaRevisarCertificados(contenedor) {
         <p class="campo__ayuda">🔒 ${t('revision.seBorra')}</p>`
     : `<div class="estado-vacio"><div class="estado-vacio__emoji">✅</div>${t('revision.vacio')}</div>`}
     </section>`;
+
+  obtenerMotivosRevision().then((motivos) => contenedor.querySelectorAll('[data-persona]').forEach((tarjeta) => {
+    const motivo = motivos[tarjeta.dataset.persona];
+    const linea = tarjeta.querySelector('.revision-certificado__motivo');
+    linea.hidden = !motivo;
+    if (motivo) linea.textContent = `⚠️ ${t(`certificado.motivo.${motivo}`)}`;
+  }));
 
   contenedor.querySelectorAll('[data-persona]').forEach(async (tarjeta) => {
     const enlace = tarjeta.querySelector('[data-ver-archivo]');

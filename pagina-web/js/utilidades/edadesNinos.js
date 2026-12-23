@@ -1,12 +1,15 @@
 /* =========================================================
-   EDADES DE LOS NIÑOS
+   EDADES DE A QUIÉN SE CUIDA
+   Casi siempre niños, pero también personas adultas que necesitan
+   cuidados: por eso llega hasta EDAD_MAXIMA.
    Se guardan como texto: "1, 10" (0 = menos de un año). La función
    preparar_contratacion_nueva de Supabase espera este formato.
    ========================================================= */
 
 import { obtenerLocaleActual, contarConPlural, t } from '../idiomas/idiomas.js';
 
-export const EDAD_MAXIMA_NINO = 17;
+export const EDAD_MAXIMA = 99;
+export const MAYORIA_DE_EDAD = 18;
 const FORMATO_EDADES = /^\d{1,2}(, \d{1,2})*$/;
 
 /** "1, 10" → [1, 10]. También entiende textos antiguos ("3 y 6 años", "8 meses") y descarta negativos */
@@ -16,7 +19,7 @@ export function leerEdades(texto = '') {
     .replace(/(^|[\s,;])-\s*\d+/g, '$1')
     .match(/\d+/g) ?? [])
     .map(Number)
-    .filter((edad) => edad <= EDAD_MAXIMA_NINO);
+    .filter((edad) => edad <= EDAD_MAXIMA);
 }
 
 export function escribirEdades(edades) {
@@ -36,4 +39,10 @@ export function formatearListaEdades(edades) {
 /** "1, 10" → "1 año y 10 años"; un texto antiguo se deja como está (sin escapar) */
 export function formatearEdades(texto = '') {
   return FORMATO_EDADES.test(texto) ? formatearListaEdades(leerEdades(texto)) : texto;
+}
+
+/** "2 niños", o "2 personas" si hay alguien adulto */
+export function contarACuidar(cantidad, edadesTexto) {
+  const hayAdultos = leerEdades(edadesTexto).some((edad) => edad >= MAYORIA_DE_EDAD);
+  return contarConPlural(cantidad, hayAdultos ? 'plural.personas' : 'plural.ninos');
 }

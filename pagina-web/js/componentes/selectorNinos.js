@@ -1,11 +1,11 @@
 /* =========================================================
    SELECTOR DE NIÑOS
    Una fila por niño, con su edad en una lista (así no se pueden
-   poner edades negativas ni imposibles) y un botón para añadir más.
+   poner edades negativas ni imposibles; llega a personas adultas) y un botón para añadir más.
    Se usa al pedir canguro y en el perfil de la familia.
    ========================================================= */
 
-import { EDAD_MAXIMA_NINO, formatearEdad } from '../utilidades/edadesNinos.js';
+import { EDAD_MAXIMA, MAYORIA_DE_EDAD, formatearEdad } from '../utilidades/edadesNinos.js';
 import { limpiarErrorCampo } from './validacionCampos.js';
 import { t } from '../idiomas/idiomas.js';
 
@@ -13,7 +13,7 @@ export const MAXIMO_NINOS = 10;
 
 /** <option> de todas las edades. edadElegida: número o '' */
 export function crearHtmlOpcionesEdad(edadElegida, textoVacio) {
-  const opciones = Array.from({ length: EDAD_MAXIMA_NINO + 1 }, (_, edad) =>
+  const opciones = Array.from({ length: EDAD_MAXIMA + 1 }, (_, edad) =>
     `<option value="${edad}" ${edadElegida !== '' && Number(edadElegida) === edad ? 'selected' : ''}>${formatearEdad(edad)}</option>`);
   return `<option value="">${textoVacio}</option>${opciones.join('')}`;
 }
@@ -43,8 +43,9 @@ export function activarSelectorNinos(contenedor, alCambiar = () => {}) {
 
   const numerarFilas = () => {
     [...lista.children].forEach((fila, indice) => {
-      const texto = t('ninos.numero', { numero: indice + 1 });
       const entrada = fila.querySelector('select');
+      const esAdulto = Number(entrada.value) >= MAYORIA_DE_EDAD;
+      const texto = t(esAdulto ? 'ninos.persona' : 'ninos.numero', { numero: indice + 1 });
       fila.querySelector('[data-numero-nino]').textContent = texto;
       entrada.setAttribute('aria-label', texto);
       entrada.id = `campoEdadNino${indice + 1}`;
@@ -65,7 +66,10 @@ export function activarSelectorNinos(contenedor, alCambiar = () => {}) {
     numerarFilas();
     alCambiar();
   });
-  lista.addEventListener('change', ({ target }) => limpiarErrorCampo(target));
+  lista.addEventListener('change', ({ target }) => {
+    limpiarErrorCampo(target);
+    numerarFilas(); // "Niño 1" pasa a "Persona 1" si es alguien adulto
+  });
   numerarFilas();
 }
 

@@ -30,7 +30,8 @@ pagina-web/
 ├── manifest.webmanifest       Nombre, colores e iconos para instalarla como app
 ├── trabajadorSinConexion.js   Service worker: instalarla, abrirla sin internet y enseñar las notificaciones
 ├── api/enviar-notificacion.js Función de Vercel que envía las notificaciones (la llama Supabase)
-├── package.json               Solo para esa función; la web no necesita instalar nada
+├── api/verificar-certificado.js  Comprueba solo los certificados (reglas en _comprobarCertificado.js)
+├── package.json               Solo para esas funciones; la web no necesita instalar nada
 ├── css/
 │   ├── principal.css          Importa todos los demás CSS (es el único que carga index.html)
 │   ├── variables.css          🎨 COLORES, tamaños, sombras → cambia aquí el aspecto de toda la web
@@ -100,7 +101,7 @@ pagina-web/
 | `#/denunciar/ID`     | `pantallas/pantallaDenunciar.js`       | Denunciar a alguien (y bloquearla a la vez) |
 | `#/revisar-certificados` | `pantallas/pantallaRevisarCertificados.js` | Aceptar o rechazar certificados (solo administradoras) |
 | `#/elegir-rol`       | `pantallas/pantallaElegirRol.js`       | Cuentas nuevas de Google: ¿canguro o familia? |
-| `#/tutorial`         | `pantallas/pantallaTutorial.js`        | Tutorial paso a paso (familia o canguro), con y sin sesión |
+| `#/tutorial`         | `componentes/tutorialGuiado.js`        | Tutorial que va pasando por las pantallas de verdad |
 | `#/privacidad`       | `pantallas/pantallaLegal.js`           | Política de privacidad (con y sin sesión) |
 | `#/condiciones`      | `pantallas/pantallaLegal.js`           | Condiciones de uso (con y sin sesión)   |
 
@@ -125,7 +126,9 @@ pagina-web/
   reservas aceptadas a la vez. Pedir a dos canguros distintas a la misma hora sí se puede.
 - **Certificado de delitos sexuales**: la canguro lo sube desde Mi perfil; cuando se revisa, sale la insignia
   **✅ Certificado** en su tarjeta y su perfil, y se puede filtrar "solo verificadas" en la búsqueda.
-  Se revisa en **Ajustes → Revisar certificados** (solo administradoras); al decidir, el archivo se borra.
+  Al subir el PDF original se **verifica solo** (firma digital del Ministerio, fecha, texto y nombre). Si no se puede,
+  se revisa en **Ajustes → Revisar certificados** (solo administradoras). El archivo se borra al decidir. Vale 1 año:
+  se recuerda a los 6 meses y al año caduca. Verificado, la tarjeta solo está en Ajustes.
 - **Denunciar y bloquear**: desplegable **🛡️ Seguridad** en el perfil de una canguro y en cada chat.
   Con un bloqueo, ninguna de las dos puede escribir ni contratar a la otra, y dejan de verse.
 - **Solo mayores de 18** y hay que aceptar las condiciones al crear la cuenta (con email o con Google).
@@ -145,8 +148,9 @@ pagina-web/
 
 ## Tutorial y aspecto
 
-- **Tutorial**: un paso por pantalla, con letra grande y dibujos de los botones. Se ofrece en Mi perfil (hasta verlo
-  o decir que no) y en Ajustes. Los pasos están en `PASOS` de `pantallas/pantallaTutorial.js`.
+- **Tutorial**: recorre las pantallas de verdad, ilumina lo importante y lo explica con una frase. Los pasos están en
+  `PASOS` de `componentes/tutorialGuiado.js` y los textos en `guia.*`. Se ofrece en Mi perfil (hasta verlo o decir que
+  no) y en Ajustes.
 - **Aspecto** (Ajustes): tema claro, oscuro o como el móvil, y tres tamaños de letra. Se guarda en cada navegador.
   Al añadir estilos, usa siempre las variables de color y tamaños de letra en `rem`: así funcionan solos.
 

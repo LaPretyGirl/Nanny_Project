@@ -9,6 +9,7 @@ import { ROLES, NOMBRE_APP, VERSION_APP } from '../datos/constantes.js';
 import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
 import { administra, obtenerCertificadosPendientes } from '../datos/administracion.js';
+import { crearHtmlTarjetaCertificado, activarTarjetaCertificado } from '../componentes/tarjetaCertificado.js';
 import { preguntar } from '../componentes/dialogo.js';
 import { crearHtmlTarjetaNotificaciones, activarTarjetaNotificaciones } from '../componentes/tarjetaNotificaciones.js';
 import { crearHtmlSelectorAspecto, activarSelectorAspecto } from '../componentes/selectorAspecto.js';
@@ -96,6 +97,8 @@ export function pintarPantallaAjustes(contenedor) {
         </div>
       </section>
 
+      ${usuario.rol === ROLES.CANGURO ? crearHtmlTarjetaCertificado(usuario) : ''}
+
       ${crearHtmlTarjetaInstalarApp()}
 
       <section class="seccion">
@@ -115,6 +118,7 @@ export function pintarPantallaAjustes(contenedor) {
     </section>`;
 
   activarTarjetaNotificaciones(contenedor);
+  if (usuario.rol === ROLES.CANGURO) activarTarjetaCertificado(contenedor, usuario, () => pintarPantallaAjustes(contenedor));
   activarSelectorAspecto(contenedor);
   activarSelectorIdioma(contenedor);
 

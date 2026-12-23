@@ -40,7 +40,7 @@ import { pintarPantallaContratacionesEnDirecto } from './pantallas/pantallaContr
 import { pintarPantallaResena } from './pantallas/pantallaResena.js';
 import { pintarPantallaRevisarCertificados } from './pantallas/pantallaRevisarCertificados.js';
 import { pintarPantallaDenunciar } from './pantallas/pantallaDenunciar.js';
-import { pintarPantallaTutorial } from './pantallas/pantallaTutorial.js';
+import { empezarTutorial } from './componentes/tutorialGuiado.js';
 import { pintarPantallaPrivacidad, pintarPantallaCondiciones } from './pantallas/pantallaLegal.js';
 
 /**
@@ -49,7 +49,6 @@ import { pintarPantallaPrivacidad, pintarPantallaCondiciones } from './pantallas
  * seccion:  pestaña de la barra que se marca (null = sin barra)
  * publica:  true si es SOLO para quien no ha iniciado sesión (registro, entrar)
  * paraTodos: true si se ve con y sin sesión (textos legales; sin sesión, sin barra)
- * sinRecargar: true si no necesita datos frescos (no los vuelve a descargar)
  */
 const RUTAS = [
   { patron: /^bienvenida$/, pintar: pintarPantallaBienvenida, seccion: null, publica: true },
@@ -71,7 +70,7 @@ const RUTAS = [
   { patron: /^contrataciones(?:\/(espera|aceptadas|hechas))?$/, pintar: pintarPantallaContratacionesEnDirecto, seccion: 'reservas' },
   { patron: /^resena\/([\w-]+)$/, pintar: pintarPantallaResena, seccion: 'reservas' },
   { patron: /^denunciar\/([\w-]+)$/, pintar: pintarPantallaDenunciar, seccion: null },
-  { patron: /^tutorial(?:\/(canguro|cliente)(?:\/(\d+))?)?$/, pintar: pintarPantallaTutorial, seccion: null, paraTodos: true, sinRecargar: true },
+  { patron: /^tutorial$/, pintar: empezarTutorial, seccion: 'ajustes' },
   { patron: /^privacidad$/, pintar: pintarPantallaPrivacidad, seccion: 'ajustes', paraTodos: true },
   { patron: /^condiciones$/, pintar: pintarPantallaCondiciones, seccion: 'ajustes', paraTodos: true },
 ];
@@ -125,9 +124,7 @@ async function gestionarCambioDeRuta() {
   if (haySesion) {
     pintarCargando(contenidoPantalla);
     try {
-      if (!(rutaEncontrada.sinRecargar && obtenerUsuarioActual())) {
-        await cargarDatosDeLaCuenta();
-      }
+      await cargarDatosDeLaCuenta();
     } catch {
       mostrarAviso(t('error.conexion'), 'error');
     }

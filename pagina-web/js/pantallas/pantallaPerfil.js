@@ -5,7 +5,7 @@
    sale la tarjeta "Completa tu perfil" justo debajo de la cabecera.
    Para editarlo: Ajustes → Editar mi perfil.
    Si es canguro, debajo hay dos pestañas: Perfil (con la tarjeta del
-   certificado de delitos sexuales) y Reseñas.
+   certificado de delitos sexuales, mientras no esté verificado) y Reseñas.
    ========================================================= */
 
 import { obtenerUsuarioActual } from '../datos/sesion.js';
@@ -18,7 +18,7 @@ import { calcularResumenPuntuacion } from '../datos/resenas.js';
 import { crearHtmlSeccionResenas } from '../componentes/listaResenas.js';
 import { crearHtmlTarjetaCompletarPerfil } from '../componentes/tarjetaCompletarPerfil.js';
 import { crearHtmlTarjetaTutorial, activarTarjetaTutorial } from '../componentes/tarjetaTutorial.js';
-import { crearHtmlTarjetaCertificado, activarTarjetaCertificado } from '../componentes/tarjetaCertificado.js';
+import { crearHtmlCertificadoEnPerfil, activarCertificadoEnPerfil } from '../componentes/tarjetaCertificado.js';
 import { t } from '../idiomas/idiomas.js';
 
 export function pintarPantallaPerfil(contenedor) {
@@ -32,7 +32,7 @@ export function pintarPantallaPerfil(contenedor) {
       ${crearHtmlTarjetaCompletarPerfil(usuario)}
 
       ${esCanguro ? crearHtmlPestanasPerfil({
-    htmlPerfil: crearHtmlTarjetaCertificado(usuario) + crearHtmlFichaCanguro(usuario),
+    htmlPerfil: crearHtmlCertificadoEnPerfil(usuario) + crearHtmlFichaCanguro(usuario),
     htmlResenas: crearHtmlSeccionResenas(usuario.id),
     totalResenas: calcularResumenPuntuacion(usuario.id).total,
   }) : crearHtmlFichaCliente(usuario)}
@@ -41,6 +41,6 @@ export function pintarPantallaPerfil(contenedor) {
   activarTarjetaTutorial(contenedor, usuario.id);
   if (esCanguro) {
     activarPestanasPerfil(contenedor);
-    activarTarjetaCertificado(contenedor, usuario, () => pintarPantallaPerfil(contenedor));
+    activarCertificadoEnPerfil(contenedor, usuario, () => pintarPantallaPerfil(contenedor));
   }
 }

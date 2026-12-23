@@ -14,7 +14,8 @@ supabase/
     ├── 20261225100000_borrar_mensajes_y_cancelar.sql   Borrar mensajes y chats, cancelar con motivo, precio estimado
     ├── 20261226100000_resenas_por_servicio_y_horarios.sql  Una reseña por servicio, sin dos reservas a la vez
     ├── 20261227100000_revisar_certificados.sql        Administradoras y revisión de certificados desde la web
-    └── 20261228100000_notificaciones.sql              Notificaciones en el móvil
+    ├── 20261228100000_notificaciones.sql              Notificaciones en el móvil
+    └── 20261229100000_certificados_automaticos.sql    Verificación automática y caducidad de los certificados
 ```
 
 Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
@@ -73,6 +74,7 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 7. Y con `migrations/20261226100000_resenas_por_servicio_y_horarios.sql`.
 8. Y con `migrations/20261227100000_revisar_certificados.sql`.
 9. Y con `migrations/20261228100000_notificaciones.sql` (y su clave: ver Notificaciones).
+10. Y con `migrations/20261229100000_certificados_automaticos.sql`.
 
 Si sale `Success. No rows returned`, está bien.
 
@@ -112,6 +114,10 @@ verificación en dos pasos y una *contraseña de aplicación* (<https://myaccoun
 Gmail deja enviar unos 500 emails al día. Si se cambia la contraseña de esa cuenta, hay que crear otra de aplicación.
 
 ## Revisar certificados
+
+La mayoría se verifican solos (`pagina-web/api/verificar-certificado.js`). Un certificado vale **1 año**: la tarea diaria
+`caducidad-certificados` (pg_cron, función `revisar_caducidades`) recuerda a los 6 meses y lo caduca al año.
+Lo que no se puede verificar solo queda en `certificados_revision`, con el motivo.
 
 Se hace **desde la web**: Ajustes → **Revisar certificados** (el botón Ajustes lleva un numerito si hay pendientes).
 Al aceptar o rechazar, el archivo se borra; solo quedan el resultado y la fecha (`certificado_revisado_en`).

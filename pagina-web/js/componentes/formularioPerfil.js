@@ -22,7 +22,7 @@
 import {
   crearHtmlSelectorNinos, activarSelectorNinos, obtenerEdadesElegidas, MAXIMO_NINOS,
 } from './selectorNinos.js';
-import { EDAD_MAXIMA_NINO, escribirEdades, leerEdades } from '../utilidades/edadesNinos.js';
+import { EDAD_MAXIMA, escribirEdades, leerEdades } from '../utilidades/edadesNinos.js';
 import { crearHtmlAvatar } from './avatar.js';
 import { crearHtmlGrupoChips } from './grupoChips.js';
 import { mostrarAviso } from './aviso.js';
@@ -60,8 +60,8 @@ function crearHtmlOpcionesSelect(lista, valorSeleccionado, textoVacio) {
 export function crearHtmlFilaTarifa(tarifa = TARIFA_VACIA) {
   return `
     <div class="fila-tarifa">
-      <label>${t('formulario.precios.de')} <input type="number" name="tarifaEdadMinima" min="0" max="17" value="${escaparHtml(tarifa.edadMinima)}" aria-label="${t('formulario.precios.edadMinima')}"></label>
-      <label>${t('formulario.precios.a')} <input type="number" name="tarifaEdadMaxima" min="0" max="17" value="${escaparHtml(tarifa.edadMaxima)}" aria-label="${t('formulario.precios.edadMaxima')}"> ${t('formulario.precios.anos')}</label>
+      <label>${t('formulario.precios.de')} <input type="number" name="tarifaEdadMinima" min="0" max="${EDAD_MAXIMA}" value="${escaparHtml(tarifa.edadMinima)}" aria-label="${t('formulario.precios.edadMinima')}"></label>
+      <label>${t('formulario.precios.a')} <input type="number" name="tarifaEdadMaxima" min="0" max="${EDAD_MAXIMA}" value="${escaparHtml(tarifa.edadMaxima)}" aria-label="${t('formulario.precios.edadMaxima')}"> ${t('formulario.precios.anos')}</label>
       <label><input type="number" name="tarifaPrecioHora" min="0" step="0.5" value="${escaparHtml(tarifa.precioHora)}" aria-label="${t('formulario.precios.precioHora')}"> €/h</label>
       <button type="button" class="boton-icono" data-accion="quitarTarifa" aria-label="${t('formulario.precios.quitar')}">✕</button>
     </div>`;
@@ -286,7 +286,7 @@ function tarifaEstaIncompleta(tarifa) {
 }
 
 function tarifaFueraDeRango({ edadMinima, edadMaxima, precioHora }) {
-  return [edadMinima, edadMaxima].some((edad) => edad < 0 || edad > EDAD_MAXIMA_NINO) || precioHora < 0;
+  return [edadMinima, edadMaxima].some((edad) => edad < 0 || edad > EDAD_MAXIMA) || precioHora < 0;
 }
 
 /**
