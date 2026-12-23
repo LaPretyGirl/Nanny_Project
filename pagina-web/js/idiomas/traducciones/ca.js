@@ -517,4 +517,15 @@ export default {
   'reservas.vacio.esperaCanguro': "No tens peticions per contestar. Quan una família te'n faci, sortirà aquí.",
   'reservas.vacio.esperaFamilia': "No tens peticions esperant resposta. Cerca una cangur i pitja «Demanar cangur».",
   'contratar.horasDistintas': "Hores diferents cada dia",
+
+  // --- Notificaciones en el móvil ---
+  'notificaciones.titulo': "Avisos al teu mòbil",
+  'notificaciones.activadas': "Avisos activats en aquest mòbil",
+  'notificaciones.activar': "Activar avisos",
+  'notificaciones.quitar': "Llevar avisos",
+  'notificaciones.ahoraNo': "Ara no",
+  'notificaciones.desactivadasTexto': "Assabenta't dels missatges i les reserves encara que tenguis l'app tancada.",
+  'notificaciones.activadasTexto': "T'avisarem de missatges, peticions i respostes. En tancar sessió es lleven.",
+  'notificaciones.instalarTexto': "A l'iPhone, primer afegeix Cangur a la pantalla d'inici (a Safari: Compartir ⬆️ → «Afegir a la pantalla d'inici»), obre-la des d'allà i activa'ls.",
+  'notificaciones.bloqueadasTexto': "Estan bloquejats. Per activar-los, entra als ajustos del mòbil → Notificacions → Cangur (o el teu navegador).",
 };

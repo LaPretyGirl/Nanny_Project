@@ -14,12 +14,13 @@ import { cargarContrataciones } from './contrataciones.js';
 import { cargarBloqueos } from './bloqueos.js';
 import { cargarFavoritos } from './favoritos.js';
 import { cargarAdministracion } from './administracion.js';
+import { cargarNotificaciones } from './notificaciones.js';
 import { asegurarPerfilDeLaCuenta } from './sesion.js';
 
 export async function cargarDatosDeLaCuenta() {
   await Promise.all([
     cargarPerfiles(), cargarResenas(), cargarChats(), cargarContrataciones(), cargarBloqueos(), cargarFavoritos(),
-    cargarAdministracion(),
+    cargarAdministracion(), cargarNotificaciones(),
   ]);
   await asegurarPerfilDeLaCuenta();
 }

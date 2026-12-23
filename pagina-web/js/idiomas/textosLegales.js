@@ -52,6 +52,7 @@ export const TEXTOS_LEGALES = {
       ['Quién puede verlos', [
         'Tu perfil y tus reseñas solo los ven personas con cuenta en Cangur. Tu email no lo ve nadie más.',
         'Los mensajes y las peticiones solo los veis las dos personas implicadas.',
+        'Si activas los avisos en el móvil, el servicio de Apple, Google, Mozilla o Microsoft los hace llegar. Van cifrados y no llevan el texto de los mensajes. Puedes quitarlos en Ajustes.',
         'Proveedores que guardan los datos por nosotros: Supabase (base de datos y archivos) y Vercel (alojamiento de la web). Pueden estar fuera de la Unión Europea, siempre con las garantías del RGPD (cláusulas contractuales tipo).',
         'Autoridades, solo si la ley lo exige.',
       ]],
@@ -129,6 +130,7 @@ export const TEXTOS_LEGALES = {
       ['Qui les pot veure', [
         'El teu perfil i les teves ressenyes només els veuen persones amb compte a Cangur. El teu email no el veu ningú més.',
         'Els missatges i les peticions només els veieu les dues persones implicades.',
+        'Si actives els avisos al mòbil, el servei d\'Apple, Google, Mozilla o Microsoft els fa arribar. Van xifrats i no duen el text dels missatges. Els pots llevar a Ajustos.',
         'Proveïdors que guarden les dades per nosaltres: Supabase (base de dades i arxius) i Vercel (allotjament de la web). Poden ser fora de la Unió Europea, sempre amb les garanties del RGPD (clàusules contractuals tipus).',
         'Autoritats, només si la llei ho exigeix.',
       ]],
@@ -206,6 +208,7 @@ export const TEXTOS_LEGALES = {
       ['Who can see it', [
         'Your profile and reviews are only visible to people with a Cangur account. Nobody else sees your email.',
         'Messages and requests are only visible to the two people involved.',
+        'If you turn on phone notifications, Apple, Google, Mozilla or Microsoft deliver them. They are encrypted and never include message text. You can turn them off in Settings.',
         'Providers that store data on our behalf: Supabase (database and files) and Vercel (website hosting). They may be outside the European Union, always with GDPR safeguards (standard contractual clauses).',
         'Authorities, only when required by law.',
       ]],

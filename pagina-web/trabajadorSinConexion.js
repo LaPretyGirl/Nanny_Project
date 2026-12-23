@@ -3,6 +3,7 @@
    Hace que Cangur se pueda instalar como app y que se abra
    aunque no haya internet (con la última versión guardada).
 
+   - Enseña las notificaciones que llegan, también con la app cerrada.
    - Solo guarda archivos de la propia web (html, css, js, iconos).
    - NUNCA guarda nada de Supabase ni de Google (datos, fotos,
      sesiones): eso va siempre directo a internet.
@@ -63,4 +64,41 @@ self.addEventListener('fetch', (evento) => {
         return guardada ?? (peticion.mode === 'navigate' ? caches.match('/index.html') : Response.error());
       }),
   );
+});
+
+/* ---------- Notificaciones (las envía api/enviar-notificacion.js) ---------- */
+
+self.addEventListener('push', (evento) => {
+  const { texto, ruta = '', etiqueta = '' } = evento.data?.json() ?? {};
+  if (!texto) return;
+  evento.waitUntil((async () => {
+    // Con la app a la vista ya salen los numeritos. En iPhone hay que enseñarla siempre:
+    // si no, Apple acaba quitando el permiso
+    const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const esApple = /iphone|ipad|macintosh/i.test(self.navigator.userAgent);
+    if (!esApple && etiqueta !== 'prueba' && ventanas.some((ventana) => ventana.visibilityState === 'visible')) return;
+    await self.registration.showNotification('Cangur', {
+      body: texto,
+      icon: '/img/iconos/icono-192.png',
+      badge: '/img/iconos/favicon-64.png',
+      tag: etiqueta || undefined, // varias del mismo chat se quedan en una
+      renotify: Boolean(etiqueta),
+      data: { ruta },
+    });
+  })());
+});
+
+// Al tocarla se abre la app en la pantalla que toca
+self.addEventListener('notificationclick', (evento) => {
+  evento.notification.close();
+  const direccion = new URL(`/#/${evento.notification.data?.ruta ?? ''}`, self.location.origin).href;
+  evento.waitUntil((async () => {
+    const [ventana] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (!ventana) {
+      await self.clients.openWindow(direccion);
+      return;
+    }
+    await ventana.focus().catch(() => {});
+    ventana.postMessage({ abrirRuta: evento.notification.data?.ruta ?? '' });
+  })());
 });

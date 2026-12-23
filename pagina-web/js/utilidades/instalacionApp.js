@@ -13,6 +13,10 @@ export const EVENTO_INSTALACION = 'cangurInstalacion';
 export function prepararInstalacionApp() {
   if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('/trabajadorSinConexion.js').catch(() => {});
+    // Se ha tocado una notificación con la app abierta
+    navigator.serviceWorker.addEventListener('message', ({ data }) => {
+      if (typeof data?.abrirRuta === 'string') window.location.hash = `#/${data.abrirRuta}`;
+    });
   }
   window.addEventListener('beforeinstallprompt', (evento) => {
     evento.preventDefault(); // lo enseñamos nosotros con el botón

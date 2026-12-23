@@ -28,7 +28,9 @@ hay que abrirla desde un pequeño servidor local. Cualquiera de estas opciones v
 pagina-web/
 ├── index.html                 Página única: aquí se pintan todas las pantallas
 ├── manifest.webmanifest       Nombre, colores e iconos para instalarla como app
-├── trabajadorSinConexion.js   Service worker: permite instalarla y abrirla sin internet
+├── trabajadorSinConexion.js   Service worker: instalarla, abrirla sin internet y enseñar las notificaciones
+├── api/enviar-notificacion.js Función de Vercel que envía las notificaciones (la llama Supabase)
+├── package.json               Solo para esa función; la web no necesita instalar nada
 ├── css/
 │   ├── principal.css          Importa todos los demás CSS (es el único que carga index.html)
 │   ├── variables.css          🎨 COLORES, tamaños, sombras → cambia aquí el aspecto de toda la web
@@ -52,6 +54,7 @@ pagina-web/
 │   │   ├── bloqueos.js        Bloquear y desbloquear personas
 │   │   ├── favoritos.js       Canguros guardadas con el corazón ❤️
 │   │   ├── avisosEnDirecto.js Escucha mensajes y peticiones nuevas (lanza EVENTO_NOVEDADES)
+│   │   ├── notificaciones.js  Activar y quitar las notificaciones en este móvil
 │   │   ├── denuncias.js       Enviar una denuncia (se revisan en el panel de Supabase)
 │   │   ├── administracion.js  Revisar certificados (solo cuentas de la tabla administradores)
 │   │   ├── certificados.js    Subir el certificado de delitos sexuales (carpeta privada)
@@ -130,7 +133,9 @@ pagina-web/
 
 - **Numeritos de la barra**: Chats → mensajes sin leer. Reservas → peticiones por contestar (canguro) o
   respuestas nuevas (familia). Se actualizan en directo y también salen en el título de la pestaña.
-  Solo avisan con la web o la app abierta: no son notificaciones del móvil.
+- **Notificaciones en el móvil** (Ajustes o Reservas → Activar avisos): llegan con la app cerrada. Avisan de mensajes
+  (sin enseñar el texto), peticiones, respuestas, cancelaciones y certificados; a quien administra, también de
+  denuncias. En iPhone hace falta tener la app instalada. Ver `../supabase/README.md` → Notificaciones.
 - **Favoritos**: corazón en cada tarjeta y en el perfil; el botón **❤️ Favoritas** de la búsqueda enseña solo
   las guardadas. Son privados.
 - **Instalar como app**: tarjeta en la portada y en Ajustes, con botón o con los pasos según el móvil.

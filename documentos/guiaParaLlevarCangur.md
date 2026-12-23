@@ -58,8 +58,8 @@ Borra las dos cuentas de prueba en **Ajustes → Eliminar mi cuenta**. Así no s
 
 ## 2. Tu trabajo como responsable
 
-Los certificados pendientes salen con un numerito en **Ajustes**. De las denuncias **nadie te avisa**: tienes que
-entrar tú a mirar.
+Activa los avisos en **Ajustes → Activar avisos**: te llegarán al móvil los certificados y las denuncias nuevas.
+Aun así, entra a mirar de vez en cuando por si alguno no llega.
 Con la app abierta al público, lo recomendable es:
 
 - **Cada día**: denuncias.
@@ -130,7 +130,7 @@ delete from public.perfiles where es_ejemplo;
 |--------------------------------------------|---------------------------------------------------------------------------|
 | Se ve una versión antigua                  | Recarga. Si está instalada como app, ciérrala del todo y vuelve a abrirla |
 | No carga ningún perfil ni chat             | Mira la conexión y entra en Supabase: si el proyecto sale en pausa, reactívalo |
-| No sale el numerito                        | Solo se actualiza con la app abierta; no son notificaciones del móvil     |
+| No sale el numerito                        | Solo se actualiza con la app abierta. Con la app cerrada, activa los avisos en Ajustes |
 | No puede dejar una reseña                  | La reserva tiene que estar **aceptada** y haber **terminado**             |
 | No encuentra a alguien en la búsqueda      | Puede haber un bloqueo (Ajustes → Personas bloqueadas) o un filtro puesto |
 | Alguien eligió mal canguro o familia       | Solo se elige una vez: que elimine su cuenta y cree otra                  |

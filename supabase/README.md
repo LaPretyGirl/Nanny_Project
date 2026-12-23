@@ -13,7 +13,8 @@ supabase/
     ├── 20261224100000_avisos_y_favoritos.sql           Mensajes sin leer, favoritos, peticiones en directo
     ├── 20261225100000_borrar_mensajes_y_cancelar.sql   Borrar mensajes y chats, cancelar con motivo, precio estimado
     ├── 20261226100000_resenas_por_servicio_y_horarios.sql  Una reseña por servicio, sin dos reservas a la vez
-    └── 20261227100000_revisar_certificados.sql        Administradoras y revisión de certificados desde la web
+    ├── 20261227100000_revisar_certificados.sql        Administradoras y revisión de certificados desde la web
+    └── 20261228100000_notificaciones.sql              Notificaciones en el móvil
 ```
 
 Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
@@ -71,6 +72,7 @@ Los archivos se pueden ejecutar **varias veces** sin romper ni duplicar nada.
 6. Y con `migrations/20261225100000_borrar_mensajes_y_cancelar.sql`.
 7. Y con `migrations/20261226100000_resenas_por_servicio_y_horarios.sql`.
 8. Y con `migrations/20261227100000_revisar_certificados.sql`.
+9. Y con `migrations/20261228100000_notificaciones.sql` (y su clave: ver Notificaciones).
 
 Si sale `Success. No rows returned`, está bien.
 
@@ -144,6 +146,19 @@ Para que Google ponga **"Cangur"** en lugar de la dirección hay que pedir la *v
 
 Quien entra con Google desde "Crear cuenta" ya ha elegido canguro o familia; si entra desde "Iniciar sesión"
 sin tener cuenta, la web le pregunta qué es (pantalla `#/elegir-rol`).
+
+## Notificaciones
+
+Algo pasa (mensaje, petición…) → un *trigger* llama a `notificar` → `pg_net` llama a
+`https://cangur-menorca.vercel.app/api/enviar-notificacion` → Apple/Google/Mozilla la llevan al móvil.
+
+- La clave compartida está en la tabla `secretos_internos` (`clave = 'notificaciones'`) y en Vercel
+  (`NOTIFICACIONES_CLAVE`). Tienen que ser iguales. **No la pongas en ningún archivo del proyecto.**
+- En Vercel están también `VAPID_CLAVE_PUBLICA` y `VAPID_CLAVE_PRIVADA`. Si se cambian, todo el mundo tiene que
+  volver a activar los avisos.
+- Para pararlas todas: borra esa fila de `secretos_internos`.
+- Si no llegan, mira las respuestas: `select status_code, content, error_msg from net._http_response order by created desc limit 10;`
+  (200 = bien, 401 = las claves no coinciden).
 
 ## Quitar los perfiles de ejemplo
 

@@ -15,3 +15,7 @@
 .tarjeta-instalar__texto p { margin: 0; font-size: 0.92rem; color: var(--color-marron-oscuro); line-height: 1.45; }
 .tarjeta-instalar__texto .boton { align-self: flex-start; }
 .tarjeta-instalar__pasos { font-weight: 700; }
+
+/* --- Notificaciones en el móvil (componentes/tarjetaNotificaciones.js) --- */
+.tarjeta-notificaciones { display: flex; flex-direction: column; gap: var(--espacio-2); background: var(--color-aguamarina-claro); color: var(--color-marron-oscuro); }
+.tarjeta-notificaciones p { font-size: 0.92rem; }

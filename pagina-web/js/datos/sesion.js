@@ -12,6 +12,7 @@ import {
   obtenerUsuarioPorId, cargarPerfiles, crearPerfilSiFalta, vaciarPerfilesCargados, confirmarRolYCondiciones,
 } from './usuarios.js';
 import { leerDato, guardarDato, borrarDato, CLAVES } from './almacenamiento.js';
+import { olvidarNotificacionesDeEsteMovil } from './notificaciones.js';
 import { pararAvisosEnDirecto } from './avisosEnDirecto.js';
 import { vaciarChatsCargados } from './chats.js';
 
@@ -179,6 +180,7 @@ function olvidarDatosDeLaCuenta() {
 }
 
 export async function cerrarSesion() {
+  await olvidarNotificacionesDeEsteMovil();
   await supabase.auth.signOut();
   olvidarDatosDeLaCuenta();
 }
@@ -192,6 +194,7 @@ async function borrarCertificadosDeLaCuenta(usuarioId) {
 
 /** Borra la cuenta, el perfil, la foto, el certificado, las reseñas, los chats y las contrataciones */
 export async function eliminarCuenta() {
+  await olvidarNotificacionesDeEsteMovil();
   if (cuentaConectada) {
     // La foto y el certificado no se borran solos con la cuenta (y que falle no impide seguir)
     await supabase.storage.from('fotos').remove([`${cuentaConectada.id}/perfil.jpg`]);

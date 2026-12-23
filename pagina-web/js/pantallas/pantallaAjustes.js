@@ -10,6 +10,7 @@ import { crearHtmlAvatar } from '../componentes/avatar.js';
 import { crearHtmlSelectorIdioma, activarSelectorIdioma } from '../componentes/selectorIdioma.js';
 import { administra, obtenerCertificadosPendientes } from '../datos/administracion.js';
 import { preguntar } from '../componentes/dialogo.js';
+import { crearHtmlTarjetaNotificaciones, activarTarjetaNotificaciones } from '../componentes/tarjetaNotificaciones.js';
 import { crearHtmlSelectorAspecto, activarSelectorAspecto } from '../componentes/selectorAspecto.js';
 import { crearHtmlTarjetaInstalarApp, activarTarjetaInstalarApp } from '../componentes/tarjetaInstalarApp.js';
 import { mostrarAviso } from '../componentes/aviso.js';
@@ -67,6 +68,8 @@ export function pintarPantallaAjustes(contenedor) {
           </div>
         </section>` : ''}
 
+      ${crearHtmlTarjetaNotificaciones()}
+
       <section class="seccion">
         <h2 class="titulo-seccion">${t('aspecto.titulo')}</h2>
         ${crearHtmlSelectorAspecto()}
@@ -111,6 +114,7 @@ export function pintarPantallaAjustes(contenedor) {
       <p class="ajustes__version">${t('ajustes.version', { app: NOMBRE_APP, version: VERSION_APP })}<br>${t('ajustes.hechoEnMenorca')}</p>
     </section>`;
 
+  activarTarjetaNotificaciones(contenedor);
   activarSelectorAspecto(contenedor);
   activarSelectorIdioma(contenedor);
 

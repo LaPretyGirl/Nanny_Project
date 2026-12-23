@@ -520,4 +520,15 @@ export default {
   'reservas.vacio.esperaCanguro': "No tienes peticiones por contestar. Cuando una familia te pida, saldrá aquí.",
   'reservas.vacio.esperaFamilia': "No tienes peticiones esperando respuesta. Busca una canguro y pulsa «Pedir canguro».",
   'contratar.horasDistintas': "Horas distintas cada día",
+
+  // --- Notificaciones en el móvil ---
+  'notificaciones.titulo': "Avisos en tu móvil",
+  'notificaciones.activadas': "Avisos activados en este móvil",
+  'notificaciones.activar': "Activar avisos",
+  'notificaciones.quitar': "Quitar avisos",
+  'notificaciones.ahoraNo': "Ahora no",
+  'notificaciones.desactivadasTexto': "Entérate de los mensajes y las reservas aunque tengas la app cerrada.",
+  'notificaciones.activadasTexto': "Te avisaremos de mensajes, peticiones y respuestas. Al cerrar sesión se quitan.",
+  'notificaciones.instalarTexto': "En iPhone, primero añade Cangur a la pantalla de inicio (en Safari: Compartir ⬆️ → «Añadir a pantalla de inicio»), ábrela desde ahí y actívalos.",
+  'notificaciones.bloqueadasTexto': "Están bloqueados. Para activarlos, entra en los ajustes de tu móvil → Notificaciones → Cangur (o tu navegador).",
 };

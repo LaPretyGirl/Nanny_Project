@@ -18,6 +18,7 @@ import { ROLES } from '../datos/constantes.js';
 import {
   crearHtmlTarjetaContratacion, crearHtmlTarjetaVariosDias, activarTarjetasContratacion,
 } from '../componentes/tarjetaContratacion.js';
+import { crearHtmlTarjetaNotificaciones, activarTarjetaNotificaciones } from '../componentes/tarjetaNotificaciones.js';
 import { t } from '../idiomas/idiomas.js';
 
 const APARTADOS = ['espera', 'aceptadas', 'hechas'];
@@ -82,6 +83,7 @@ function pintarReservas(contenedor, estado) {
             ${t(`reservas.${apartado}`)} (${cuantas[apartado].length})${novedades[apartado] && apartado !== estado.apartado ? '<i class="pestanas__punto"></i>' : ''}
           </button>`).join('')}
       </div>
+      ${crearHtmlTarjetaNotificaciones()}
       <div id="listaContrataciones" role="tabpanel">${crearHtmlApartado(estado.apartado, reparto, usuario)}</div>
     </section>`;
 
@@ -91,6 +93,7 @@ function pintarReservas(contenedor, estado) {
     estado.apartado = boton.dataset.apartado;
     pintarReservas(contenedor, estado);
   });
+  activarTarjetaNotificaciones(contenedor, { soloInvitar: true });
   activarTarjetasContratacion(
     contenedor.querySelector('#listaContrataciones'),
     contrataciones,

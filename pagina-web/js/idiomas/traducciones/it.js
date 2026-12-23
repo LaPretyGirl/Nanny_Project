@@ -517,4 +517,15 @@ export default {
   'reservas.vacio.esperaCanguro': "Nessuna richiesta da rispondere. Quando una famiglia ti cerca, comparirà qui.",
   'reservas.vacio.esperaFamilia': "Nessuna richiesta in attesa di risposta. Cerca una babysitter e invia una richiesta.",
   'contratar.horasDistintas': "Orari diversi ogni giorno",
+
+  // --- Notificaciones en el móvil ---
+  'notificaciones.titulo': "Notifiche sul telefono",
+  'notificaciones.activadas': "Notifiche attive su questo dispositivo",
+  'notificaciones.activar': "Attiva",
+  'notificaciones.quitar': "Disattiva",
+  'notificaciones.ahoraNo': "Non ora",
+  'notificaciones.desactivadasTexto': "Ricevi messaggi e prenotazioni anche con l'app chiusa.",
+  'notificaciones.activadasTexto': "Ti avviseremo di messaggi, richieste e risposte. Si disattivano quando esci.",
+  'notificaciones.instalarTexto': "Su iPhone, prima aggiungi Cangur alla schermata Home (in Safari: Condividi ⬆️ → «Aggiungi alla schermata Home»), aprila da lì e attivale.",
+  'notificaciones.bloqueadasTexto': "Sono bloccate. Apri le impostazioni del telefono → Notifiche → Cangur (o il browser).",
 };
