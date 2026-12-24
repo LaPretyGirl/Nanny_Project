@@ -14,6 +14,7 @@ import { obtenerCanguros } from '../datos/usuarios.js';
 import { obtenerEstadoNotificaciones } from '../datos/notificaciones.js';
 import { ROLES } from '../datos/constantes.js';
 import { obtenerMotivoNoPuedeContratar } from '../pantallas/pantallaContratar.js';
+import { tieneCertificadoVerificado } from './insigniaCertificado.js';
 import { marcarTutorialVisto } from './tarjetaTutorial.js';
 import { t } from '../idiomas/idiomas.js';
 
@@ -32,6 +33,7 @@ const PASOS = {
     ['pueblo', 'busqueda', '#filtrajeLocalizacion'],
     ['filtros', 'busqueda', '#botonFiltraje'],
     ['tarjeta', 'busqueda', '.tarjeta-canguro-envoltorio'],
+    ['insignia', 'canguro/ID', '.cabecera-perfil .insignia-certificado'],
     ['pedir', 'canguro/ID', '.acciones-perfil'],
     ['resenas', 'canguro/ID', '.pestanas__lista'],
     ['dias', 'contratar/ID', '#calendarioDias'],
@@ -50,12 +52,19 @@ const PASOS = {
 async function prepararPasos(usuario) {
   const canguros = obtenerCanguros().filter((una) => una.id !== usuario.id);
   const sePuedePedir = (una) => !obtenerMotivoNoPuedeContratar(usuario, una);
-  const canguro = canguros.find(sePuedePedir) ?? canguros[0];
+  // Mejor una a la que se pueda pedir y que tenga la insignia, para enseñarlo todo
+  const canguro = canguros.find((una) => sePuedePedir(una) && tieneCertificadoVerificado(una))
+    ?? canguros.find(sePuedePedir) ?? canguros[0];
   const hayNotificaciones = await obtenerEstadoNotificaciones() !== 'noDisponibles';
   return PASOS[usuario.rol]
     .filter(([paso]) => (paso !== 'avisos' || hayNotificaciones) && (paso !== 'dias' || (canguro && sePuedePedir(canguro))))
     .filter(([, pantalla]) => canguro || !pantalla.includes('ID'))
-    .map(([paso, pantalla, selector]) => ({ paso, pantalla: pantalla.replace('ID', canguro?.id), selector }));
+    .map(([paso, pantalla, selector]) => ({
+      paso,
+      pantalla: pantalla.replace('ID', canguro?.id),
+      // La insignia es de lo más importante: se explica aunque esa canguro no la tenga
+      selector: paso === 'insignia' && !tieneCertificadoVerificado(canguro) ? '.cabecera-perfil' : selector,
+    }));
 }
 
 /** La parte a iluminar, si ya está pintada y se ve */

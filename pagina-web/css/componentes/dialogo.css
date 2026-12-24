@@ -19,3 +19,16 @@
 .dialogo p { white-space: pre-line; }
 .dialogo__botones { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin-top: var(--espacio-2); }
 .dialogo__botones .boton { flex: 1; min-height: 48px; }
+
+/* --- Ventana de espera (js/componentes/espera.js) --- */
+.espera .dialogo__contenido { align-items: center; text-align: center; }
+.espera h2 { outline: none; }
+.espera__rueda {
+  width: 64px;
+  height: 64px;
+  border: 7px solid var(--color-aguamarina-claro);
+  border-top-color: var(--color-aguamarina-oscuro);
+  border-radius: 50%;
+  animation: girar 0.9s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }

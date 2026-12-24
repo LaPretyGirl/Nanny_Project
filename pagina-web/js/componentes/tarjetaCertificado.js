@@ -13,6 +13,7 @@ import { cargarPerfiles } from '../datos/usuarios.js';
 import { leerDato, guardarDato } from '../datos/almacenamiento.js';
 import { formatearFechaCorta } from '../utilidades/texto.js';
 import { preguntar } from './dialogo.js';
+import { mostrarEspera } from './espera.js';
 import { mostrarAviso } from './aviso.js';
 import { t } from '../idiomas/idiomas.js';
 
@@ -61,6 +62,7 @@ export function activarTarjetaCertificado(contenedor, usuario, alTerminar) {
       return;
     }
     botonSubir.classList.add('boton--cargando');
+    const cerrarEspera = mostrarEspera({ titulo: t('certificado.comprobando'), texto: t('certificado.comprobandoTexto') });
     let resultado;
     try {
       await subirCertificado(usuario.id, archivo);
@@ -68,8 +70,11 @@ export function activarTarjetaCertificado(contenedor, usuario, alTerminar) {
       await cargarPerfiles();
     } catch {
       botonSubir.classList.remove('boton--cargando');
+      campoCertificado.value = ''; // para poder volver a elegir el mismo archivo
       mostrarAviso(t('error.conexion'), 'error');
       return;
+    } finally {
+      cerrarEspera();
     }
     if (resultado.valido) {
       mostrarAviso(t('certificado.verificadoSolo'), 'exito');
